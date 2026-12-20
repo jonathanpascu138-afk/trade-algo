@@ -72,3 +72,16 @@ def test_paper_exchange_stop():
     src.bars = [[100, 100, 94, 96, 1]]
     p.fetch_ohlcv("X", "1m", 1)
     assert p.position("X") == 0 and p.equity() == 995
+
+
+def test_ccxt_bracket_uses_unified_params():
+    from scalper.exchange import CcxtExchange
+    calls = []
+    class X:
+        def amount_to_precision(self, s, q): return str(q)
+        def price_to_precision(self, s, p): return str(p)
+        def create_order(self, *a): calls.append(a)
+    e = CcxtExchange.__new__(CcxtExchange); e.x = X()
+    e.bracket("BTC/USDT:USDT", "buy", 0.01, 59_000, 61_000)
+    assert calls[0][1:3] == ("market", "sell") and calls[0][5] == {"reduceOnly": True, "stopLossPrice": 59000.0}
+    assert calls[1][5] == {"reduceOnly": True, "takeProfitPrice": 61000.0}

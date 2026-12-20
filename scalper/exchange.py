@@ -33,12 +33,14 @@ def _to_df(rows) -> pd.DataFrame:
 
 
 class CcxtExchange(Exchange):
-    def __init__(self, exchange_id: str, api_key: str, secret: str, testnet: bool = False, **extra):
+    def __init__(self, exchange_id: str, api_key: str, secret: str, testnet: bool = False, demo: bool = False, **extra):
         import ccxt
         self.x = getattr(ccxt, exchange_id)({"apiKey": api_key, "secret": secret, "enableRateLimit": True,
                                              "options": {"defaultType": "swap"}, **extra})
         if testnet:
             self.x.set_sandbox_mode(True)
+        if demo:                      # z. B. Bybit/Binance "Demo Trading"
+            self.x.enable_demo_trading(True)
         self.x.load_markets()
 
     def fetch_ohlcv(self, symbol, timeframe, limit):
@@ -63,9 +65,11 @@ class CcxtExchange(Exchange):
     def bracket(self, symbol, side, qty, sl, tp):
         close = "sell" if side == "buy" else "buy"
         qty = float(self.x.amount_to_precision(symbol, qty))
-        p = {"reduceOnly": True}
-        self.x.create_order(symbol, "stop_market", close, qty, None, {**p, "stopPrice": float(self.x.price_to_precision(symbol, sl))})
-        self.x.create_order(symbol, "take_profit_market", close, qty, None, {**p, "stopPrice": float(self.x.price_to_precision(symbol, tp))})
+        # ccxt-Standard-Parameter, funktionieren u. a. bei Bybit, Binance, OKX, Bitget
+        self.x.create_order(symbol, "market", close, qty, None,
+                            {"reduceOnly": True, "stopLossPrice": float(self.x.price_to_precision(symbol, sl))})
+        self.x.create_order(symbol, "market", close, qty, None,
+                            {"reduceOnly": True, "takeProfitPrice": float(self.x.price_to_precision(symbol, tp))})
 
     def cancel_all(self, symbol):
         self.x.cancel_all_orders(symbol)

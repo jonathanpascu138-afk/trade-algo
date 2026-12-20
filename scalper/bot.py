@@ -94,14 +94,16 @@ def main():
     p.add_argument("--exchange", required=True, help="ccxt-ID der Börse (oder eigener Adapter)")
     p.add_argument("--symbol", default=Config.symbol)
     p.add_argument("--live", action="store_true", help="ECHTGELD. Ohne Flag: Papierhandel")
-    p.add_argument("--testnet", action="store_true")
+    p.add_argument("--testnet", action="store_true", help="Testnet der Börse (eigene Testnet-API-Keys)")
+    p.add_argument("--demo", action="store_true", help="Demo-Trading-Konto der Börse (z. B. Bybit Demo)")
     a = p.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                        handlers=[logging.StreamHandler(), logging.FileHandler("bot.log")])
 
     cfg = Config(symbol=a.symbol)
-    real = CcxtExchange(a.exchange, os.getenv("EX_KEY", ""), os.getenv("EX_SECRET", ""), testnet=a.testnet)
-    ex = real if a.live else PaperExchange(real, cfg.risk.equity, cfg.costs.taker_fee)
-    log.info("Start | %s | %s", "LIVE" if a.live else "PAPER", cfg.symbol)
+    real = CcxtExchange(a.exchange, os.getenv("EX_KEY", ""), os.getenv("EX_SECRET", ""), testnet=a.testnet, demo=a.demo)
+    ex = real if (a.live or a.testnet or a.demo) else PaperExchange(real, cfg.risk.equity, cfg.costs.taker_fee)
+    log.info("Start | %s | %s", "LIVE" if a.live else "TESTNET" if a.testnet else "DEMO" if a.demo else "PAPER", cfg.symbol)
     Bot(ex, cfg).run()
 
 
