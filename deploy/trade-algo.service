@@ -1,0 +1,15 @@
+[Unit]
+Description=BTC Perpetual Scalper (Demo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=trader
+WorkingDirectory=/opt/trade-algo
+EnvironmentFile=/opt/trade-algo/.env
+ExecStart=/opt/trade-algo/.venv/bin/python -m scalper.bot --exchange bybit --demo
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

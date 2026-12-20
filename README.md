@@ -44,3 +44,19 @@ nach ~2 Wochen bei −6 %.
 die Kosten pro Round-Trip 0,05–0,12 %. Die Gebühren fressen also 50–80 % des Risikos jedes Trades.
 Ein Scalper auf BTC funktioniert nur mit einem echten Vorteil bei Ausführung oder Kosten
 (Maker-Rebates, Orderbuch-Daten, Latenz). Candlestick-Indikatoren allein reichen dafür nicht.
+
+## Automatisch auf einem Server betreiben (Demo)
+Auf einem Ubuntu-Server als root:
+```bash
+git clone -b claude/dreamy-cori-i17vm5 https://github.com/jonathanpascu138-afk/trade-algo.git /opt/trade-algo
+bash /opt/trade-algo/deploy/setup_server.sh
+```
+Das Skript fragt nach Demo-API-Key und Secret und richtet einen systemd-Dienst ein
+(Start beim Booten, Neustart bei Absturz).
+
+| Befehl | Zweck |
+|---|---|
+| `systemctl status trade-algo` | läuft der Bot? |
+| `journalctl -u trade-algo -f` | Live-Log |
+| `systemctl stop trade-algo` | Bot anhalten |
+| `cd /opt/trade-algo && sudo -u trader git pull && systemctl restart trade-algo` | Update einspielen |
