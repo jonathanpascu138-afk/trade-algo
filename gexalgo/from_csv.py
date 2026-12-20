@@ -22,7 +22,7 @@ import re
 import pandas as pd
 
 from .cboe import TZ, save_snapshot
-from .gex import gex_profile, levels_from_profile
+from .gex import gex_profile, levels_from_profile, parse_occ
 
 
 def _num(x) -> float:
@@ -45,24 +45,36 @@ def parse_quotedata(path: str) -> tuple[pd.DataFrame, float, pd.Timestamp]:
         asof = pd.Timestamp(f"{m.group(1)} {m.group(2) or '4:15 PM'}").tz_localize(TZ)
     else:
         asof = pd.Timestamp.now(tz=TZ)
-    hdr_i = next(i for i, r in enumerate(rows[:10]) if r and r[0].strip().lower().startswith("expiration"))
-    hdr = [h.strip() for h in rows[hdr_i]]
-    gi = [i for i, h in enumerate(hdr) if h.lower() == "gamma"]
-    oi = [i for i, h in enumerate(hdr) if h.lower() == "open interest"]
-    si = hdr.index("Strike")
+    hdr_i = next((i for i, r in enumerate(rows[:15]) if any(c.strip().lower() == "strike" for c in r)), None)
+    if hdr_i is None:
+        raise ValueError(f"Keine Kopfzeile mit 'Strike' gefunden. Erste Zeilen: {rows[:4]}")
+    hdr = [h.strip().lower() for h in rows[hdr_i]]
+    gi = [i for i, h in enumerate(hdr) if h == "gamma"]
+    oi = [i for i, h in enumerate(hdr) if h in ("open interest", "int", "oi", "open int")]
+    si = hdr.index("strike")
+    ei = next((i for i, h in enumerate(hdr) if h.startswith("expiration")), None)
     if len(gi) != 2 or len(oi) != 2:
-        raise ValueError(f"Spalten Gamma/Open Interest nicht doppelt gefunden: {hdr}")
+        raise ValueError(f"Spalten Gamma/Open Interest nicht je zweimal gefunden. Kopfzeile: {rows[hdr_i]}")
     out = []
     for r in rows[hdr_i + 1:]:
-        if len(r) < len(hdr) or not r[0].strip():
+        if len(r) <= max(gi + oi + [si]):
             continue
-        exp = pd.to_datetime(r[0].strip(), errors="coerce")
+        exp = pd.to_datetime(r[ei].strip(), errors="coerce") if ei is not None else pd.NaT
+        if pd.isna(exp):
+            # Verfall aus dem Optionssymbol (z. B. NDXP261221C27810000) lesen
+            sym = next((parse_occ(c.strip()) for c in r if parse_occ(c.strip())), None)
+            exp = sym[1] if sym else pd.NaT
         if pd.isna(exp):
             continue
-        k = _num(r[si])
+        sk = re.search(r"(\d[\d,]*\.?\d*)\s*$", r[si].strip())     # "NDXP 27810.00" oder "27810.00"
+        if not sk:
+            continue
+        k = _num(sk.group(1))
         for cp, g, o in (("C", gi[0], oi[0]), ("P", gi[1], oi[1])):
             out.append({"root": "NDX", "expiry": exp, "cp": cp, "strike": k,
                         "gamma": _num(r[g]) if r[g].strip() else 0.0, "oi": _num(r[o]) if r[o].strip() else 0.0})
+    if not out:
+        raise ValueError(f"Keine Optionszeilen erkannt. Kopfzeile: {rows[hdr_i]}, erste Zeile: {rows[hdr_i + 1:hdr_i + 2]}")
     chain = pd.DataFrame(out).dropna(subset=["strike"])
     # Cboe listet NDX und NDXP (PM-Settlement) mit gleichen Strikes -> pro Strike summieren
     chain = chain.groupby(["root", "expiry", "cp", "strike"], as_index=False)[["gamma", "oi"]].agg(

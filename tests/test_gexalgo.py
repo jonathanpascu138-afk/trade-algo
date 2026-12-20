@@ -186,3 +186,17 @@ def test_from_csv_cboe_quotedata(tmp_path):
     assert chain[(chain.strike == 21000) & (chain.cp == "C")].oi.iloc[0] == 6000   # NDX + NDXP
     row_ = save_snapshot(chain, spot, asof, str(tmp_path / "gex"))
     assert row_["call_wall"] == 21000 and row_["put_wall"] == 19500
+
+
+def test_from_csv_new_format_with_root_in_strike(tmp_path):
+    from gexalgo.from_csv import parse_quotedata
+    lines = ['Nasdaq 100,Last: 27830.10', 'Date: December 18, 2026 at 4:15 PM EST',
+             "Expiration Date,Calls,Last,Net,Bid,Ask,Vol,IV,Delta,Gamma,Int,Strike,"
+             "Puts,Last,Net,Bid,Ask,Vol,IV,Delta,Gamma,Int",
+             "Mon Dec 21 2026,NDXP261221C27850000,117,60,113,131,51,0.13,0.47,0.0013,11,NDXP 27850.00,"
+             "NDXP261221P27850000,168,-404,118,136,81,0.12,-0.52,0.0013,0"]
+    f = tmp_path / "quotedata.csv"
+    f.write_text("\n".join(lines))
+    chain, spot, _ = parse_quotedata(str(f))
+    assert spot == 27830.10 and list(chain.strike.unique()) == [27850.0]
+    assert chain[chain.cp == "C"].oi.iloc[0] == 11
