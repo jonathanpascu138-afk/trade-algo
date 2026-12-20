@@ -1,7 +1,7 @@
 """Backtest starten.
 
   # mit echten Daten
-  python -m gexalgo.run_backtest --bars data/nq_1m.csv --levels data/gex_levels.csv
+  python -m gexalgo.run_backtest --bars data/nq_1m.csv --levels data/gex/levels.csv
   # Demo mit künstlichen Daten
   python -m gexalgo.run_backtest --demo
   # Parameter-Raster
@@ -21,7 +21,7 @@ from .data import attach_basis, load_bars, load_levels
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bars")
-    ap.add_argument("--levels")
+    ap.add_argument("--levels", default="data/gex/levels.csv")
     ap.add_argument("--levels-in", choices=["ndx", "nq"], default="ndx",
                     help="ndx = Walls sind NDX-Strikes (Standard), nq = schon in NQ-Preisen")
     ap.add_argument("--tz", default="America/New_York", help="Zeitzone der CSV, falls ohne Angabe")
@@ -39,8 +39,8 @@ def main():
         from .synthetic import make
         bars, levels = make()
     else:
-        if not (a.bars and a.levels):
-            ap.error("--bars und --levels angeben (oder --demo)")
+        if not a.bars:
+            ap.error("--bars angeben (oder --demo)")
         bars, levels = load_bars(a.bars, a.tz), load_levels(a.levels, a.tz)
     levels = attach_basis(levels, bars, "nq" if a.demo else a.levels_in)
     inst = MNQ if a.micro else Instrument()

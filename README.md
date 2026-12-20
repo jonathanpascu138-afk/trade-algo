@@ -8,7 +8,8 @@ jeweils mit Stop hinter der Wall und Ziel als Vielfaches des Risikos. Bisher gib
 | Datei | Inhalt |
 |---|---|
 | `gexalgo/gex.py` | GEX pro Strike aus der Optionskette, Call Wall, Put Wall, Zero Gamma |
-| `gexalgo/cboe.py` | holt die NDX-Kette von Cboe (kostenlos, 15 Min verzögert) und hängt die Walls an eine CSV an |
+| `gexalgo/cboe.py` | holt die NDX-Kette von Cboe (kostenlos, 15 Min verzögert), speichert Kette und Walls |
+| `gexalgo/rebuild_levels.py` | berechnet Walls aus gespeicherten Ketten neu |
 | `gexalgo/data.py` | lädt NQ-1m-Kerzen und Level-CSV, rechnet NDX-Walls in NQ-Preise um (Basis) |
 | `gexalgo/backtest.py` | Bar-für-Bar-Simulation, Prop-Regeln (Tagesverlust, Trailing-Drawdown, Eval-Ziel) |
 | `gexalgo/run_backtest.py` | Kommandozeile, Parameter-Raster |
@@ -19,18 +20,28 @@ jeweils mit Stop hinter der Wall und Ziel als Vielfaches des Risikos. Bisher gib
 eine Zeitspalte (`time`/`datetime`/`timestamp` oder `date`+`time`) und `open,high,low,close`.
 Zeiten ohne Zeitzone gelten als New York, ansonsten `--tz` setzen (z. B. `--tz America/Chicago`).
 
-**GEX-Level:** CSV mit `ts,call_wall,put_wall` und zusätzlich `spot` (NDX-Kurs beim Snapshot) oder `basis`.
-Historische GEX-Daten gibt es nicht kostenlos. Entweder von einem Anbieter kaufen oder selbst sammeln:
-jeden Handelstag nach 16:15 ET laufen lassen (z. B. per Cron/Aufgabenplanung):
+**GEX-Level:** Historische GEX-Daten gibt es nicht kostenlos. Deshalb sammelt das Repo sie selbst,
+einmal pro Handelstag nach Börsenschluss:
+
+- `data/gex/levels.csv`: Call Wall, Put Wall, Zero Gamma, NDX-Spot (das liest der Backtest)
+- `data/gex/chains/JJJJ-MM-TT.csv.gz`: Kette pro Strike (Gamma, OI, IV). Damit lassen sich die Walls
+  später mit anderen Einstellungen neu berechnen:
+  `python -m gexalgo.rebuild_levels --max-dte 7 --out data/gex/levels_dte7.csv`
+
+*Automatisch über GitHub Actions* (`.github/workflows/gex-collect.yml`): läuft Mo–Fr um 21:35 UTC, ohne
+deinen PC. Die Datei muss dafür auf dem Standard-Branch des Repos liegen. Ob es klappt, siehst du im Tab
+**Actions**. Dort lässt sich der Job über "Run workflow" auch von Hand starten.
+
+*Alternativ lokal*, z. B. über die Windows-Aufgabenplanung täglich um 22:45 (deutsche Zeit):
 ```bash
-python -m gexalgo.cboe --out data/gex_levels.csv
+python -m gexalgo.cboe
 ```
-Sind die Walls schon in NQ-Preisen, `--levels-in nq` angeben.
+Sind die Walls von einem Anbieter und schon in NQ-Preisen, `--levels-in nq` angeben.
 
 ### 2. Backtest
 ```bash
 python -m gexalgo.run_backtest --demo                     # Probelauf mit künstlichen Daten
-python -m gexalgo.run_backtest --bars data/nq_1m.csv --levels data/gex_levels.csv
+python -m gexalgo.run_backtest --bars data/nq_1m.csv          # Level: data/gex/levels.csv
 python -m gexalgo.run_backtest --bars ... --levels ... --micro --stop 20 --rr 1.5
 python -m gexalgo.run_backtest --bars ... --levels ... --grid   # Parameter-Raster
 ```

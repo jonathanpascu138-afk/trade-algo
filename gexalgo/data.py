@@ -40,14 +40,17 @@ def load_levels(path: str, tz: str = TZ) -> pd.DataFrame:
 def attach_basis(levels: pd.DataFrame, bars: pd.DataFrame, levels_in: str = "ndx",
                  max_gap: str = "24h") -> pd.DataFrame:
     """Rechnet die Walls in NQ-Preise um: NQ-Wall = NDX-Wall + Basis.
-    Basis = NQ-Schlusskurs der letzten Kerze vor dem Snapshot minus NDX-Spot."""
+    Basis = NQ-Schlusskurs der letzten Kerze vor dem Snapshot (spätestens 16:00) minus NDX-Spot."""
     lv = levels.copy()
     if levels_in == "nq":
         lv["basis"] = 0.0
     elif "basis" not in lv:
         if "spot" not in lv:
             raise ValueError("Level-CSV braucht 'spot' oder 'basis' (oder --levels-in nq)")
-        nq = pd.merge_asof(pd.DataFrame({"t": lv.index}), pd.DataFrame({"t": bars.index, "nq": bars["close"].values}),
+        # Der NDX-Spot eines Abend-Snapshots ist der Schluss um 16:00 -> NQ-Kerze vor 16:00 nehmen
+        close16 = lv.index.normalize() + pd.Timedelta(hours=16)
+        lookup = lv.index.where(lv.index < close16, close16 - pd.Timedelta(seconds=1))
+        nq = pd.merge_asof(pd.DataFrame({"t": lookup}), pd.DataFrame({"t": bars.index, "nq": bars["close"].values}),
                            on="t", direction="backward", tolerance=pd.Timedelta(max_gap))["nq"].values
         lv["basis"] = pd.Series(nq - lv["spot"].values, index=lv.index).ffill()
     lv["nq_call_wall"] = lv["call_wall"] + lv["basis"]

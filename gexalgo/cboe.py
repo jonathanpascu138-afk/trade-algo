@@ -1,10 +1,12 @@
-"""NDX-Optionskette (kostenlos, 15 Min verzögert) von Cboe laden und GEX-Walls speichern.
+"""NDX-Optionskette (kostenlos, 15 Min verzögert) von Cboe laden und speichern.
 
-Täglich nach Handelsschluss laufen lassen (z. B. 16:30 ET), dann baut sich eine
-Level-Historie für den Backtest auf:
-    python -m gexalgo.cboe --out data/gex_levels.csv
-Die Walls sind NDX-Strikes. Die Basis (NQ minus NDX) berechnet der Backtest aus
-deinen NQ-Kerzen zum Zeitpunkt des Snapshots.
+Einmal pro Handelstag nach 16:15 ET laufen lassen:
+    python -m gexalgo.cboe
+Speichert
+  data/gex/chains/YYYY-MM-DD.csv.gz  – Kette pro Strike (Gamma, OI, IV), um Walls später
+                                       mit anderen Einstellungen neu zu berechnen
+  data/gex/levels.csv                – Call Wall, Put Wall, Zero Gamma, Spot (für den Backtest)
+Die Walls sind NDX-Strikes. Die Basis (NQ minus NDX) berechnet der Backtest aus den NQ-Kerzen.
 """
 import argparse
 import json
@@ -16,34 +18,65 @@ import pandas as pd
 from .gex import chain_to_frame, gex_profile, levels_from_profile
 
 URL = "https://cdn.cboe.com/api/global/delayed_quotes/options/{sym}.json"
+TZ = "America/New_York"
 
 
 def fetch_chain(symbol: str = "_NDX") -> dict:
     req = urllib.request.Request(URL.format(sym=symbol), headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)["data"]
 
 
-def snapshot(symbol: str = "_NDX", max_dte: int = 45) -> dict:
-    data = fetch_chain(symbol)
-    spot = float(data["current_price"])
-    asof = pd.Timestamp.now(tz="America/New_York")
-    prof = gex_profile(chain_to_frame(data["options"]), spot, asof, max_dte=max_dte)
-    lv = levels_from_profile(prof, spot)
+def spot_of(data: dict) -> float:
+    for k in ("current_price", "close", "prev_day_close"):
+        if data.get(k):
+            return float(data[k])
+    raise KeyError(f"Kein Spot-Kurs in der Antwort, Felder: {sorted(data)[:20]}")
+
+
+def levels_row(chain: pd.DataFrame, spot: float, asof: pd.Timestamp, max_dte: int = 45) -> dict:
+    lv = levels_from_profile(gex_profile(chain, spot, asof, max_dte=max_dte), spot)
     return {"ts": asof.isoformat(), "spot": spot, "call_wall": lv.call_wall, "put_wall": lv.put_wall,
-            "zero_gamma": lv.zero_gamma, "total_gex": lv.total_gex}
+            "zero_gamma": lv.zero_gamma, "total_gex": lv.total_gex, "max_dte": max_dte}
+
+
+def append_row(path: str, row: dict):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    pd.DataFrame([row]).to_csv(path, mode="a", header=not os.path.exists(path), index=False)
+
+
+def collect(symbol="_NDX", outdir="data/gex", max_dte=45, keep_dte=90, keep_range=0.20, force=False) -> dict | None:
+    asof = pd.Timestamp.now(tz=TZ)
+    if asof.weekday() >= 5 and not force:
+        print("Wochenende – nichts zu tun.")
+        return None
+    chain_path = os.path.join(outdir, "chains", f"{asof.date()}.csv.gz")
+    if os.path.exists(chain_path) and not force:
+        print(f"Heute schon gesammelt: {chain_path}")
+        return None
+    data = fetch_chain(symbol)
+    spot = spot_of(data)
+    chain = chain_to_frame(data["options"], extra=("iv", "delta", "volume"))
+    if chain.empty:
+        raise RuntimeError("Optionskette leer – Format der Cboe-Antwort hat sich evtl. geändert")
+    dte = (chain["expiry"] - asof.normalize().tz_localize(None)).dt.days
+    keep = chain[(dte >= 0) & (dte <= keep_dte) & (chain["strike"].between(spot * (1 - keep_range), spot * (1 + keep_range)))]
+    os.makedirs(os.path.dirname(chain_path), exist_ok=True)
+    keep.assign(spot=spot, ts=asof.isoformat()).to_csv(chain_path, index=False, compression="gzip")
+    row = levels_row(chain, spot, asof, max_dte)
+    append_row(os.path.join(outdir, "levels.csv"), row)
+    print(row)
+    return row
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbol", default="_NDX")
-    ap.add_argument("--max-dte", type=int, default=45)
-    ap.add_argument("--out", default="data/gex_levels.csv")
+    ap.add_argument("--outdir", default="data/gex")
+    ap.add_argument("--max-dte", type=int, default=45, help="Verfälle bis so viele Tage für die Walls")
+    ap.add_argument("--force", action="store_true", help="auch am Wochenende / doppelt sammeln")
     a = ap.parse_args()
-    row = snapshot(a.symbol, a.max_dte)
-    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    pd.DataFrame([row]).to_csv(a.out, mode="a", header=not os.path.exists(a.out), index=False)
-    print(row)
+    collect(a.symbol, a.outdir, a.max_dte, force=a.force)
 
 
 if __name__ == "__main__":

@@ -28,15 +28,18 @@ class GexLevels:
     total_gex: float
 
 
-def chain_to_frame(options: list[dict]) -> pd.DataFrame:
+def chain_to_frame(options: list[dict], extra: tuple = ()) -> pd.DataFrame:
     rows = []
     for o in options:
         p = parse_occ(o.get("option", ""))
         if not p:
             continue
         root, exp, cp, strike = p
-        rows.append({"root": root, "expiry": exp, "cp": cp, "strike": strike,
-                     "gamma": float(o.get("gamma") or 0), "oi": float(o.get("open_interest") or 0)})
+        r = {"root": root, "expiry": exp, "cp": cp, "strike": strike,
+             "gamma": float(o.get("gamma") or 0), "oi": float(o.get("open_interest") or 0)}
+        for k in extra:
+            r[k] = o.get(k)
+        rows.append(r)
     return pd.DataFrame(rows)
 
 

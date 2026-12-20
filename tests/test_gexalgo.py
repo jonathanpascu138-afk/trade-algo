@@ -116,3 +116,31 @@ def test_demo_runs_and_reverting_market_profits():
     levels = attach_basis(levels, bars, "nq")
     tr = bt.trades_frame(bt.run(bars, levels, StrategyConfig(), Instrument(), PropConfig()))
     assert len(tr) > 10 and tr.pnl_usd.sum() > 0
+
+
+def test_collect_and_rebuild(tmp_path, monkeypatch):
+    from gexalgo import cboe
+    from gexalgo.rebuild_levels import rebuild
+    now = pd.Timestamp("2026-12-18 16:40", tz=TZ)
+    monkeypatch.setattr(cboe.pd.Timestamp, "now", staticmethod(lambda tz=None: now))
+    fake = {"current_price": 20000, "options": [
+        {"option": "NDX270115C21000000", "gamma": 0.001, "open_interest": 5000, "iv": 0.2},
+        {"option": "NDX261224C20500000", "gamma": 0.002, "open_interest": 4000, "iv": 0.2},
+        {"option": "NDX270115P19500000", "gamma": 0.001, "open_interest": 6000, "iv": 0.2},
+    ]}
+    monkeypatch.setattr(cboe, "fetch_chain", lambda symbol="_NDX": fake)
+    row = cboe.collect(outdir=str(tmp_path))
+    assert row["spot"] == 20000 and row["put_wall"] == 19500
+    assert cboe.collect(outdir=str(tmp_path)) is None           # kein Doppel am selben Tag
+    assert len(pd.read_csv(tmp_path / "levels.csv")) == 1
+    re7 = rebuild(str(tmp_path / "chains"), max_dte=7)          # nur der Verfall am 24.12.
+    assert re7.call_wall[0] == 20500
+
+
+def test_basis_uses_bar_before_close_for_evening_snapshot():
+    idx = pd.date_range(pd.Timestamp("2026-03-02 15:58", tz=TZ), periods=40, freq="1min")
+    bars = pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0, "close": 20100.0}, index=idx)
+    bars.loc[bars.index >= pd.Timestamp("2026-03-02 16:00", tz=TZ), "close"] = 20150.0
+    levels = pd.DataFrame({"call_wall": [20000.0], "put_wall": [19500.0], "spot": [20000.0]},
+                          index=[pd.Timestamp("2026-03-02 16:35", tz=TZ)])
+    assert attach_basis(levels, bars).basis.iloc[0] == 100
