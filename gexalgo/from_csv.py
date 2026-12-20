@@ -103,23 +103,55 @@ def newest_download() -> str:
                      "Pfad direkt angeben:  .venv/bin/python -m gexalgo.from_csv /pfad/zur/datei.csv")
 
 
+def next_opex(asof: pd.Timestamp) -> pd.Timestamp:
+    """Nächster monatlicher Verfall (3. Freitag) ab dem Stand-Datum."""
+    d = pd.Timestamp(asof.date())
+    for add in range(0, 3):
+        m = (d + pd.DateOffset(months=add)).replace(day=1)
+        days = pd.date_range(m, periods=28, freq="D")
+        third_fri = days[days.weekday == 4][2]
+        if third_fri >= d:
+            return third_fri
+    return d
+
+
+def _row(label, lv, basis):
+    cells = [lv.call_wall, lv.put_wall, lv.zero_gamma]
+    txt = f"{label:<22}" + "".join(f"{c:>12,.0f}" for c in cells)
+    if basis is not None:
+        txt += "   | NQ:" + "".join(f"{c + basis:>10,.2f}" for c in cells)
+    return txt
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", nargs="?")
     ap.add_argument("--outdir", default="data/gex")
     ap.add_argument("--max-dte", type=int, default=45)
+    ap.add_argument("--nq", type=float, help="NQ-Kurs zum selben Zeitpunkt -> Walls zusätzlich in NQ-Preisen")
     ap.add_argument("--force", action="store_true", help="Tag überschreiben/doppelt speichern")
     a = ap.parse_args()
     path = a.csv or newest_download()
     chain, spot, asof = parse_quotedata(path)
+    basis = a.nq - spot if a.nq else None
     print(f"Datei: {path}\nStand: {asof}  NDX: {spot:,.2f}  Optionen: {len(chain):,}  OI gesamt: {chain['oi'].sum():,.0f}")
-    print(f"\n{'Verfälle':<12}{'Call Wall':>12}{'Put Wall':>12}{'Zero Gamma':>12}")
-    for label, dte in (("0DTE", 0), ("bis 7 T.", 7), ("bis 45 T.", 45), ("alle", 3650)):
+    if basis is not None:
+        print(f"NQ: {a.nq:,.2f}  -> Basis NQ-NDX: {basis:+,.2f}")
+    print(f"\n{'Verfälle':<22}{'Call Wall':>12}{'Put Wall':>12}{'Zero Gamma':>12}")
+    for label, dte in (("0DTE", 0), ("bis 7 Tage", 7), ("bis 45 Tage (Std.)", 45), ("alle", 3650)):
         prof = gex_profile(chain, spot, asof, max_dte=dte)
-        if prof.empty:
-            continue
-        lv = levels_from_profile(prof, spot)
-        print(f"{label:<12}{lv.call_wall:>12,.0f}{lv.put_wall:>12,.0f}{lv.zero_gamma:>12,.0f}")
+        if not prof.empty:
+            print(_row(label, levels_from_profile(prof, spot), basis))
+    opex = next_opex(asof)
+    oc = chain[chain["expiry"] == opex]
+    if not oc.empty:
+        prof = gex_profile(oc, spot, None, strike_range=0.15)
+        print(_row(f"nur Opex {opex.date()}", levels_from_profile(prof, spot), basis))
+        for col, title in (("C", "Calls"), ("P", "Puts")):
+            top = prof[col].abs().sort_values(ascending=False).head(3)
+            top = top[top > 0]
+            fmt = (lambda k: f"{k:,.0f}" + (f" (NQ {k + basis:,.2f})" if basis is not None else ""))
+            print(f"  Opex stärkste {title} (ohne Spot-Filter): " + ", ".join(fmt(k) for k in top.index))
     print()
     save_snapshot(chain, spot, asof, a.outdir, a.max_dte, force=a.force)
 

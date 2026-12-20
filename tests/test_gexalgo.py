@@ -211,3 +211,9 @@ def test_newest_download_by_content(tmp_path, monkeypatch):
     (d / "andere.csv").write_text("a,b\n1,2\n")
     monkeypatch.setattr(os.path, "expanduser", lambda p: p.replace("~", str(tmp_path)))
     assert from_csv.newest_download().endswith("ndx_options.csv")
+
+
+def test_next_opex():
+    from gexalgo.from_csv import next_opex
+    assert str(next_opex(pd.Timestamp("2026-12-19")).date()) == "2027-01-15"
+    assert str(next_opex(pd.Timestamp("2026-12-01")).date()) == "2026-12-18"
