@@ -6,7 +6,12 @@ on:
   schedule:
     # 21:35 UTC = 16:35 ET (Winter) / 17:35 ET (Sommer), Mo–Fr. GitHub startet oft verspätet.
     - cron: "35 21 * * 1-5"
-  workflow_dispatch: {}   # manuell starten: Actions-Tab -> "Run workflow"
+  workflow_dispatch:      # manuell starten: Actions-Tab -> "Run workflow"
+    inputs:
+      force:
+        description: "Auch am Wochenende / doppelt sammeln"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,7 +30,7 @@ jobs:
           python-version: "3.12"
       - run: pip install "pandas>=2.1" "numpy>=1.26"
       - name: Kette laden und Walls berechnen
-        run: python -m gexalgo.cboe
+        run: python -m gexalgo.cboe ${{ inputs.force && '--force' || '' }}
       - name: Ergebnis committen
         run: |
           git config user.name "gex-collector"
