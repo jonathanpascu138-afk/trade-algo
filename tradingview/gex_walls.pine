@@ -67,6 +67,14 @@ if na(curDay) or today != curDay
             if hit and (na(best) or d >= best)
                 best := d
                 cur := i
+    // Vorschau: Levels für den nächsten Handelstag (z. B. Montag) schon auf den letzten Tagen zeigen,
+    // solange der Markt noch geschlossen ist (Wochenende/abends)
+    if cur < 0 and holdLast and days.size() > 0 and (timenow - time) < 3 * 86400000
+        float newest = na
+        for i = 0 to days.size() - 1
+            if na(newest) or days.get(i) > newest
+                newest := days.get(i)
+                cur := i
 
 callW = cur >= 0 ? calls.get(cur) + basis : na
 putW  = cur >= 0 ? puts.get(cur) + basis : na
