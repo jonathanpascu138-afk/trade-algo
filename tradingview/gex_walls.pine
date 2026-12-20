@@ -50,6 +50,9 @@ inRth = not na(time(timeframe.period, "0930-1600", "America/New_York"))
 var float basisAuto = na
 if inRth and not na(ndx)
     basisAuto := close - ndx
+// Absicherung: noch keine Kassasitzung im Chart (z. B. wenige Bars geladen) -> irgendeinen NDX-Wert nehmen
+if na(basisAuto) and not na(ndx)
+    basisAuto := close - ndx
 basis = inNq ? 0.0 : basisManual != 0 ? basisManual : basisAuto
 
 // ---------- Levels für den aktuellen Handelstag suchen ----------
