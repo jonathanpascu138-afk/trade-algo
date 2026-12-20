@@ -1,0 +1,118 @@
+import pandas as pd
+import pytest
+
+from gexalgo import backtest as bt
+from gexalgo.config import Instrument, PropConfig, StrategyConfig
+from gexalgo.data import TZ, attach_basis
+from gexalgo.gex import chain_to_frame, gex_profile, levels_from_profile, parse_occ
+from gexalgo.synthetic import make
+
+INST = Instrument(point_value=20, tick_size=0.25, commission_rt=0)
+S = StrategyConfig(entry_offset=5, stop_beyond=15, rr=2, fill_through_ticks=0, stop_slippage_ticks=0,
+                   entry_start="09:30")
+
+
+def day(prices, date="2026-03-02"):
+    """prices: Liste (high, low, close) ab 09:30, open = voriger close."""
+    idx = pd.date_range(pd.Timestamp(date, tz=TZ) + pd.Timedelta(hours=9, minutes=30), periods=len(prices), freq="1min")
+    rows, prev = [], prices[0][2]
+    for h, l, c in prices:
+        rows.append((prev, h, l, c))
+        prev = c
+    return pd.DataFrame(rows, columns=["open", "high", "low", "close"], index=idx)
+
+
+def lv(call=20100, put=19900, date="2026-03-02"):
+    t = pd.Timestamp(date, tz=TZ) - pd.Timedelta(hours=8)
+    return pd.DataFrame({"call_wall": [call], "put_wall": [put], "nq_call_wall": [call], "nq_put_wall": [put]},
+                        index=[t])
+
+
+def run(bars, levels, s=S):
+    return bt.trades_frame(bt.run(bars, levels, s, INST, PropConfig()))
+
+
+def test_short_at_call_wall_hits_target():
+    # Short-Limit 20095, Stop 20115, Ziel 20095 - 2*20 = 20055
+    b = day([(20000, 19990, 20000), (20096, 20000, 20090), (20090, 20050, 20052)])
+    t = run(b, lv())
+    assert len(t) == 1 and t.side[0] == "short" and t.reason[0] == "target"
+    assert t.entry[0] == 20095 and t.exit[0] == 20055 and t.pnl_usd[0] == 40 * 20
+
+
+def test_stop_wins_when_stop_and_target_in_same_bar():
+    b = day([(20000, 19990, 20000), (20096, 20000, 20090), (20120, 20050, 20100)])
+    t = run(b, lv())
+    assert t.reason[0] == "stop" and t.exit[0] == 20115 and t.r[0] == pytest.approx(-1)
+
+
+def test_stop_in_fill_bar_counts():
+    b = day([(20000, 19990, 20000), (20120, 20000, 20110)])
+    t = run(b, lv())
+    assert t.reason[0] == "stop"
+
+
+def test_long_at_put_wall_and_flatten():
+    s = StrategyConfig(**{**S.__dict__, "flatten_at": "09:33"})
+    b = day([(20000, 19990, 20000), (20000, 19904, 19910), (19920, 19906, 19915), (19930, 19910, 19925)])
+    t = run(b, lv(), s)
+    assert t.side[0] == "long" and t.entry[0] == 19905 and t.reason[0] == "flatten" and t.exit[0] == 19925
+
+
+def test_no_fill_if_price_already_beyond_entry():
+    # Kurs eröffnet schon über dem Short-Limit -> kein Short, bis er wieder darunter war
+    b = day([(20101, 20098, 20100), (20105, 20098, 20100)])
+    assert run(b, lv()).empty
+
+
+def test_fill_through_ticks():
+    s = StrategyConfig(**{**S.__dict__, "fill_through_ticks": 2})
+    b = day([(20000, 19990, 20000), (20095.25, 20000, 20090)])  # nur 1 Tick durch
+    assert run(b, lv(), s).empty
+
+
+def test_levels_after_open_are_not_used():
+    b = day([(20000, 19990, 20000), (20096, 20000, 20090)])
+    late = lv()
+    late.index = [pd.Timestamp("2026-03-02 10:00", tz=TZ)]
+    assert run(b, late).empty
+
+
+def test_one_try_per_wall():
+    b = day([(20000, 19990, 20000), (20120, 20000, 20000), (20096, 19990, 20000)])
+    t = run(b, lv())
+    assert len(t) == 1
+
+
+def test_attach_basis_from_spot():
+    bars = day([(20000, 19990, 20000)] * 3)
+    levels = pd.DataFrame({"call_wall": [20000.0], "put_wall": [19500.0], "spot": [19900.0]},
+                          index=[bars.index[-1] + pd.Timedelta(minutes=1)])
+    out = attach_basis(levels, bars)
+    assert out.nq_call_wall.iloc[0] == 20100 and out.nq_put_wall.iloc[0] == 19600
+
+
+def test_gex_walls():
+    assert parse_occ("NDX261218C20000000")[2:] == ("C", 20000.0)
+    opts = [
+        {"option": "NDX270115C21000000", "gamma": 0.001, "open_interest": 5000},
+        {"option": "NDX270115C20800000", "gamma": 0.001, "open_interest": 1000},
+        {"option": "NDX270115P19500000", "gamma": 0.001, "open_interest": 6000},
+        {"option": "NDX270115P19800000", "gamma": 0.001, "open_interest": 500},
+    ]
+    prof = gex_profile(chain_to_frame(opts), 20000, pd.Timestamp("2026-12-20"))
+    lv_ = levels_from_profile(prof, 20000)
+    assert lv_.call_wall == 21000 and lv_.put_wall == 19500
+
+
+def test_prop_sim_trailing_drawdown():
+    tr = pd.DataFrame({"date": [1, 2, 3], "pnl_usd": [1500.0, -1000.0, -1100.0]})
+    res = bt.prop_sim(tr, PropConfig(start_balance=50000, max_loss_trailing=2000))
+    assert res["blown_on"] == 3   # Hoch 51500 -> Grenze 49500, Saldo 49400
+
+
+def test_demo_runs_and_reverting_market_profits():
+    bars, levels = make(days=40, revert=4.0)
+    levels = attach_basis(levels, bars, "nq")
+    tr = bt.trades_frame(bt.run(bars, levels, StrategyConfig(), Instrument(), PropConfig()))
+    assert len(tr) > 10 and tr.pnl_usd.sum() > 0

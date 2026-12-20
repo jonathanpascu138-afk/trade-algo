@@ -1,3 +1,51 @@
+# GEX-Wall-Algo für NQ-Futures (neu)
+
+Legt Limit-Orders an die Gamma-Exposure-Walls: **Short an der Call Wall, Long an der Put Wall**,
+jeweils mit Stop hinter der Wall und Ziel als Vielfaches des Risikos. Bisher gibt es nur den
+**Backtest**. Die Live-Anbindung an Topstep (ProjectX) und MyFundedFutures folgt, wenn der Backtest
+überzeugt.
+
+| Datei | Inhalt |
+|---|---|
+| `gexalgo/gex.py` | GEX pro Strike aus der Optionskette, Call Wall, Put Wall, Zero Gamma |
+| `gexalgo/cboe.py` | holt die NDX-Kette von Cboe (kostenlos, 15 Min verzögert) und hängt die Walls an eine CSV an |
+| `gexalgo/data.py` | lädt NQ-1m-Kerzen und Level-CSV, rechnet NDX-Walls in NQ-Preise um (Basis) |
+| `gexalgo/backtest.py` | Bar-für-Bar-Simulation, Prop-Regeln (Tagesverlust, Trailing-Drawdown, Eval-Ziel) |
+| `gexalgo/run_backtest.py` | Kommandozeile, Parameter-Raster |
+| `gexalgo/config.py` | alle Einstellungen (Offset, Stop, R, Uhrzeiten, NQ/MNQ, Prop-Konto) |
+
+### 1. Daten besorgen
+**NQ-Kerzen:** 1-Minuten-CSV aus TopstepX, NinjaTrader, Tradovate o. Ä. exportieren. Gebraucht werden
+eine Zeitspalte (`time`/`datetime`/`timestamp` oder `date`+`time`) und `open,high,low,close`.
+Zeiten ohne Zeitzone gelten als New York, ansonsten `--tz` setzen (z. B. `--tz America/Chicago`).
+
+**GEX-Level:** CSV mit `ts,call_wall,put_wall` und zusätzlich `spot` (NDX-Kurs beim Snapshot) oder `basis`.
+Historische GEX-Daten gibt es nicht kostenlos. Entweder von einem Anbieter kaufen oder selbst sammeln:
+jeden Handelstag nach 16:15 ET laufen lassen (z. B. per Cron/Aufgabenplanung):
+```bash
+python -m gexalgo.cboe --out data/gex_levels.csv
+```
+Sind die Walls schon in NQ-Preisen, `--levels-in nq` angeben.
+
+### 2. Backtest
+```bash
+python -m gexalgo.run_backtest --demo                     # Probelauf mit künstlichen Daten
+python -m gexalgo.run_backtest --bars data/nq_1m.csv --levels data/gex_levels.csv
+python -m gexalgo.run_backtest --bars ... --levels ... --micro --stop 20 --rr 1.5
+python -m gexalgo.run_backtest --bars ... --levels ... --grid   # Parameter-Raster
+```
+Die Trades landen in `data/gex_trades.csv`.
+
+**Backtest-Regeln:** Pro Tag gelten nur Walls, die vor 09:30 ET bekannt waren. Fill erst, wenn der Kurs
+das Limit um 1 Tick durchhandelt. Kommt der Kurs schon von jenseits des Limits, wird nicht gefüllt.
+In der Fill-Kerze zählt nur der Stop. Treffen Stop und Ziel dieselbe Kerze, gewinnt der Stop.
+1 Tick Slippage auf Stops. Flat um 15:55 ET. Nach einem Stop-Out ist die Wall für den Tag erledigt.
+
+**Vorsicht beim Raster:** Auf reinen Zufallsdaten zeigt das beste Raster-Ergebnis schon Profit-Faktor 1,7,
+obwohl es dort keinen Edge gibt. Parameter auf einem Zeitraum wählen und auf einem anderen prüfen.
+
+---
+
 # BTC-Perpetual Scalper
 
 Trend-Pullback-Scalper für BTC-Perpetuals mit Backtester, Prop-Risikoregeln und Live-/Papier-Bot.
