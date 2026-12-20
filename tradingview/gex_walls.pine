@@ -14,7 +14,7 @@ levelsTxt   = input.text_area("2026-12-21,21650,20900,21200", "Levels (Tag,CallW
 holdLast    = input.bool(true, "Letzte bekannte Levels weiterzeigen, wenn für heute keine da sind")
 inNq        = input.bool(false, "Levels sind schon NQ-Preise (keine Basis)")
 ndxSym      = input.symbol("NASDAQ:NDX", "Index für die Basis")
-basisManual = input.float(0.0, "Basis manuell (0 = automatisch)")
+basisManual = input.float(0.0, "Basis manuell in Punkten (0 = automatisch über Verhältnis NQ/NDX)")
 entryOff    = input.float(5.0, "Einstieg: Punkte vor der Wall", minval = 0)
 stopBeyond  = input.float(15.0, "Stop: Punkte hinter der Wall", minval = 0)
 showZones   = input.bool(true, "Einstiegs-/Stop-Zonen zeigen")
@@ -44,16 +44,22 @@ if barstate.isfirst
                 puts.push(p)
                 zeros.push(f.size() >= 4 ? str.tonumber(f.get(3)) : na)
 
-// ---------- Basis NQ - NDX (nur während der Kassasitzung aktualisieren) ----------
+// ---------- Umrechnung NDX -> NQ ----------
 ndx  = request.security(ndxSym, timeframe.period, close)
 inRth = not na(time(timeframe.period, "0930-1600", "America/New_York"))
-var float basisAuto = na
-if inRth and not na(ndx)
-    basisAuto := close - ndx
-// Absicherung: noch keine Kassasitzung im Chart (z. B. wenige Bars geladen) -> irgendeinen NDX-Wert nehmen
-if na(basisAuto) and not na(ndx)
-    basisAuto := close - ndx
-basis = inNq ? 0.0 : basisManual != 0 ? basisManual : basisAuto
+// Verhältnis NQ/NDX aus der Kassasitzung (wie GEXMetrix), pro Handelstag eingefroren,
+// damit die Walls als gerade Linien erscheinen
+var float ratioLive = na
+if inRth and not na(ndx) and ndx > 0
+    ratioLive := close / ndx
+if na(ratioLive) and not na(ndx) and ndx > 0
+    ratioLive := close / ndx
+var float ratioDay = na
+newDay = ta.change(time_tradingday) != 0
+if newDay or na(ratioDay)
+    ratioDay := ratioLive
+toNq(float w) => inNq ? w : basisManual != 0 ? w + basisManual : w * ratioDay
+basis = inNq ? 0.0 : basisManual != 0 ? basisManual : na(ratioDay) ? na : close - close / ratioDay
 
 // ---------- Levels für den aktuellen Handelstag suchen ----------
 today = str.tonumber(str.format_time(time_tradingday, "yyyyMMdd", "UTC"))
@@ -79,9 +85,9 @@ if na(curDay) or today != curDay
                 newest := days.get(i)
                 cur := i
 
-callW = cur >= 0 ? calls.get(cur) + basis : na
-putW  = cur >= 0 ? puts.get(cur) + basis : na
-zeroW = cur >= 0 ? zeros.get(cur) + basis : na
+callW = cur >= 0 ? toNq(calls.get(cur)) : na
+putW  = cur >= 0 ? toNq(puts.get(cur)) : na
+zeroW = cur >= 0 ? toNq(zeros.get(cur)) : na
 
 // ---------- Zeichnen ----------
 pCall = plot(callW, "Call Wall", colCall, 2, plot.style_linebr)
