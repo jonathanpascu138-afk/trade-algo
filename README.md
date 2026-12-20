@@ -30,12 +30,19 @@ einmal pro Handelstag nach Börsenschluss:
   später mit anderen Einstellungen neu berechnen:
   `python -m gexalgo.rebuild_levels --max-dte 7 --out data/gex/levels_dte7.csv`
 
-*Auf deinem PC (empfohlen):* Cboe blockt GitHub-Server (HTTP 403), von einem normalen PC aus funktioniert
+*Auf deinem PC (empfohlen):* Cboe blockt Cloud-Server (HTTP 403), von einem normalen PC aus funktioniert
 der Abruf. Unter Windows richtet dieser Befehl im Repo-Ordner die tägliche Aufgabe ein (Mo–Fr 22:45 Uhr):
 ```bash
 powershell -ExecutionPolicy Bypass -File deploy\gex_task_windows.ps1
 ```
-Einmal von Hand testen: `python -m gexalgo.cboe --force`. Die Daten landen in `data/gex/`.
+Die Aufgabe sammelt und lädt die Daten in den Branch `gex-data` hoch. Die Daten selbst liegen im Ordner
+`trade-algo-gexdata` neben dem Repo. Einmal von Hand testen:
+`powershell -ExecutionPolicy Bypass -File deploy\gex_collect_push.ps1 -Force`. Log: `data/gex_collect.log`.
+Voraussetzung: `git push` funktioniert auf dem PC, du bist also bei GitHub angemeldet.
+
+**Tägliche Claude-Nachricht:** Mo–Fr um 23:31 Uhr liest eine geplante Claude-Aufgabe den Branch `gex-data`
+und schickt eine Push-Nachricht mit Call Wall, Put Wall, Zero Gamma, Änderung zum Vortag und der Zeile
+für TradingView.
 
 Der GitHub-Actions-Workflow (`.github/workflows/gex-collect.yml`) bleibt im Repo, scheitert aber zurzeit an
 der Cboe-Sperre.
