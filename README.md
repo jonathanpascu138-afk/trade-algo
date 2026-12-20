@@ -30,7 +30,14 @@ einmal pro Handelstag nach Börsenschluss:
   später mit anderen Einstellungen neu berechnen:
   `python -m gexalgo.rebuild_levels --max-dte 7 --out data/gex/levels_dte7.csv`
 
-*Auf deinem PC (empfohlen):* Cboe blockt Cloud-Server (HTTP 403), von einem normalen PC aus funktioniert
+*Auf dem Mac (ein Befehl im Terminal):*
+```bash
+curl -fsSL https://raw.githubusercontent.com/jonathanpascu138-afk/trade-algo/claude/pensive-sagan-ftlljh/deploy/gex_setup_mac.sh | bash
+```
+Holt das Repo nach `~/trade-algo`, legt die Python-Umgebung an, richtet die tägliche Aufgabe ein
+(Mo–Fr 22:45, launchd) und testet einmal. Fehlt die GitHub-Anmeldung, erklärt das Skript, was zu tun ist.
+
+*Auf einem Windows-PC:* Cboe blockt Cloud-Server (HTTP 403), von einem normalen PC aus funktioniert
 der Abruf. Unter Windows richtet dieser Befehl im Repo-Ordner die tägliche Aufgabe ein (Mo–Fr 22:45 Uhr):
 ```bash
 powershell -ExecutionPolicy Bypass -File deploy\gex_task_windows.ps1
