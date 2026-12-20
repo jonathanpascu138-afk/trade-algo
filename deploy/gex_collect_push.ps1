@@ -27,9 +27,9 @@ try {
 
     # Sammeln (Code aus dem Repo, Daten in den Daten-Ordner)
     Push-Location $repo
-    $args = @("-m", "gexalgo.cboe", "--outdir", (Join-Path $wt "data\gex"))
-    if ($Force) { $args += "--force" }
-    python @args
+    $pyArgs = @("-m", "gexalgo.cboe", "--outdir", (Join-Path $wt "data\gex"))
+    if ($Force) { $pyArgs += "--force" }
+    python @pyArgs
     $code = $LASTEXITCODE
     Pop-Location
     if ($code -ne 0) { throw "Sammler fehlgeschlagen (Exit $code)" }
