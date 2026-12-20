@@ -66,6 +66,8 @@ def collect(symbol="_NDX", outdir="data/gex", max_dte=45, keep_dte=90, keep_rang
     row = levels_row(chain, spot, asof, max_dte)
     append_row(os.path.join(outdir, "levels.csv"), row)
     print(row)
+    from .tv_levels import tv_line
+    print(f"\nFür TradingView (in das Feld 'Levels' des Indikators einfügen):\n{tv_line(row)}")
     return row
 
 

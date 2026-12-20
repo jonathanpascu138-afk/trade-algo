@@ -1,0 +1,116 @@
+//@version=6
+// GEX Walls für NQ / MNQ
+// Zeichnet Call Wall, Put Wall und Zero Gamma aus den NDX-Optionen in den NQ-Chart,
+// dazu die Einstiegs- und Stop-Zonen des GEX-Wall-Algos.
+//
+// Levels kommen aus dem Sammler (python -m gexalgo.cboe bzw. python -m gexalgo.tv_levels).
+// Format je Eintrag: Handelstag,CallWall,PutWall,ZeroGamma  (NDX-Strikes, ZeroGamma optional)
+// Mehrere Einträge mit ";" oder Zeilenumbruch trennen.
+// Die Umrechnung NDX -> NQ (Basis) passiert automatisch über den NDX-Kurs aus TradingView.
+indicator("GEX Walls (NQ)", overlay = true, max_labels_count = 10)
+
+// ---------- Einstellungen ----------
+levelsTxt   = input.text_area("2026-12-21,21650,20900,21200", "Levels (Tag,CallWall,PutWall,ZeroGamma)")
+holdLast    = input.bool(true, "Letzte bekannte Levels weiterzeigen, wenn für heute keine da sind")
+inNq        = input.bool(false, "Levels sind schon NQ-Preise (keine Basis)")
+ndxSym      = input.symbol("NASDAQ:NDX", "Index für die Basis")
+basisManual = input.float(0.0, "Basis manuell (0 = automatisch)")
+entryOff    = input.float(5.0, "Einstieg: Punkte vor der Wall", minval = 0)
+stopBeyond  = input.float(15.0, "Stop: Punkte hinter der Wall", minval = 0)
+showZones   = input.bool(true, "Einstiegs-/Stop-Zonen zeigen")
+showZero    = input.bool(true, "Zero Gamma zeigen")
+showTable   = input.bool(true, "Info-Box zeigen")
+colCall     = input.color(color.red, "Farbe Call Wall")
+colPut      = input.color(color.green, "Farbe Put Wall")
+colZero     = input.color(color.orange, "Farbe Zero Gamma")
+
+// ---------- Levels einlesen (einmal beim ersten Bar) ----------
+var days  = array.new<float>()
+var calls = array.new<float>()
+var puts  = array.new<float>()
+var zeros = array.new<float>()
+
+if barstate.isfirst
+    txt = str.replace_all(str.replace_all(levelsTxt, ";", "\n"), " ", "")
+    for ln in str.split(txt, "\n")
+        f = str.split(ln, ",")
+        if f.size() >= 3
+            d = str.tonumber(str.replace_all(f.get(0), "-", ""))
+            c = str.tonumber(f.get(1))
+            p = str.tonumber(f.get(2))
+            if not na(d) and not na(c) and not na(p)
+                days.push(d)
+                calls.push(c)
+                puts.push(p)
+                zeros.push(f.size() >= 4 ? str.tonumber(f.get(3)) : na)
+
+// ---------- Basis NQ - NDX (nur während der Kassasitzung aktualisieren) ----------
+ndx  = request.security(ndxSym, timeframe.period, close)
+inRth = not na(time(timeframe.period, "0930-1600", "America/New_York"))
+var float basisAuto = na
+if inRth and not na(ndx)
+    basisAuto := close - ndx
+basis = inNq ? 0.0 : basisManual != 0 ? basisManual : basisAuto
+
+// ---------- Levels für den aktuellen Handelstag suchen ----------
+today = str.tonumber(str.format_time(time_tradingday, "yyyyMMdd", "UTC"))
+var int   cur    = -1
+var float curDay = na
+if na(curDay) or today != curDay
+    curDay := today
+    cur := -1
+    float best = na
+    if days.size() > 0
+        for i = 0 to days.size() - 1
+            d = days.get(i)
+            hit = holdLast ? d <= today : d == today
+            if hit and (na(best) or d >= best)
+                best := d
+                cur := i
+
+callW = cur >= 0 ? calls.get(cur) + basis : na
+putW  = cur >= 0 ? puts.get(cur) + basis : na
+zeroW = cur >= 0 ? zeros.get(cur) + basis : na
+
+// ---------- Zeichnen ----------
+pCall = plot(callW, "Call Wall", colCall, 2, plot.style_linebr)
+pPut  = plot(putW, "Put Wall", colPut, 2, plot.style_linebr)
+plot(showZero ? zeroW : na, "Zero Gamma", colZero, 1, plot.style_linebr)
+
+pShortLmt = plot(showZones ? callW - entryOff : na, "Short-Limit", color.new(colCall, 50), 1, plot.style_linebr)
+pShortStp = plot(showZones ? callW + stopBeyond : na, "Short-Stop", color.new(colCall, 50), 1, plot.style_linebr)
+pLongLmt  = plot(showZones ? putW + entryOff : na, "Long-Limit", color.new(colPut, 50), 1, plot.style_linebr)
+pLongStp  = plot(showZones ? putW - stopBeyond : na, "Long-Stop", color.new(colPut, 50), 1, plot.style_linebr)
+fill(pShortLmt, pShortStp, color.new(colCall, 88), "Short-Zone")
+fill(pLongLmt, pLongStp, color.new(colPut, 88), "Long-Zone")
+
+// Beschriftung am rechten Rand
+var label lbCall = label.new(bar_index, close, "", style = label.style_label_left, color = colCall, textcolor = color.white, size = size.small)
+var label lbPut  = label.new(bar_index, close, "", style = label.style_label_left, color = colPut, textcolor = color.white, size = size.small)
+var label lbZero = label.new(bar_index, close, "", style = label.style_label_left, color = colZero, textcolor = color.white, size = size.small)
+if barstate.islast
+    lbCall.set_xy(bar_index + 3, callW)
+    lbCall.set_text(na(callW) ? "" : "Call Wall " + str.tostring(callW, format.mintick))
+    lbPut.set_xy(bar_index + 3, putW)
+    lbPut.set_text(na(putW) ? "" : "Put Wall " + str.tostring(putW, format.mintick))
+    lbZero.set_xy(bar_index + 3, showZero ? zeroW : na)
+    lbZero.set_text(na(zeroW) or not showZero ? "" : "Zero Gamma " + str.tostring(zeroW, format.mintick))
+
+// Info-Box
+var table info = table.new(position.top_right, 2, 3, bgcolor = color.new(color.black, 20), border_width = 1)
+if showTable and barstate.islast
+    dayTxt = cur >= 0 ? str.tostring(days.get(cur), "#") : "keine Levels"
+    info.cell(0, 0, "Levels vom", text_color = color.white, text_size = size.small)
+    info.cell(1, 0, dayTxt, text_color = color.white, text_size = size.small)
+    info.cell(0, 1, "Basis NQ-NDX", text_color = color.white, text_size = size.small)
+    info.cell(1, 1, na(basis) ? "warte auf RTH" : str.tostring(basis, "#.##"), text_color = color.white, text_size = size.small)
+    info.cell(0, 2, "Einträge", text_color = color.white, text_size = size.small)
+    info.cell(1, 2, str.tostring(days.size()), text_color = color.white, text_size = size.small)
+
+// ---------- Alarme ----------
+shortLmt = callW - entryOff
+longLmt  = putW + entryOff
+touchShort = not na(shortLmt) and high >= shortLmt and high[1] < shortLmt[1]
+touchLong  = not na(longLmt) and low <= longLmt and low[1] > longLmt[1]
+alertcondition(touchShort, "Call Wall erreicht", "NQ ist in der Short-Zone an der Call Wall")
+alertcondition(touchLong, "Put Wall erreicht", "NQ ist in der Long-Zone an der Put Wall")

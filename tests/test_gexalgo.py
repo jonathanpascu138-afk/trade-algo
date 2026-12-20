@@ -144,3 +144,14 @@ def test_basis_uses_bar_before_close_for_evening_snapshot():
     levels = pd.DataFrame({"call_wall": [20000.0], "put_wall": [19500.0], "spot": [20000.0]},
                           index=[pd.Timestamp("2026-03-02 16:35", tz=TZ)])
     assert attach_basis(levels, bars).basis.iloc[0] == 100
+
+
+def test_tv_levels(tmp_path):
+    from gexalgo.tv_levels import lines, trading_day
+    assert str(trading_day(pd.Timestamp("2026-12-18 16:40", tz=TZ)).date()) == "2026-12-21"  # Fr abends -> Mo
+    assert str(trading_day(pd.Timestamp("2026-12-21 08:00", tz=TZ)).date()) == "2026-12-21"
+    f = tmp_path / "l.csv"
+    pd.DataFrame({"ts": ["2026-12-17T16:40:00-05:00", "2026-12-18T16:40:00-05:00"],
+                  "call_wall": [21600.0, 21700.0], "put_wall": [20900.0, 21000.0],
+                  "zero_gamma": [21200.0, float("nan")]}).to_csv(f, index=False)
+    assert lines(str(f)) == ["2026-12-18,21600,20900,21200", "2026-12-21,21700,21000"]

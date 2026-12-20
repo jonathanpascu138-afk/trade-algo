@@ -9,6 +9,8 @@ jeweils mit Stop hinter der Wall und Ziel als Vielfaches des Risikos. Bisher gib
 |---|---|
 | `gexalgo/gex.py` | GEX pro Strike aus der Optionskette, Call Wall, Put Wall, Zero Gamma |
 | `gexalgo/cboe.py` | holt die NDX-Kette von Cboe (kostenlos, 15 Min verzögert), speichert Kette und Walls |
+| `gexalgo/tv_levels.py` | Level-Zeilen für den TradingView-Indikator |
+| `tradingview/gex_walls.pine` | TradingView-Indikator für Call/Put Wall |
 | `gexalgo/rebuild_levels.py` | berechnet Walls aus gespeicherten Ketten neu |
 | `gexalgo/data.py` | lädt NQ-1m-Kerzen und Level-CSV, rechnet NDX-Walls in NQ-Preise um (Basis) |
 | `gexalgo/backtest.py` | Bar-für-Bar-Simulation, Prop-Regeln (Tagesverlust, Trailing-Drawdown, Eval-Ziel) |
@@ -39,6 +41,16 @@ Der GitHub-Actions-Workflow (`.github/workflows/gex-collect.yml`) bleibt im Repo
 der Cboe-Sperre.
 
 Sind die Walls von einem Anbieter und schon in NQ-Preisen, `--levels-in nq` angeben.
+
+### TradingView-Indikator
+`tradingview/gex_walls.pine` zeichnet Call Wall (rot), Put Wall (grün), Zero Gamma (orange) und die
+Einstiegs-/Stop-Zonen des Algos in den NQ- oder MNQ-Chart. Mit Alarmen, wenn der Kurs eine Zone erreicht.
+
+1. In TradingView den **Pine Editor** öffnen, den Inhalt der Datei einfügen, **Zum Chart hinzufügen**.
+2. Nach dem täglichen Sammeln steht in der Ausgabe eine Zeile wie `2026-12-21,21650,20900,21200`.
+   In den Einstellungen des Indikators ins Feld **Levels** einfügen (mehrere Tage mit `;` trennen).
+   Alle gesammelten Tage auf einmal: `python -m gexalgo.tv_levels`
+3. Die Walls sind NDX-Strikes. Der Indikator rechnet sie über den NDX-Kurs selbst in NQ-Preise um.
 
 ### 2. Backtest
 ```bash
