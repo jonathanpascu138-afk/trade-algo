@@ -1,0 +1,103 @@
+"""Walls aus der CSV-Datei der Cboe-Webseite berechnen (Weg A, von Hand heruntergeladen).
+
+1. Im Browser: https://www.cboe.com/delayed_quotes/ndx/quote_table
+   Options Range = All, Expiration = All, dann "Download CSV".
+2. Im Terminal:  python -m gexalgo.from_csv
+   (nimmt automatisch die neueste Cboe-Datei aus ~/Downloads, oder Pfad angeben)
+
+Format der Datei (Cboe "quotedata"):
+  Zeile 1: Name, "Last: 21345.67", ...
+  Zeile 2: "Date: December 18, 2026 at 4:15 PM EST", ...
+  Zeile 3: Expiration Date,Calls,Last Sale,Net,Bid,Ask,Volume,IV,Delta,Gamma,Open Interest,Strike,
+           Puts,Last Sale,Net,Bid,Ask,Volume,IV,Delta,Gamma,Open Interest
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import glob
+import os
+import re
+
+import pandas as pd
+
+from .cboe import TZ, save_snapshot
+from .gex import gex_profile, levels_from_profile
+
+
+def _num(x) -> float:
+    try:
+        return float(str(x).replace(",", "").strip())
+    except ValueError:
+        return float("nan")
+
+
+def parse_quotedata(path: str) -> tuple[pd.DataFrame, float, pd.Timestamp]:
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.reader(f))
+    head = ",".join(rows[0] + rows[1])
+    m = re.search(r"Last:\s*([\d,\.]+)", head)
+    if not m:
+        raise ValueError("Kein 'Last:'-Kurs im Dateikopf – ist das die Cboe-Datei (quotedata)?")
+    spot = _num(m.group(1))
+    m = re.search(r"Date:\s*([A-Za-z]+ \d{1,2},\s*\d{4})(?: at (\d{1,2}:\d{2} [AP]M))?", head)
+    if m:
+        asof = pd.Timestamp(f"{m.group(1)} {m.group(2) or '4:15 PM'}").tz_localize(TZ)
+    else:
+        asof = pd.Timestamp.now(tz=TZ)
+    hdr_i = next(i for i, r in enumerate(rows[:10]) if r and r[0].strip().lower().startswith("expiration"))
+    hdr = [h.strip() for h in rows[hdr_i]]
+    gi = [i for i, h in enumerate(hdr) if h.lower() == "gamma"]
+    oi = [i for i, h in enumerate(hdr) if h.lower() == "open interest"]
+    si = hdr.index("Strike")
+    if len(gi) != 2 or len(oi) != 2:
+        raise ValueError(f"Spalten Gamma/Open Interest nicht doppelt gefunden: {hdr}")
+    out = []
+    for r in rows[hdr_i + 1:]:
+        if len(r) < len(hdr) or not r[0].strip():
+            continue
+        exp = pd.to_datetime(r[0].strip(), errors="coerce")
+        if pd.isna(exp):
+            continue
+        k = _num(r[si])
+        for cp, g, o in (("C", gi[0], oi[0]), ("P", gi[1], oi[1])):
+            out.append({"root": "NDX", "expiry": exp, "cp": cp, "strike": k,
+                        "gamma": _num(r[g]) if r[g].strip() else 0.0, "oi": _num(r[o]) if r[o].strip() else 0.0})
+    chain = pd.DataFrame(out).dropna(subset=["strike"])
+    # Cboe listet NDX und NDXP (PM-Settlement) mit gleichen Strikes -> pro Strike summieren
+    chain = chain.groupby(["root", "expiry", "cp", "strike"], as_index=False)[["gamma", "oi"]].agg(
+        {"gamma": "mean", "oi": "sum"})
+    return chain, spot, asof
+
+
+def newest_download() -> str:
+    files = [f for f in glob.glob(os.path.expanduser("~/Downloads/*.csv")) if "quotedata" in os.path.basename(f).lower()]
+    if not files:
+        raise SystemExit("Keine Cboe-Datei (…quotedata….csv) in ~/Downloads gefunden. Pfad angeben:\n"
+                         "  python -m gexalgo.from_csv /pfad/zur/datei.csv")
+    return max(files, key=os.path.getmtime)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("csv", nargs="?")
+    ap.add_argument("--outdir", default="data/gex")
+    ap.add_argument("--max-dte", type=int, default=45)
+    ap.add_argument("--force", action="store_true", help="Tag überschreiben/doppelt speichern")
+    a = ap.parse_args()
+    path = a.csv or newest_download()
+    chain, spot, asof = parse_quotedata(path)
+    print(f"Datei: {path}\nStand: {asof}  NDX: {spot:,.2f}  Optionen: {len(chain):,}  OI gesamt: {chain['oi'].sum():,.0f}")
+    print(f"\n{'Verfälle':<12}{'Call Wall':>12}{'Put Wall':>12}{'Zero Gamma':>12}")
+    for label, dte in (("0DTE", 0), ("bis 7 T.", 7), ("bis 45 T.", 45), ("alle", 3650)):
+        prof = gex_profile(chain, spot, asof, max_dte=dte)
+        if prof.empty:
+            continue
+        lv = levels_from_profile(prof, spot)
+        print(f"{label:<12}{lv.call_wall:>12,.0f}{lv.put_wall:>12,.0f}{lv.zero_gamma:>12,.0f}")
+    print()
+    save_snapshot(chain, spot, asof, a.outdir, a.max_dte, force=a.force)
+
+
+if __name__ == "__main__":
+    main()

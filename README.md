@@ -11,6 +11,7 @@ jeweils mit Stop hinter der Wall und Ziel als Vielfaches des Risikos. Bisher gib
 | `gexalgo/cboe.py` | holt die NDX-Kette von Cboe (kostenlos, 15 Min verzögert), speichert Kette und Walls |
 | `gexalgo/tv_levels.py` | Level-Zeilen für den TradingView-Indikator |
 | `tradingview/gex_walls.pine` | TradingView-Indikator für Call/Put Wall |
+| `gexalgo/from_csv.py` | Walls aus der von Hand geladenen Cboe-CSV berechnen |
 | `gexalgo/rebuild_levels.py` | berechnet Walls aus gespeicherten Ketten neu |
 | `gexalgo/data.py` | lädt NQ-1m-Kerzen und Level-CSV, rechnet NDX-Walls in NQ-Preise um (Basis) |
 | `gexalgo/backtest.py` | Bar-für-Bar-Simulation, Prop-Regeln (Tagesverlust, Trailing-Drawdown, Eval-Ziel) |
@@ -22,7 +23,17 @@ jeweils mit Stop hinter der Wall und Ziel als Vielfaches des Risikos. Bisher gib
 eine Zeitspalte (`time`/`datetime`/`timestamp` oder `date`+`time`) und `open,high,low,close`.
 Zeiten ohne Zeitzone gelten als New York, ansonsten `--tz` setzen (z. B. `--tz America/Chicago`).
 
-**GEX-Level:** Historische GEX-Daten gibt es nicht kostenlos. Deshalb sammelt das Repo sie selbst,
+**GEX-Level (Weg A, gratis, offizielle Cboe-Daten):** Cboe blockt den automatischen Abruf (HTTP 403),
+die CSV-Datei von der Webseite geht aber. Einmal pro Handelstag nach 16:15 ET (22:15 deutsche Zeit):
+1. Im Browser https://www.cboe.com/delayed_quotes/ndx/quote_table öffnen, Options Range = All,
+   Expiration = All, dann "Download CSV".
+2. Im Terminal: `cd ~/trade-algo && .venv/bin/python -m gexalgo.from_csv`
+   Das nimmt die neueste Cboe-Datei aus `~/Downloads`, zeigt die Walls für verschiedene Verfallsfenster,
+   speichert sie in `data/gex/levels.csv` und gibt die Zeile für TradingView aus.
+
+Der automatische Abruf (`python -m gexalgo.cboe`) ist unten noch beschrieben, funktioniert aber zurzeit nicht.
+
+**Hintergrund:** Historische GEX-Daten gibt es nicht kostenlos. Deshalb sammelt das Repo sie selbst,
 einmal pro Handelstag nach Börsenschluss:
 
 - `data/gex/levels.csv`: Call Wall, Put Wall, Zero Gamma, NDX-Spot (das liest der Backtest)

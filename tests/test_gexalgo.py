@@ -162,3 +162,27 @@ def test_zero_dte_window_filters():
             {"option": "NDX270115C20500000", "gamma": 0.001, "open_interest": 9000}]
     prof = gex_profile(chain_to_frame(opts), 20000, pd.Timestamp("2026-12-18"), max_dte=0)
     assert list(prof.index) == [21000]
+
+
+def test_from_csv_cboe_quotedata(tmp_path):
+    from gexalgo.from_csv import parse_quotedata
+    from gexalgo.cboe import save_snapshot
+    hdr = ("Expiration Date,Calls,Last Sale,Net,Bid,Ask,Volume,IV,Delta,Gamma,Open Interest,Strike,"
+           "Puts,Last Sale,Net,Bid,Ask,Volume,IV,Delta,Gamma,Open Interest")
+    def row(exp, k, cg, coi, pg, poi, root="NDX"):
+        return (f"{exp},{root}270115C{int(k*1000):08d},1,0,1,1,0,0.2,0.5,{cg},{coi},{k:.2f},"
+                f"{root}270115P{int(k*1000):08d},1,0,1,1,0,0.2,-0.5,{pg},{poi}")
+    lines = ['NASDAQ 100 INDEX,"Last: 20,000.50",Change: 10',
+             'Date: December 18, 2026 at 4:15 PM EST,Bid: 0,Ask: 0',
+             hdr,
+             row("Fri Jan 15 2027", 21000, 0.001, 5000, 0.0005, 10),
+             row("Fri Jan 15 2027", 21000, 0.001, 1000, 0.0005, 10, root="NDXP"),
+             row("Fri Jan 15 2027", 19500, 0.0005, 10, 0.001, 6000),
+             row("Fri Jan 15 2027", 20500, 0.0005, 100, 0.0005, 100)]
+    f = tmp_path / "ndx_quotedata.csv"
+    f.write_text("\n".join(lines))
+    chain, spot, asof = parse_quotedata(str(f))
+    assert spot == 20000.5 and str(asof) == "2026-12-18 16:15:00-05:00"
+    assert chain[(chain.strike == 21000) & (chain.cp == "C")].oi.iloc[0] == 6000   # NDX + NDXP
+    row_ = save_snapshot(chain, spot, asof, str(tmp_path / "gex"))
+    assert row_["call_wall"] == 21000 and row_["put_wall"] == 19500

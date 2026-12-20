@@ -47,20 +47,15 @@ def append_row(path: str, row: dict):
     pd.DataFrame([row]).to_csv(path, mode="a", header=not os.path.exists(path), index=False)
 
 
-def collect(symbol="_NDX", outdir="data/gex", max_dte=45, keep_dte=90, keep_range=0.20, force=False) -> dict | None:
-    asof = pd.Timestamp.now(tz=TZ)
-    if asof.weekday() >= 5 and not force:
-        print("Wochenende – nichts zu tun.")
-        return None
+def save_snapshot(chain: pd.DataFrame, spot: float, asof: pd.Timestamp, outdir: str = "data/gex",
+                  max_dte: int = 45, keep_dte: int = 90, keep_range: float = 0.20, force: bool = False) -> dict | None:
+    """Kette archivieren und Walls an levels.csv anhängen (einmal pro Handelstag)."""
     chain_path = os.path.join(outdir, "chains", f"{asof.date()}.csv.gz")
     if os.path.exists(chain_path) and not force:
-        print(f"Heute schon gesammelt: {chain_path}")
+        print(f"Für {asof.date()} schon gespeichert: {chain_path}")
         return None
-    data = fetch_chain(symbol)
-    spot = spot_of(data)
-    chain = chain_to_frame(data["options"], extra=("iv", "delta", "volume"))
     if chain.empty:
-        raise RuntimeError("Optionskette leer – Format der Cboe-Antwort hat sich evtl. geändert")
+        raise RuntimeError("Optionskette leer")
     dte = (chain["expiry"] - asof.normalize().tz_localize(None)).dt.days
     keep = chain[(dte >= 0) & (dte <= keep_dte) & (chain["strike"].between(spot * (1 - keep_range), spot * (1 + keep_range)))]
     os.makedirs(os.path.dirname(chain_path), exist_ok=True)
@@ -71,6 +66,16 @@ def collect(symbol="_NDX", outdir="data/gex", max_dte=45, keep_dte=90, keep_rang
     from .tv_levels import tv_line
     print(f"\nFür TradingView (in das Feld 'Levels' des Indikators einfügen):\n{tv_line(row)}")
     return row
+
+
+def collect(symbol="_NDX", outdir="data/gex", max_dte=45, force=False) -> dict | None:
+    asof = pd.Timestamp.now(tz=TZ)
+    if asof.weekday() >= 5 and not force:
+        print("Wochenende – nichts zu tun.")
+        return None
+    data = fetch_chain(symbol)
+    chain = chain_to_frame(data["options"], extra=("iv", "delta", "volume"))
+    return save_snapshot(chain, spot_of(data), asof, outdir, max_dte, force=force)
 
 
 def main():
