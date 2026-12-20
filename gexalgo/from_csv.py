@@ -82,12 +82,25 @@ def parse_quotedata(path: str) -> tuple[pd.DataFrame, float, pd.Timestamp]:
     return chain, spot, asof
 
 
+def _looks_like_chain(path: str) -> bool:
+    try:
+        with open(path, encoding="utf-8-sig", errors="ignore") as f:
+            head = "".join(f.readline() for _ in range(15)).lower()
+        return "strike" in head and "gamma" in head
+    except OSError:
+        return False
+
+
 def newest_download() -> str:
-    files = [f for f in glob.glob(os.path.expanduser("~/Downloads/*.csv")) if "quotedata" in os.path.basename(f).lower()]
-    if not files:
-        raise SystemExit("Keine Cboe-Datei (…quotedata….csv) in ~/Downloads gefunden. Pfad angeben:\n"
-                         "  python -m gexalgo.from_csv /pfad/zur/datei.csv")
-    return max(files, key=os.path.getmtime)
+    """Neueste CSV in ~/Downloads, die eine Optionstabelle mit Strike und Gamma enthält (Name egal)."""
+    files = sorted(glob.glob(os.path.expanduser("~/Downloads/*.csv")), key=os.path.getmtime, reverse=True)
+    for f in files[:30]:
+        if _looks_like_chain(f):
+            return f
+    names = ", ".join(os.path.basename(f) for f in files[:5]) or "keine CSV-Dateien"
+    raise SystemExit("Keine Cboe-Optionstabelle (CSV mit 'Strike' und 'Gamma') in ~/Downloads gefunden.\n"
+                     f"Neueste CSV-Dateien dort: {names}\n"
+                     "Pfad direkt angeben:  .venv/bin/python -m gexalgo.from_csv /pfad/zur/datei.csv")
 
 
 def main():

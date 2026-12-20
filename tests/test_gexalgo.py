@@ -200,3 +200,14 @@ def test_from_csv_new_format_with_root_in_strike(tmp_path):
     chain, spot, _ = parse_quotedata(str(f))
     assert spot == 27830.10 and list(chain.strike.unique()) == [27850.0]
     assert chain[chain.cp == "C"].oi.iloc[0] == 11
+
+
+def test_newest_download_by_content(tmp_path, monkeypatch):
+    import os, time
+    from gexalgo import from_csv
+    d = tmp_path / "Downloads"; d.mkdir()
+    (d / "ndx_options.csv").write_text("Name,Last: 1\nDate: x\nExpiration Date,Calls,Gamma,Int,Strike\n")
+    time.sleep(0.01)
+    (d / "andere.csv").write_text("a,b\n1,2\n")
+    monkeypatch.setattr(os.path, "expanduser", lambda p: p.replace("~", str(tmp_path)))
+    assert from_csv.newest_download().endswith("ndx_options.csv")
