@@ -47,7 +47,7 @@ def gex_profile(chain: pd.DataFrame, spot: float, asof: pd.Timestamp | None = No
                 max_dte: int = 45, strike_range: float = 0.10) -> pd.DataFrame:
     """GEX pro Strike. Filtert Verfall <= max_dte Tage und Strikes +/- strike_range um Spot."""
     df = chain.copy()
-    if asof is not None and max_dte:
+    if asof is not None and max_dte is not None:
         dte = (df["expiry"] - asof.normalize().tz_localize(None)).dt.days
         df = df[(dte >= 0) & (dte <= max_dte)]
     df = df[(df["strike"] >= spot * (1 - strike_range)) & (df["strike"] <= spot * (1 + strike_range))]

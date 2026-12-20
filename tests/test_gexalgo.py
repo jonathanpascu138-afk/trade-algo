@@ -155,3 +155,10 @@ def test_tv_levels(tmp_path):
                   "call_wall": [21600.0, 21700.0], "put_wall": [20900.0, 21000.0],
                   "zero_gamma": [21200.0, float("nan")]}).to_csv(f, index=False)
     assert lines(str(f)) == ["2026-12-18,21600,20900,21200", "2026-12-21,21700,21000"]
+
+
+def test_zero_dte_window_filters():
+    opts = [{"option": "NDX261218C21000000", "gamma": 0.001, "open_interest": 100},
+            {"option": "NDX270115C20500000", "gamma": 0.001, "open_interest": 9000}]
+    prof = gex_profile(chain_to_frame(opts), 20000, pd.Timestamp("2026-12-18"), max_dte=0)
+    assert list(prof.index) == [21000]
