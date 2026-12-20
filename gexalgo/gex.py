@@ -63,8 +63,10 @@ def gex_profile(chain: pd.DataFrame, spot: float, asof: pd.Timestamp | None = No
 
 def levels_from_profile(prof: pd.DataFrame, spot: float) -> GexLevels:
     above, below = prof[prof.index >= spot], prof[prof.index <= spot]
-    call_wall = float((above if len(above) else prof)["C"].idxmax())
-    put_wall = float((below if len(below) else prof)["P"].idxmin())
+    ca = (above if len(above) else prof)["C"]
+    pb = (below if len(below) else prof)["P"]
+    call_wall = float(ca.idxmax()) if (ca > 0).any() else float("nan")
+    put_wall = float(pb.idxmin()) if (pb < 0).any() else float("nan")
     # Zero Gamma (vereinfacht): Strike, an dem die kumulierte Netto-GEX das Vorzeichen wechselt
     cum = prof["net"].cumsum()
     flips = cum[(cum.shift() < 0) & (cum >= 0) | (cum.shift() > 0) & (cum <= 0)]

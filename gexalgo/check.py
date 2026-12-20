@@ -31,6 +31,7 @@ def show(name: str, symbol: str, scale_to: float | None = None):
     prof = gex_profile(chain, spot, asof, max_dte=45)
     for col, title in (("C", "Größte Call-Strikes"), ("P", "Größte Put-Strikes")):
         s = prof[col].abs()
+        s = s[s > 0]
         top = (s / s.sum() * 100).sort_values(ascending=False).head(3)
         print(f"  {title} (bis 45 Tage): " + ", ".join(f"{k * f:,.0f} ({v:.0f} %)" for k, v in top.items()))
     return spot
