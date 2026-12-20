@@ -4,6 +4,8 @@ Konvention (wie bei den gängigen GEX-Anbietern): Dealer sind Calls short
 an Kunden verkauft -> Call-Gamma positiv, Put-Gamma negativ gezählt.
 GEX pro Strike in $ pro 1 %-Bewegung = gamma * OI * 100 * spot^2 * 0.01.
 """
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 

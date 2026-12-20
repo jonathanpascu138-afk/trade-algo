@@ -8,6 +8,8 @@ Speichert
   data/gex/levels.csv                – Call Wall, Put Wall, Zero Gamma, Spot (für den Backtest)
 Die Walls sind NDX-Strikes. Die Basis (NQ minus NDX) berechnet der Backtest aus den NQ-Kerzen.
 """
+from __future__ import annotations
+
 import argparse
 import json
 import os

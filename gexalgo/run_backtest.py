@@ -7,6 +7,8 @@
   # Parameter-Raster
   python -m gexalgo.run_backtest --bars ... --levels ... --grid
 """
+from __future__ import annotations
+
 import argparse
 import itertools
 import json

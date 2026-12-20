@@ -1,6 +1,8 @@
 """Walls aus den gespeicherten Ketten neu berechnen, z. B. mit anderem Verfalls-Fenster:
     python -m gexalgo.rebuild_levels --max-dte 7 --out data/gex/levels_dte7.csv
 """
+from __future__ import annotations
+
 import argparse
 import glob
 import os

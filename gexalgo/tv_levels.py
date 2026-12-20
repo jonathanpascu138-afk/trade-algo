@@ -6,6 +6,8 @@
 Format je Zeile: Handelstag,CallWall,PutWall,ZeroGamma (NDX-Strikes).
 Handelstag = der Tag, an dem die Levels gelten: bei einem Snapshot nach 16:00 ET der nächste Werktag.
 """
+from __future__ import annotations
+
 import argparse
 import math
 

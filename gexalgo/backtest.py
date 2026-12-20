@@ -11,6 +11,8 @@ Regeln (konservativ, kein Look-Ahead):
   in derselben Kerze, gewinnt der Stop.
 - Max. eine Position gleichzeitig, flat um flatten_at, Tagesverlust-Limit.
 """
+from __future__ import annotations
+
 from dataclasses import dataclass, asdict
 import math
 

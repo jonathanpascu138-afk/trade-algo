@@ -3,6 +3,8 @@ mit verschiedenen Einstellungen. Zum Vergleich mit GEX-Webseiten (ZeroGEX, GEXme
 
     python -m gexalgo.check
 """
+from __future__ import annotations
+
 import pandas as pd
 
 from .cboe import fetch_chain, spot_of

@@ -1,5 +1,7 @@
 """Künstliche NQ-Kerzen + GEX-Level, nur um den Ablauf zu testen.
 Die Ergebnisse darauf sagen NICHTS über die echte Strategie."""
+from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 

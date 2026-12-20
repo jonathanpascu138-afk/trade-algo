@@ -1,4 +1,6 @@
 """NQ-Kerzen und GEX-Level aus CSV laden."""
+from __future__ import annotations
+
 import pandas as pd
 
 TZ = "America/New_York"
