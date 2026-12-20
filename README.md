@@ -28,14 +28,16 @@ einmal pro Handelstag nach Börsenschluss:
   später mit anderen Einstellungen neu berechnen:
   `python -m gexalgo.rebuild_levels --max-dte 7 --out data/gex/levels_dte7.csv`
 
-*Automatisch über GitHub Actions* (`.github/workflows/gex-collect.yml`): läuft Mo–Fr um 21:35 UTC, ohne
-deinen PC. Die Datei muss dafür auf dem Standard-Branch des Repos liegen. Ob es klappt, siehst du im Tab
-**Actions**. Dort lässt sich der Job über "Run workflow" auch von Hand starten.
-
-*Alternativ lokal*, z. B. über die Windows-Aufgabenplanung täglich um 22:45 (deutsche Zeit):
+*Auf deinem PC (empfohlen):* Cboe blockt GitHub-Server (HTTP 403), von einem normalen PC aus funktioniert
+der Abruf. Unter Windows richtet dieser Befehl im Repo-Ordner die tägliche Aufgabe ein (Mo–Fr 22:45 Uhr):
 ```bash
-python -m gexalgo.cboe
+powershell -ExecutionPolicy Bypass -File deploy\gex_task_windows.ps1
 ```
+Einmal von Hand testen: `python -m gexalgo.cboe --force`. Die Daten landen in `data/gex/`.
+
+Der GitHub-Actions-Workflow (`.github/workflows/gex-collect.yml`) bleibt im Repo, scheitert aber zurzeit an
+der Cboe-Sperre.
+
 Sind die Walls von einem Anbieter und schon in NQ-Preisen, `--levels-in nq` angeben.
 
 ### 2. Backtest
