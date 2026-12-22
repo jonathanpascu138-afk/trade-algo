@@ -76,7 +76,6 @@
       const w = { ...raw, i, total: running(raw.pnl), practiceTotal: raw.practice ? running(raw.practice) : null };
       w.trades = raw.trades.map(r => unpack(r, w));
       w.practiceTrades = (raw.practice_trades || []).map(r => unpack(r, w));
-      if (raw.key === 'uhrzeit') for (const t of w.practiceTrades) t.name = 'Korb aus 5 Coins';
       const spread = s => { let q = 0, n = 0; for (let h = 24; h <= T; h += 24) { const x = s[h - 1] - (h > 24 ? s[h - 25] : 0); if (x) { q += x * x; n++; } } return n ? Math.sqrt(q / n) : 0; };
       w.usual = spread(w.total) || 1;                                          // übliche Tagesbewegung in $
       w.usualPractice = w.practiceTotal ? spread(w.practiceTotal) || 1 : 1;
@@ -104,7 +103,7 @@
       if (!t.open && h >= t.end) return { size: 0, pnl: t.pnl, done: true };
       let i = 0; while (i + 1 < t.steps.length && t.steps[i + 1].h <= h) i++;
       const s = t.steps[i], next = t.steps[i + 1] || { h: Math.min(t.end, T), pnl: t.pnl };
-      const still = t.w.pair || t.w.key === 'uhrzeit';                         // beim Zinsgeschäft ist der Kurs egal
+      const still = t.w.pair;                         // beim Zinsgeschäft ist der Kurs egal
       const move = x => still ? 0 : M.price(t.coin, x) / M.price(t.coin, s.h) - 1;
       const guess = x => s.pnl + t.side * s.size * move(x), part = next.h > s.h ? Math.min(1, (h - s.h) / (next.h - s.h)) : 1;
       return { size: s.size * (1 + move(h)), pnl: guess(h) + (next.pnl - guess(next.h)) * part, done: false };

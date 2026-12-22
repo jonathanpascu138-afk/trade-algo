@@ -98,11 +98,6 @@ def worker_part(o: Office, i: int, acc, coins, book, a: int, b: int) -> dict:
         part["practice"] = deltas(np.cumsum(solo.net * np.concatenate([[1.0], solo.equity[:-1]]) * CAPITAL))
         if bench.all():
             c, bs = books(o.desks(a, b, [key]), o.panel.rows(a, b), solo, CAPITAL)
-            if key == "uhrzeit":                        # handelt immer denselben Korb: als ein Trade zeigen
-                for f in ("value", "order", "earned", "fund", "paid"):
-                    x = getattr(bs[0], f)
-                    setattr(bs[0], f, x.sum(1, keepdims=True))
-                c = c[:1] * 0 + o.panel.syms.index("BTCUSDT")
             rows, rest = trade_rows(o, key, c, bs[0], a, 5.0)
             rows.sort(key=lambda r: -abs(r[5]))         # sehr viele: die 400 größten, der Rest als Summe
             rest += round(sum(r[5] for r in rows[400:]))

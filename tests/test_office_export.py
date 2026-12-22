@@ -56,8 +56,8 @@ def test_merkmalnamen():
 @pytest.mark.parametrize("w", TEAM, ids=[w.key for w in TEAM])
 def test_jede_position_hat_eine_begruendung(w):
     """Auch dort, wo eine Messung mal fehlt. Und die Begründung widerspricht der Richtung nicht."""
-    days = {"ki": 420, "uhrzeit": 400}.get(w.key, 220)
-    t = Takt(make_panel(days=days, n=12, seed=5, btc=True, crowd=True), w.step, w.offset)
+    days = {"ki": 420, "neulinge": 420}.get(w.key, 220)
+    t = Takt(make_panel(days=days, n=12, seed=5, btc=True, crowd=True, young=5 * (w.key == "neulinge")), w.step, w.offset)
     why, seen = reasons(w.key, t), 0
     for params in (variants(w)[0], variants(w)[-1]):
         W = w.targets(t, **params)
@@ -68,7 +68,7 @@ def test_jede_position_hat_eine_begruendung(w):
             k, j, side = int(ks[i]), int(js[i]), int(np.sign(W[ks[i], js[i]]))
             text = why(k, j, side)
             seen += 1
-            assert 10 < len(text) < 160 and not re.search(r"nan|inf\b|None|True|USDT", text), text
+            assert 10 < len(text) < 160 and not re.search(r"\bnan|inf\b|None|True|USDT", text), text
             if w.key == "zins":
                 assert re.search(r"Zins (zuletzt )?−?\d", text)
     assert seen >= 60, 'zu wenig geprüft'

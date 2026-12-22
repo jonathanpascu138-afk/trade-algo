@@ -104,7 +104,8 @@ class Takt:
 
         # --- handelbar zum Zeitpunkt T_k ---
         listed = np.isfinite(p.open[t])
-        self.tradable = listed & p.member[t] & np.isfinite(self.close)
+        busy = cum["qvol"][t] > cum["qvol"][np.maximum(t - 24, 0)]     # ohne Umsatz seit einem Tag: Markt steht still
+        self.tradable = listed & p.member[t] & np.isfinite(self.close) & busy
 
         # --- Abrechnung nach T_k ---
         price = np.where(np.isfinite(p.open), p.open, closes)          # nach Delisting: letzter Kurs

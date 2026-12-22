@@ -112,20 +112,31 @@ def carry(t, tage, anteil, glatt):
 
 
 def calm(t, tage, mass, anteil, glatt):
+    """Ruhige Coins gegen wilde. Gemessen wird nur das Eigenleben eines Coins, nicht was Bitcoin vorgibt."""
     n = round(tage * t.per_day)
-    r = t.close / lag(t.close, 1) - 1
-    if mass == "vol":
-        x = np.sqrt(rolling_sum(r ** 2, n))
-    elif mass == "max":
-        x = rolling_max(np.nan_to_num(r), n)
+    if mass == "eigen":
+        r = np.nan_to_num(log_returns(t))
+        x = np.sqrt(rolling_sum((r - beta_to_btc(t) * r[:, [btc_col(t)]]) ** 2, n))
     else:
-        x = beta_to_btc(t, tage / 2)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            x = rolling_sum(np.nan_to_num(np.log(t.high / t.low)), n)
     return smooth(long_short(np.where(np.isfinite(lag(t.close, n)), -x, np.nan), t, anteil), glatt, t)
 
 
-def newcomers(t, tage, anteil, glatt):
-    alter = np.cumsum(np.isfinite(t.close), 0).astype(float) / t.per_day
-    return smooth(long_short(np.minimum(alter, tage), t, anteil), glatt, t)
+AT_LEAST = 5            # so viele Neulinge müssen es sein, sonst hängt alles an einzelnen Coins
+
+
+def newcomers(t, tage, glatt):
+    """Echte Neulinge leerverkaufen, Alteingesessene (mindestens ein Jahr) kaufen. Bei zu wenigen Neulingen passiert nichts."""
+    age, v = np.cumsum(np.isfinite(t.close), 0) / t.per_day, coin_vol(t)
+    ok = t.tradable & np.isfinite(v)
+    new, old = ok & (age < tage), ok & (age >= max(tage, 365))
+
+    def side(who):
+        x = np.nan_to_num(np.where(who, 1 / v, 0.0))
+        return x / np.maximum(x.sum(1, keepdims=True), 1e-12)
+    enough = np.minimum(new.sum(1, keepdims=True), old.sum(1, keepdims=True)) >= AT_LEAST
+    return smooth(hedge((side(old) - side(new)) * enough, t), glatt, t)
 
 
 def against_crowd(t, wer, tage, anteil, glatt):
@@ -148,14 +159,28 @@ def open_bets(t, tage, vergleich, anteil, glatt):
     return smooth(long_short(-ewm(x - ewm(x, vergleich * t.per_day), tage / 2 * t.per_day), t, anteil), glatt, t)
 
 
-def reversal(t, stunden, anteil, glatt, ruhig):
-    n = max(1, round(stunden / 24 * t.per_day))
-    r = (t.close / lag(t.close, n) - 1) / coin_vol(t)
-    if ruhig:                                      # nur Bewegungen ohne auffälliges Volumen zählen voll
-        with np.errstate(invalid="ignore", divide="ignore"):
-            extra = rolling_sum(t.qvol, n) / n / (rolling_sum(t.qvol, 20 * t.per_day) / (20 * t.per_day))
-        r = r / np.maximum(extra, 0.3)
-    return smooth(long_short(-r, t, anteil), glatt, t)
+def buyers(t, tage, anteil, glatt):
+    """Den aktiven Käufern folgen: Bei welchem Anteil des Umsatzes hat der Käufer sofort zum Marktpreis zugegriffen?"""
+    n = round(tage * t.per_day)
+    return smooth(long_short(rolling_sum(t.tbuy, n) / np.maximum(rolling_sum(t.qvol, n), 1), t, anteil), glatt, t)
+
+
+@once
+def hours_only(t: Takt, first: int) -> np.ndarray:
+    """Aufaddierte Kursbewegung jedes Coins, gezählt nur in den acht Stunden ab `first` Uhr UTC. Zeile h = Wissen zu Beginn der Stunde h."""
+    p = t.panel
+    inside = (p.hours.astype("datetime64[h]").astype(int) - first) % 24 < 8
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = np.nan_to_num(np.log(np.asarray(p.close, dtype=float) / np.asarray(p.open, dtype=float)))
+    return np.vstack([np.zeros((1, r.shape[1])), np.cumsum(r * inside[:, None], 0)])
+
+
+def session(t, ab, tage, anteil, glatt):
+    """Coins kaufen, die während der amerikanischen Handelszeit steigen, und leerverkaufen, was dann fällt."""
+    c = hours_only(t, ab)
+    x = c[t.t] - c[np.maximum(t.t - tage * 24, 0)]
+    x = np.where(np.isfinite(lag(t.close, round(tage * t.per_day))), x, np.nan) / coin_vol(t)
+    return smooth(long_short(x, t, anteil), glatt, t)
 
 
 # ---------- Ereignisse ----------
@@ -172,29 +197,6 @@ def dip(t, tage, sigma, halten, filter):
     on = rolling_sum(np.where(hit & t.tradable, 1.0, 0.0), round(halten * t.per_day)) > 0
     W = np.nan_to_num(np.where(on, 0.005 / v, 0.0))
     return W * np.minimum(1, 2 / np.maximum(W.sum(1, keepdims=True), 1e-9))
-
-
-def hour_of_day(t, tage, schwelle):
-    """Stunden des Tages kaufen, die in den letzten Monaten verlässlich gestiegen sind."""
-    cols = [t.syms.index(s) for s in ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT") if s in t.syms]
-    r = np.nan_to_num(log_returns(t)[:, cols]).mean(1)                 # Zeile k: Rendite der Stunde VOR T_k
-    hour = (t.time.astype("datetime64[h]").astype(int)) % 24
-    s = np.zeros(len(t))
-    for h in range(24):                                                # Stunde h endet um h+1 Uhr
-        known = np.flatnonzero(hour == (h + 1) % 24)
-        x = r[known]
-        c1, c2 = np.concatenate([[0], np.cumsum(x)]), np.concatenate([[0], np.cumsum(x ** 2)])
-        rows = np.flatnonzero(hour == h)                               # Entscheidung zu Beginn der Stunde h
-        m = np.searchsorted(known, rows, side="right")                 # so viele Beispiele sind schon vorbei
-        a = np.maximum(m - tage, 0)
-        ok = m >= tage
-        mean = (c1[m] - c1[a]) / tage
-        sd = np.sqrt(np.maximum((c2[m] - c2[a]) / tage - mean ** 2, 1e-12))
-        z = mean / sd * np.sqrt(tage)
-        s[rows] = np.where(ok, np.where(z > schwelle, 1.0, np.where(z < -schwelle, -1.0, 0.0)), 0.0)
-    W = np.zeros(t.close.shape)
-    W[:, cols] = s[:, None] / len(cols)
-    return W
 
 
 def wall_street(t, schnitt, vix, trend, coins):
@@ -310,12 +312,13 @@ _MAX = ("MAX-Effekt bei Kryptowährungen", "https://link.springer.com/10.1186/s4
 _VIX = ("The VIX Futures Basis: Evidence and Trading Strategies", "https://mdpi.com/1911-8074/12/3/113")
 _CROWD = ("Binance-Daten: Long/Short-Verhältnis der Konten", "https://data.binance.vision/?prefix=data/futures/um/daily/metrics/")
 _HOUR = ("Quantpedia: The Seasonality of Bitcoin", "https://quantpedia.com/the-seasonality-of-bitcoin/")
+_FLOW = ("Binance-Daten: Taker-Käufe je Stundenkerze", "https://data.binance.vision/?prefix=data/futures/um/monthly/klines/")
 
 _L = dict(tage="Blick zurück (Tage)", form="Messart", seite="Richtung", volumen="Mindest-Volumen (x normal)",
           stopp="Stopp-Abstand (Tagesschwankungen)", neigung="Altcoin-Neigung", glatt="Umbauzeit (Tage)",
-          auslassen="Letzte Tage auslassen", anteil="Anteil je Seite", mass="Messgröße", stunden="Blick zurück (Stunden)",
-          ruhig="Volumenfilter", sigma="Absturz ab (Schwankungen)", halten="Haltedauer (Tage)", filter="Marktfilter",
-          schwelle="Verlässlichkeit ab", ein="Einstieg ab Zins p. a.", aus="Ausstieg unter Zins p. a.",
+          auslassen="Letzte Tage auslassen", anteil="Anteil je Seite", mass="Messgröße", ab="Handelszeit ab",
+          sigma="Absturz ab (Schwankungen)", halten="Haltedauer (Tage)", filter="Marktfilter",
+          ein="Einstieg ab Zins p. a.", aus="Ausstieg unter Zins p. a.",
           plaetze="Höchstens Coins", wer="Welche Konten", vergleich="Üblich = Schnitt über (Tage)", schnitt="S&P-Durchschnitt (Tage)", vix="Angst-Grenze (VIX/VIX3M)",
           trend="Eigener Trend (Tage)", coins="Coins", vorschau="Vorhersage (Tage)", gedaechtnis="Gedächtnis (Tage)", strenge="Vorsicht beim Lernen")
 
@@ -333,7 +336,7 @@ TEAM = [
            "Bei Panik verkaufen viele auf einmal, auch weil Hebel-Positionen zwangsweise geschlossen werden. "
            "Theo kauft dann und verkauft wenige Tage später.",
            _LIU, 8, 0, dip,
-           dict(tage=[1, 2, 3, 5], sigma=[1.5, 2, 2.5, 3], halten=[1, 3, 5], filter=["ohne", "coin", "btc"]), _L, scaled=False, urgent=True),
+           dict(tage=[2, 3, 5], sigma=[2, 2.5, 3], halten=[1, 3, 5], filter=["ohne", "coin", "btc"]), _L, scaled=False, urgent=True),
     Worker("wallstreet", "Viktor", "Wall-Street-Beobachter",
            "Kryptokurse hängen an der Stimmung der großen Börsen. Viktor kauft Bitcoin und Ethereum nur, wenn der S&P 500 "
            "über seinem Durchschnitt liegt und die Angst (VIX) nicht akut ist.",
@@ -377,19 +380,21 @@ TEAM = [
     Worker("neulinge", "Noah", "Neulings-Skeptiker",
            "Frisch gelistete Coins starten mit viel Werbung und verlieren danach oft. Noah setzt auf Bewährtes gegen Neues.",
            _LIU, 24, 5, newcomers,
-           dict(tage=[180, 365, 730], anteil=[0.2, 0.35, 0.5], glatt=[5, 14]), _L),
+           dict(tage=[120, 180, 270, 365], glatt=[5, 14]), _L),
     Worker("ruhe", "Carla", "Ruhepol",
            "Wilde Coins sind wie Lotterielose: beliebt und deshalb zu teuer. Carla kauft die ruhigen und verkauft die wilden leer.",
            _MAX, 24, 2, calm,
-           dict(tage=[14, 30, 60, 90], mass=["vol", "max", "beta"], anteil=[0.2, 0.35, 0.5], glatt=[7, 14]), _L),
-    Worker("umkehr", "Olga", "Gegenhändlerin",
-           "Was übertrieben gestiegen ist, fällt zurück. So die Idee. Olga handelt oft, und genau das kostet.",
-           _LIU, 8, 4, reversal,
-           dict(stunden=[8, 24, 48, 72, 120], anteil=[0.2, 0.35], glatt=[0.34, 1, 3], ruhig=[False, True]), _L),
+           dict(tage=[60, 90, 180], mass=["eigen", "spanne"], anteil=[0.2, 0.35, 0.5], glatt=[7, 14]), _L),
+    Worker("umkehr", "Olga", "Käufer-Beobachterin",
+           "Wer es eilig hat, kauft sofort zum Marktpreis. Sind das bei einem Coin wochenlang mehr als bei anderen, sammelt dort "
+           "jemand ein. Olga geht mit.",
+           _FLOW, 24, 4, buyers,
+           dict(tage=[7, 14, 30, 60], anteil=[0.2, 0.35, 0.5], glatt=[3, 7, 14]), _L),
     Worker("uhrzeit", "Nils", "Uhrzeit-Händler",
-           "Manche Stunden des Tages waren monatelang verlässlich gut. Nils kauft nur in diesen Stunden.",
-           _HOUR, 1, 0, hour_of_day,
-           dict(tage=[180, 365, 730], schwelle=[1.0, 2.0, 3.0]), _L, urgent=True),
+           "Wenn New York handelt, ist das große Geld wach. Nils kauft Coins, die in diesen Stunden steigen. Was nachts "
+           "passiert, ist ihm egal.",
+           _HOUR, 24, 0, session,
+           dict(ab=[12, 14, 16], tage=[14, 30, 60, 90], anteil=[0.2, 0.35], glatt=[3, 7]), _L),
 ]
 
 

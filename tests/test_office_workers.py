@@ -49,10 +49,10 @@ def test_kanal_steigt_am_hoch_ein_und_an_der_mitte_aus():
 # ---------- jede Figur ----------
 @pytest.mark.parametrize("w", TEAM, ids=[w.key for w in TEAM])
 def test_keine_figur_kennt_die_zukunft(w):
-    before = {"ki": 420, "uhrzeit": 760}.get(w.key, 160)       # so viele Tage Historie braucht die langsamste Variante
+    before = {"ki": 420, "ruhe": 240, "neulinge": 420}.get(w.key, 160)       # so viele Tage Historie braucht die langsamste Variante
     days, cut = before + 40, before * 24
-    a = make_panel(days=days, n=12, seed=3, btc=True, crowd=True)
-    b = scramble_after(make_panel(days=days, n=12, seed=3, btc=True, crowd=True), cut, price_known=True)
+    a = make_panel(days=days, n=12, seed=3, btc=True, crowd=True, young=5 * (w.key == "neulinge"))
+    b = scramble_after(make_panel(days=days, n=12, seed=3, btc=True, crowd=True, young=5 * (w.key == "neulinge")), cut, price_known=True)
     ta, tb = Takt(a, w.step, w.offset), Takt(b, w.step, w.offset)
     k = int(np.searchsorted(ta.t, cut, side="right")) - 1
     for params in quick_params(w):
@@ -74,6 +74,22 @@ def test_nur_handelbare_coins(w):
         W = w.targets(t, **params)
         assert (W[:, 5] == 0).all()
         assert (W[~t.tradable] == 0).all()
+
+
+def test_noah_wartet_bis_es_genug_neulinge_gibt():
+    w = by_key("neulinge")
+    for young, active in ((4, False), (5, True)):
+        t = Takt(make_panel(days=460, n=12, seed=3, btc=True, young=young), w.step, w.offset)
+        W = w.targets(t, tage=180, glatt=5)
+        assert (np.abs(W).sum() > 0) == active
+    assert (W[-1, -5:] < 0).all() and (W[-1, 1:-5] > 0).all()
+
+
+def test_stillstehender_markt_wird_nicht_gehandelt():
+    p = make_panel(days=60, n=12, seed=3, btc=True)
+    p.qvol[50 * 24:, 4] = 0
+    t = Takt(p, 24, 0)
+    assert t.tradable[50, 4] and not t.tradable[51:, 4].any()
 
 
 def test_jede_figur_ist_vollstaendig_beschrieben():

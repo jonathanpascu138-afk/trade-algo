@@ -8,8 +8,8 @@ from __future__ import annotations
 import numpy as np
 
 from .panel import Takt
-from .signals import beta_to_btc, btc_col, change, coin_vol, ewm, lag, rank, rolling_max, rolling_sum
-from .workers import crowdedness, features, learn
+from .signals import beta_to_btc, btc_col, change, coin_vol, ewm, lag, log_returns, rank, rolling_max, rolling_sum
+from .workers import crowdedness, features, hours_only, learn
 
 RULES = {
     "trend": [
@@ -23,7 +23,7 @@ RULES = {
         "Der Stopp wandert mit: 2 bis 5 übliche Tagesschwankungen Abstand zum besten Kurs.",
         "Er handelt sofort zum Marktpreis. Ausbrüche warten nicht."],
     "absturz": [
-        "Theo wartet, bis ein Coin in 1 bis 5 Tagen ungewöhnlich stark fällt: mindestens das 1,5- bis 3-Fache seiner üblichen Schwankung.",
+        "Theo wartet, bis ein Coin in 2 bis 5 Tagen ungewöhnlich stark fällt: mindestens das 2- bis 3-Fache seiner üblichen Schwankung.",
         "Dann kauft er sofort. Ein Teil der Varianten kauft nur, wenn der Coin oder Bitcoin in den letzten 60 Tagen gestiegen ist.",
         "Nach 1 bis 5 Tagen verkauft er wieder, egal wie es steht.",
         "Wilde Coins kauft er kleiner. Meistens steckt nur wenig Geld in seinen Trades. Dann wartet er auf den nächsten Absturz."],
@@ -69,25 +69,24 @@ RULES = {
         "Getestet hat sie auch kompliziertere Modelle (Entscheidungsbäume). Die waren nicht besser."],
     "neulinge": [
         "Noah schaut auf das Alter: Wie lange ist der Coin schon an der Börse?",
-        "Er kauft Coins, die seit Langem gehandelt werden, und verkauft frisch gelistete leer.",
-        "Ab 180 bis 730 Tagen gilt ein Coin als erwachsen.",
-        "Schwachstelle: Sind zu wenige Neulinge unter den 40 Coins, füllt die Regel die Verkaufsseite mit alten Coins auf, der Reihe nach im Alphabet. "
-        "Das ist erst nach der Prüfung aufgefallen. Darum bleibt es für 2026 so stehen und wird erst danach repariert."],
+        "Er verkauft frisch gelistete Coins leer und kauft dafür solche, die mindestens ein Jahr dabei sind.",
+        "Je nach Variante gilt ein Coin 120 bis 365 Tage lang als Neuling.",
+        "Gibt es unter den 40 Coins weniger als fünf Neulinge, wartet er. Sonst hinge zu viel an einem einzelnen Coin."],
     "ruhe": [
-        "Carla misst, wie wild ein Coin ist: Tagesschwankung, größter Tagessprung und wie stark er Bitcoins Bewegungen verstärkt, über 14 bis 90 Tage.",
-        "Die ruhigen kauft sie, die wilden verkauft sie leer.",
+        "Carla misst, wie wild ein Coin ist: Wie stark schwankt er aus eigenem Antrieb, also ohne Bitcoins Einfluss? Und wie weit liegen Tageshoch und Tagestief auseinander?",
+        "Sie schaut 60 bis 180 Tage zurück. Die ruhigen kauft sie, die wilden verkauft sie leer.",
         "Mit Bitcoin gleicht sie die Marktrichtung aus.",
         "Positionen baut sie langsam über 7 bis 14 Tage um."],
     "umkehr": [
-        "Olga kauft, was in den letzten 8 Stunden bis 5 Tagen am stärksten gefallen ist, und verkauft leer, was am stärksten gestiegen ist.",
-        "Ein Teil der Varianten glaubt nur Bewegungen ohne auffälliges Volumen.",
-        "Sie entscheidet dreimal am Tag und handelt dadurch viel. Die Gebühren fressen mehr, als die Idee bringt.",
-        "Deshalb sitzt sie seit Jahren auf der Ersatzbank und übt mit Spielgeld."],
+        "Bei jedem Handel hat es eine Seite eilig. Binance zeigt, ob das der Käufer oder der Verkäufer war.",
+        "Olga rechnet für jeden Coin aus, wie viel Prozent des Umsatzes der letzten 7 bis 60 Tage von eiligen Käufern kam.",
+        "Wo der Anteil hoch ist, kauft sie. Wo er niedrig ist, verkauft sie leer. Mit Bitcoin gleicht sie die Marktrichtung aus.",
+        "Früher wettete sie gegen starke Bewegungen, handelte dreimal am Tag und verlor mit jeder Variante. Jetzt entscheidet sie einmal am Tag und baut langsam um."],
     "uhrzeit": [
-        "Nils schaut sich jede Stunde des Tages an: War sie in den letzten 180 bis 730 Tagen verlässlich im Plus oder im Minus?",
-        "Zu Beginn einer guten Stunde kauft er fünf große Coins und verkauft sie, wenn sie vorbei ist. Schlechte Stunden verkauft er leer.",
-        "Das Muster gibt es, aber es ist kleiner als die Gebühr. Jeder Handel kostet mehr, als die Stunde bringt.",
-        "Deshalb sitzt er auf der Ersatzbank. Der Chef gibt ihm kein Geld."],
+        "Nils zählt nur, was ein Coin in acht Stunden des Tages macht: ab 12, 14 oder 16 Uhr UTC. Dann ist in Amerika Handelszeit.",
+        "Er ordnet die Coins nach ihrer Bewegung in diesen Stunden über 14 bis 90 Tage, geteilt durch ihre Schwankung.",
+        "Die stärksten kauft er, die schwächsten verkauft er leer. Mit Bitcoin gleicht er die Marktrichtung aus.",
+        "Früher kaufte und verkaufte er jede Stunde. Die Gebühren haben alles aufgefressen. Jetzt entscheidet er einmal am Tag."],
 }
 
 VALUES = {
@@ -97,9 +96,9 @@ VALUES = {
     ("filter", "ohne"): "ohne", ("filter", "coin"): "Coin steigt seit 60 Tagen", ("filter", "btc"): "Bitcoin steigt seit 60 Tagen",
     ("vix", 9.0): "ohne", ("trend", 0): "ohne", ("coins", "BTCUSDT"): "nur Bitcoin", ("coins", "BTCUSDT+ETHUSDT"): "Bitcoin und Ethereum",
     ("neigung", 1): "voll", ("neigung", 0.5): "halb", ("neigung", 0): "keine", ("auslassen", 0): "keine", ("auslassen", 1): "1",
-    ("mass", "vol"): "Tagesschwankung", ("mass", "max"): "größter Tagessprung", ("mass", "beta"): "Abhängigkeit von Bitcoin",
+    ("mass", "eigen"): "eigene Schwankung", ("mass", "spanne"): "Tagesspanne", ("ab", 12): "12 Uhr UTC", ("ab", 14): "14 Uhr UTC", ("ab", 16): "16 Uhr UTC",
     ("wer", "alle"): "alle Konten", ("wer", "top"): "nur große Konten", ("gedaechtnis", 3000): "alles",
-    ("ruhig", False): "aus", ("ruhig", True): "an", ("strenge", 1): "normal",
+    ("strenge", 1): "normal",
 }
 AS_PERCENT = {"anteil", "ein", "aus"}
 
@@ -129,7 +128,7 @@ def setting(name: str, value) -> str:
 
 
 HEDGE = "Absicherung: gleicht die Richtung des Gesamtmarkts aus"
-HEDGED = {"rotation", "momentum", "funding", "masse", "wetten", "ki", "neulinge", "ruhe", "umkehr"}
+HEDGED = {"rotation", "momentum", "funding", "masse", "wetten", "ki", "neulinge", "ruhe", "umkehr", "uhrzeit"}
 
 
 def reasons(key: str, t: Takt):
@@ -173,13 +172,13 @@ def reasons(key: str, t: Takt):
         return why
 
     if key == "absturz":
-        z = {n: change(t, n) / (lag(v, n * day) * np.sqrt(n)) for n in (1, 2, 3, 5)}
+        z = {n: change(t, n) / (lag(v, n * day) * np.sqrt(n)) for n in (2, 3, 5)}
         r = {n: change(t, n) for n in z}
 
         def why(k, j, s):
             for back in range(0, 5 * day):             # der Absturz kann ein paar Entscheidungen her sein
                 n = min(z, key=lambda m: np.nan_to_num(z[m][k - back, j]))
-                if z[n][k - back, j] < -1.5:
+                if z[n][k - back, j] < -2:
                     return f"{percent(r[n][k - back, j])} in {n} {'Tag' if n == 1 else 'Tagen'}, das {number(-z[n][k - back, j], 1)}-Fache des Üblichen"
             return "Erholung nach einem Absturz"
         return why
@@ -281,32 +280,49 @@ def reasons(key: str, t: Takt):
         def why(k, j, s):
             if j == btc:
                 return HEDGE
-            days = f"Seit {number(age[k, j])} Tagen an der Börse"
-            return days + ". Nur Auffüller, weil Neulinge fehlten" if s < 0 and age[k, j] >= 730 else days
+            return f"Seit {number(age[k, j])} Tagen an der Börse"
         return why
 
     if key == "ruhe":
-        r = t.close / lag(t.close, 1) - 1
-        look = {("vol", n): np.sqrt(rolling_sum(r ** 2, n * day) / n) for n in (14, 30, 60, 90)}
-        look.update({("max", n): rolling_max(np.nan_to_num(r), n * day) for n in (14, 30, 60, 90)})
-        look.update({("beta", n): beta_to_btc(t, n / 2) for n in (14, 30, 60, 90)})
+        lr = np.nan_to_num(log_returns(t))
+        own = (lr - beta_to_btc(t) * lr[:, [btc]]) ** 2
+        with np.errstate(invalid="ignore", divide="ignore"):
+            span = np.nan_to_num(np.log(t.high / t.low))
+        look = {("eigen", n): np.sqrt(rolling_sum(own, n * day) / n) for n in (60, 90, 180)}
+        look.update({("spanne", n): rolling_sum(span, n * day) / n for n in (60, 90, 180)})
         spot = {q: rank(x, live) for q, x in look.items()}
 
         def why(k, j, s):
             if j == btc:
                 return HEDGE
             q = strongest(spot, k, j, -s)
-            x = look[q][k, j]
-            what = {"vol": f"Schwankt {percent(x, 1, False)} am Tag", "max": f"Größter Tagessprung {percent(x)} in {q[1]} Tagen",
-                    "beta": f"Bewegt sich {number(x, 1)}-mal so stark wie Bitcoin"}[q[0]]
-            return f"{what}, {place(look[q], k, j)}"
+            what = "Schwankt aus eigenem Antrieb" if q[0] == "eigen" else "Tageshoch und Tagestief liegen im Schnitt"
+            return f"{what} {percent(look[q][k, j], 1, False)} {'am Tag' if q[0] == 'eigen' else 'auseinander'}, {place(look[q], k, j)}"
         return why
 
     if key == "umkehr":
-        r = change(t, 2)
-        return lambda k, j, s: HEDGE if j == btc else f"{percent(r[k, j], 1)} in 2 Tagen"
+        share = {n: rolling_sum(t.tbuy, n * day) / np.maximum(rolling_sum(t.qvol, n * day), 1) for n in (7, 14, 30, 60)}
+        spot = {n: rank(x, live) for n, x in share.items()}
+
+        def why(k, j, s):
+            if j == btc:
+                return HEDGE
+            n = strongest(spot, k, j, s)
+            return f"{percent(share[n][k, j], 1, False)} des Umsatzes in {n} Tagen kam von eiligen Käufern, {place(share[n], k, j)}"
+        return why
 
     if key == "uhrzeit":
-        return lambda k, j, s: "Diese Stunde war zuletzt verlässlich " + ("gut" if s > 0 else "schlecht")
+        move = {}
+        for first in (12, 14, 16):
+            c = hours_only(t, first)
+            move.update({(first, n): c[t.t] - c[np.maximum(t.t - n * 24, 0)] for n in (14, 30, 60, 90)})
+        spot = {q: rank(x / v, live & np.isfinite(v)) for q, x in move.items()}
+
+        def why(k, j, s):
+            if j == btc:
+                return HEDGE
+            q = strongest(spot, k, j, s)
+            return f"{percent(np.expm1(move[q][k, j]))} in {q[1]} Tagen, nur zur US-Handelszeit gezählt, {place(move[q] / v, k, j)}"
+        return why
 
     raise KeyError(key)

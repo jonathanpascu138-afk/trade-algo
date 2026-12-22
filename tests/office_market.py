@@ -4,7 +4,7 @@ import numpy as np
 from quantoffice.panel import CROWD, Panel
 
 
-def make_panel(days=120, n=6, seed=0, dead_after=None, btc=False, crowd=False):
+def make_panel(days=120, n=6, seed=0, dead_after=None, btc=False, crowd=False, young=0):
     """Stündliche Kerzen, Funding alle 8 Stunden, auf Wunsch mit Bitcoin als erstem Coin."""
     rng = np.random.default_rng(seed)
     T = days * 24
@@ -24,6 +24,10 @@ def make_panel(days=120, n=6, seed=0, dead_after=None, btc=False, crowd=False):
         for a in (open_, high, low, close):
             a[dead_after:, 0] = np.nan
         qvol[dead_after:, 0] = tbuy[dead_after:, 0] = fund[dead_after:, 0] = 0
+    for j in range(n - young, n):                   # erst 80 Tage vor Schluss gelistet
+        for a in (open_, high, low, close):
+            a[:(days - 80) * 24, j] = np.nan
+        qvol[:(days - 80) * 24, j] = tbuy[:(days - 80) * 24, j] = fund[:(days - 80) * 24, j] = 0
     hours = np.datetime64("2022-01-01T00", "h") + np.arange(T)
     member = np.ones((T, n), dtype=bool)
     syms = [f"C{i}USDT" for i in range(n)]
