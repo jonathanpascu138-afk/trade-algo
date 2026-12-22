@@ -350,9 +350,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     M.gross = h => D.ruth.gross[Math.min(D.ruth.gross.length - 1, Math.floor(clamp(h) / 4))] / 100;
 
     // ---------- Sami ----------
-    const sami = D.sami, samiEq = running(sami.equity);
-    M.sami = { equity: h => h < 1 ? sami.capital : samiEq[Math.min(samiEq.length, Math.floor(h)) - 1], end: samiEq.length, curve: samiEq,
-               stop: sami.trades[sami.trades.length - 1][1] / 60, trades: sami.trades.map(([a, b, side, entry, exit, pnl, why]) => ({ start: a / 60, end: b / 60, side, entry, exit, pnl, why })) };
+    const deals = D.sami.trades.map(([a, b, side, entry, exit, pnl, why]) => ({ start: a / 60, end: b / 60, side, entry, exit, pnl, why }));
+    M.sami = { equity: h => deals.reduce((s, t) => t.end <= h ? s + t.pnl : s, D.sami.capital), end: D.sami.equity.length, stop: deals[deals.length - 1].end, trades: deals };
     return M;
   }
 
@@ -1157,7 +1156,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] !== undefined) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
-  const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
+  const glue = k => typeof k === 'string' ? k.replace(/(\d) (?=[%$])/g, '$1\u00a0') : k;             // „6 %“ bricht nie um
+  const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== null && k !== undefined).map(glue)); return e; };
   const ticks = (lo, hi, n = 3) => { const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw) || raw, out = []; for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-9; v += s) out.push(Math.abs(v) < s / 1e6 ? 0 : v); return out; };
 
   /** series: [{ name, cls, x: [], y: [], area }], bands: [{ from, to, cls, label }], marks: [{ x, y, cls, label }] */
@@ -1448,7 +1448,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function play(on) { if (on && state.h >= M.T) go(5); state.playing = on; drawPlay(); }
   function skip() { const e = events.find(e => e.h > state.h + 0.5) || events[0]; go(e.h); if (e.who) select(e.who, e.tab); else if (state.who) select(null); banner(e.title, `${M.day(e.h)}. ${e.text}`, 9, true); play(e.h < M.T && !quiet); }
   let bannerTime = 0, pinned = false;                                        // angeheftet: der Hinweis zu einem Ereignis bleibt stehen, bis er abläuft
-  function banner(title, text, sec = 6, pin = false) { $('banner').replaceChildren(h('b', '', title), text); $('banner').hidden = false; bannerTime = sec; pinned = pin; }
+  function banner(title, text, sec = 6, pin = false) { $('banner').replaceChildren(h('b', '', title), h('span', '', text)); $('banner').hidden = false; bannerTime = sec; pinned = pin; }
   function hush() { $('banner').hidden = true; bannerTime = 0; pinned = false; }
 
   // ---------- Namen und Sprechblasen ----------

@@ -27,7 +27,7 @@ def antworten():
     code = """
       const M = require(process.argv[1]).load(JSON.parse(require('fs').readFileSync(process.argv[2])));
       const days = [...Array(M.T / 24)].map((_, i) => (i + 1) * 24);
-      console.log(JSON.stringify({ equity: days.map(h => M.equity(h)), bitcoin: M.bitcoin(M.T), sami: M.sami.equity(M.T),
+      console.log(JSON.stringify({ equity: days.map(h => M.equity(h)), bitcoin: M.bitcoin(M.T), sami: [...Array(M.sami.end)].map((_, i) => M.sami.equity(i + 0.999)),
         workers: M.workers.map(w => ({ key: w.key, pnl: M.pnl(w, M.T), bench: days.map(h => M.benched(w, h - 1)),
           closed: M.closed(w, M.T).reduce((s, t) => s + t.pnl, 0), open: M.open(w, M.T).reduce((s, x) => s + x.pnl, 0),
           gap: w.trades.length ? Math.max(...days.filter((_, i) => i % 9 === 0).map(h => Math.abs(M.started(w, h).reduce((s, t) => s + M.live(t, h).pnl, 0) - M.pnl(w, h)))) : 0 })),
@@ -43,7 +43,6 @@ def test_konto_ist_die_summe_der_figuren(data, antworten):
     assert antworten["equity"][-1] / 100_000 - 1 == pytest.approx(data["team"]["exam"]["total"], abs=1e-4)
     assert sum(w["pnl"] for w in antworten["workers"]) == pytest.approx(equity[-1] - 100_000, abs=20)
     assert antworten["bitcoin"] - 1 == pytest.approx(data["team"]["bitcoin"], abs=1e-3)
-    assert antworten["sami"] == pytest.approx(10_000 + sum(t[5] for t in data["sami"]["trades"]), abs=1)
 
 
 def test_trades_und_reste_ergeben_den_beitrag(data, antworten):
@@ -60,6 +59,11 @@ def test_ersatzbank_folgt_dem_budget(data, antworten):
         for day in (3, 100, 200, 260, 330):
             month = str(np.datetime64("2026-01-01") + np.timedelta64(day, "D"))[:7]
             assert a["bench"][day] == (data["boss"]["alloc"][months.index(month)][i] == 0)
+
+
+def test_samis_trades_erklaeren_sein_konto(data, antworten):
+    """Die Seite rechnet sein Konto aus den Trades, der Scalper führt es selbst: Beides muss Stunde für Stunde passen."""
+    assert np.allclose(antworten["sami"], np.cumsum(data["sami"]["equity"]), atol=1)
 
 
 def test_uhr_zeigt_deutsche_zeit(antworten):

@@ -137,9 +137,8 @@
     M.gross = h => D.ruth.gross[Math.min(D.ruth.gross.length - 1, Math.floor(clamp(h) / 4))] / 100;
 
     // ---------- Sami ----------
-    const sami = D.sami, samiEq = running(sami.equity);
-    M.sami = { equity: h => h < 1 ? sami.capital : samiEq[Math.min(samiEq.length, Math.floor(h)) - 1], end: samiEq.length, curve: samiEq,
-               stop: sami.trades[sami.trades.length - 1][1] / 60, trades: sami.trades.map(([a, b, side, entry, exit, pnl, why]) => ({ start: a / 60, end: b / 60, side, entry, exit, pnl, why })) };
+    const deals = D.sami.trades.map(([a, b, side, entry, exit, pnl, why]) => ({ start: a / 60, end: b / 60, side, entry, exit, pnl, why }));
+    M.sami = { equity: h => deals.reduce((s, t) => t.end <= h ? s + t.pnl : s, D.sami.capital), end: D.sami.equity.length, stop: deals[deals.length - 1].end, trades: deals };
     return M;
   }
 

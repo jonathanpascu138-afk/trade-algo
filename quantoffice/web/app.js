@@ -94,7 +94,7 @@
   function play(on) { if (on && state.h >= M.T) go(5); state.playing = on; drawPlay(); }
   function skip() { const e = events.find(e => e.h > state.h + 0.5) || events[0]; go(e.h); if (e.who) select(e.who, e.tab); else if (state.who) select(null); banner(e.title, `${M.day(e.h)}. ${e.text}`, 9, true); play(e.h < M.T && !quiet); }
   let bannerTime = 0, pinned = false;                                        // angeheftet: der Hinweis zu einem Ereignis bleibt stehen, bis er abläuft
-  function banner(title, text, sec = 6, pin = false) { $('banner').replaceChildren(h('b', '', title), text); $('banner').hidden = false; bannerTime = sec; pinned = pin; }
+  function banner(title, text, sec = 6, pin = false) { $('banner').replaceChildren(h('b', '', title), h('span', '', text)); $('banner').hidden = false; bannerTime = sec; pinned = pin; }
   function hush() { $('banner').hidden = true; bannerTime = 0; pinned = false; }
 
   // ---------- Namen und Sprechblasen ----------
