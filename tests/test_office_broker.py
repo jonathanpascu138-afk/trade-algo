@@ -44,11 +44,18 @@ def test_teure_coins_nur_abbauen():
     assert set(left) == {"AUSD", "BUSD", "DUSD"}
 
 
+def test_nur_kaufen_erlaubt():
+    m = M(10, long_only=True)
+    orders, left = broker.plan({"AUSDT": [-0.2, 10.0], "BUSDT": [-0.2, 10.0], "CUSDT": [0.2, 10.0]}, {"AUSD": m, "BUSD": m, "CUSD": m}, {"BUSD": 3.0}, 1000)
+    assert orders == [("BUSD", 3.0, 0.0), ("CUSD", 0.0, 10.0)] and set(left) == {"AUSD", "BUSD"}
+
+
 class Bank:
     """Nachbau des Demo-Kontos ohne Gegenpositionen."""
     headers: dict
 
-    def __init__(self, size=0.0, reject=False, down=False):
+    def __init__(self, size=0.0, reject=False, down=False, long_only=False):
+        self.long_only, self.no = long_only, False
         self.size, self.reject, self.down, self.headers, self.urls, self.posts = size, reject, down, {}, [], 0
 
     def request(self, method, url, timeout, params=None, json=None):
@@ -68,19 +75,21 @@ class Bank:
         elif path == "/markets":
             body = {"marketDetails": [sol]} if params else {"markets": [{"epic": "SOLUSD", "instrumentType": "CRYPTOCURRENCIES"}, {"epic": "GOLD", "instrumentType": "COMMODITIES"}]}
         elif path.startswith("/confirms"):
-            body = {"dealStatus": "REJECTED", "rejectReason": "RISK_CHECK"} if self.reject else {"dealStatus": "ACCEPTED"}
+            body = {"dealStatus": "REJECTED", "rejectReason": "RISK_CHECK"} if self.reject else {"dealStatus": "REJECTED", "rejectReason": "LONG_ONLY"} if self.no else {"dealStatus": "ACCEPTED"}
         elif method == "POST" and path == "/positions":
             self.posts += 1
             if self.down:
                 raise requests.ConnectionError
-            if not self.reject:
+            self.no = self.long_only and json["direction"] == "SELL"
+            if not self.reject and not self.no:
                 self.size += json["size"] * (1 if json["direction"] == "BUY" else -1)
             body = {"dealReference": "x"}
         elif method == "DELETE":
-            self.size, body = 0.0, {"dealReference": "x"}
+            self.size, self.no, body = 0.0, False, {"dealReference": "x"}
         elif path == "/history/activity":
             body = {"activities": [{"epic": "SOLUSD", "date": "2026-12-22T23:10:00.0", "dateUTC": "2026-12-22T22:10:00.0", "status": "ACCEPTED",
-                                    "details": {"size": 2.2, "direction": "SELL", "level": 100.0}}, {"epic": "GOLD", "status": "ACCEPTED"}]}
+                                    "details": {"size": 2.2, "direction": "SELL", "level": 100.0}}, {"epic": "GOLD", "status": "ACCEPTED"},
+                                   {"epic": "SOLUSD", "date": "2026-12-22T23:10:00.0", "status": "ACCEPTED", "details": {"size": 2.2, "direction": "SELL", "level": 0}}]}
         elif path == "/positions":
             gold = {"position": {"dealId": "g", "size": 1, "direction": "BUY"}, "market": {"epic": "GOLD"}}
             mine = {"position": {"dealId": "d", "size": abs(self.size), "direction": "BUY" if self.size > 0 else "SELL", "level": 98.0, "upl": 1.5},
@@ -147,5 +156,12 @@ def test_buero_zeigt_das_demo_konto(ziel, tmp_path, monkeypatch):
     d = json.loads((tmp_path / "live" / "data.json").read_text())
     assert d["team"] == 1 and d["demo"]["positions"] == [["SOLUSD", -2.2, 98.0, 100.1, 1.5]]
     assert d["demo"]["orders"] == [["SOLUSD", 1.0, -2.2, 100.0, ""]] and d["demo"]["log"][0] == ["2026-12-22T22:10Z", "SOLUSD", -2.2, 100.0]
+    assert len(d["demo"]["log"]) == len({tuple(x) for x in d["demo"]["log"]}) * 7      # sieben Tagesabfragen, je eine echte Order
     size = (tmp_path / "live" / "data.json").stat().st_size
     assert f"/*BYTES*/{size}" in (tmp_path / "live" / "index.html").read_text()
+
+
+def test_teilverkauf_wo_nur_kaufen_geht(ziel):
+    ziel(0.4)
+    bank = Bank(6.0, long_only=True)
+    assert broker.main(True, broker.Capital(bank, 0)) == 0 and round(bank.size, 6) == 2.2

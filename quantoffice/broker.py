@@ -125,6 +125,8 @@ def plan(coins: dict, markets: dict, held: dict, money: float) -> tuple:
         now, goal, m = held.get(e, 0.0), want.get(e, 0.0), markets.get(e)
         if m is None or e in keep:
             continue
+        if goal < 0 and m.get("long_only"):
+            goal, left[e] = 0.0, "dort nur kaufen möglich"
         if m.get("spread", 0) > WIDE and (now * goal <= 0 or abs(goal) > abs(now)):
             if goal:
                 left[e] = "Spanne zu groß"
@@ -188,8 +190,8 @@ class Desk:
                 got = self.c.get("/history/activity", detailed="true", **{"from": (now - timedelta(days=k + 1)).isoformat(), "to": (now - timedelta(days=k)).isoformat()})
                 for x in got.get("activities", []):
                     d = x.get("details") or {}
-                    if x.get("epic") in crypto and x.get("status") in ("ACCEPTED", "EXECUTED") and d.get("size") and d.get("direction"):
-                        out.append([(x.get("dateUTC") or x["date"])[:16] + "Z", x["epic"], d["size"] * (1 if d["direction"] == "BUY" else -1), d.get("level")])
+                    if x.get("epic") in crypto and x.get("status") in ("ACCEPTED", "EXECUTED") and d.get("size") and d.get("direction") and d.get("level"):
+                        out.append([(x.get("dateUTC") or x["date"])[:16] + "Z", x["epic"], d["size"] * (1 if d["direction"] == "BUY" else -1), d["level"]])
         except (BrokerError, KeyError, TypeError) as e:         # Die Liste ist nur zum Anschauen und darf den Handel nie stören
             print(f"Verlauf nicht lesbar: {type(e).__name__} {e}")
         return sorted(out, reverse=True)[:200]
@@ -202,6 +204,7 @@ class Desk:
                 if s.get("bid") and s.get("offer"):
                     out[d["instrument"]["epic"]] = {
                         "mid": (s["bid"] + s["offer"]) / 2, "spread": s["offer"] / s["bid"] - 1, "open": s["marketStatus"] == "TRADEABLE",
+                        "long_only": "LONG_ONLY" in (s.get("marketModes") or []),
                         "min": r["minDealSize"]["value"], "step": r["minSizeIncrement"]["value"], "max": r["maxDealSize"]["value"]}
         return out
 
@@ -218,7 +221,13 @@ class Desk:
             now = 0.0
         diff = float(Decimal(repr(goal)) - Decimal(repr(now)))
         if diff:
-            self.confirm(self.c.call("POST", "/positions", json={"epic": e, "direction": "BUY" if diff > 0 else "SELL", "size": abs(diff)}))
+            try:
+                self.confirm(self.c.call("POST", "/positions", json={"epic": e, "direction": "BUY" if diff > 0 else "SELL", "size": abs(diff)}))
+            except BrokerError as x:
+                if "LONG_ONLY" not in str(x) or not now > goal > 0:
+                    raise
+                self.order(e, now, 0.0, deals)          # Teilverkauf nicht erlaubt: ganz schließen und kleiner neu kaufen
+                self.order(e, 0.0, goal, [])
 
 
 def total(deals: dict) -> dict:
