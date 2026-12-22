@@ -68,6 +68,6 @@
 
 ## Aufgabe 5: Ausliefern
 
-- [ ] Private Vorschau veröffentlichen
+- [x] Private Vorschau erstellen
 - [x] `gp-entruempelung/LIESMICH.md`: was fehlt, wie die Seite online geht
-- [ ] Auf den Arbeitszweig schreiben und hochladen
+- [x] Auf den Arbeitszweig schreiben und hochladen
