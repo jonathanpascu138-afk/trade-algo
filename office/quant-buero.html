@@ -1535,7 +1535,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     events = findEvents(); if (S) portraits(); else { document.body.classList.add('flat'); banner('Kein 3D möglich', 'Dieser Browser zeigt keine 3D-Grafik. Alle Akten funktionieren trotzdem.', 12); }
     for (const id of ['head', 'dock', 'view']) $(id).hidden = false; if (!S) $('view').hidden = true; drawStaff(); drawTrack(); hookPage(); if (S) hookInput(); drawPlay(); size();
     if (S) { sim.step(0.016, state.h, true, true); screens.update(0, state.h, true); overview(true); }
-    const wanted = [...ROOMS.flatMap(r => r.who), 'team'].find(k => '#' + panel.name(k).toLowerCase() === decodeURIComponent(location.hash)); if (wanted || saved.who) select(wanted || saved.who, saved.tab);
+    const wanted = () => [...ROOMS.flatMap(r => r.who), 'team'].find(k => '#' + panel.name(k).toLowerCase() === location.hash); if (wanted() || saved.who) select(wanted() || saved.who, saved.tab);
+    addEventListener('hashchange', () => { const k = wanted(); if ((k || null) !== state.who) select(k); });
     $('boot').remove(); header(); if (S && !saved.h) banner('Training', 'Alle suchen die besten Einstellungen fürs neue Quartal. Danach verteilt der Chef das Geld.', 8); requestAnimationFrame(frame); window.OFFICE_READY = true;
   }
   hot?.snapshot?.(() => ({ h: state.h, playing: state.playing, mode: state.mode, who: state.who, tab: state.tab }));
