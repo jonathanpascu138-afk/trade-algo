@@ -35,7 +35,7 @@ Neu in Fassung 2:
 
 Fassung 1 mit ihrer Prüfung liegt in der Versionsgeschichte (Methode `70ee07f`, Büro `f61a8a5`).
 
-## Läuft jede Stunde von allein
+## Läuft alle vier Stunden von allein
 `python -m quantoffice.hourly` holt die neuen Kurse, lässt alle Varianten weiterüben und baut die Seite nach
 `office/live/`. Das dauert drei bis vier Minuten, auch auf einem frischen Rechner: Die Historie bis November 2026 liegt
 gepackt in `quantoffice/history/`. An den Regeln ändert sich nichts, deshalb sind alle Tage ab dem 1. Dezember 2026
@@ -67,7 +67,7 @@ Coins, die in den 30 Tagen vor Monatsbeginn am meisten gehandelt wurden, auch so
 | `quantoffice/engine.py` | Simulation mit Kosten, ohne Blick in die Zukunft |
 | `quantoffice/training.py`, `boss.py`, `account.py` | Training, Budgets, gemeinsames Konto mit Bremse |
 | `quantoffice/ledger.py`, `texts.py`, `export.py` | Trades mit Begründung, Ausgabe nach `office/data.json` |
-| `quantoffice/hourly.py`, `live.py` | der stündliche Lauf und die Live-Kurse |
+| `quantoffice/hourly.py`, `live.py` | der automatische Lauf (alle vier Stunden) und die Live-Kurse |
 | `quantoffice/pack.py`, `history/` | die gepackte Kurshistorie |
 | `quantoffice/web/`, `page.py` | das 3D-Büro und der Bau der Einzeldatei |
 

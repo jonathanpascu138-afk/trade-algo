@@ -1543,7 +1543,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (S) { sim.step(0.016, state.h, true, true); screens.update(0, state.h, true); overview(true); }
     const wanted = () => [...ROOMS.flatMap(r => r.who), 'team'].find(k => '#' + panel.name(k).toLowerCase() === location.hash); if (wanted() || saved.who) select(wanted() || saved.who, saved.tab);
     addEventListener('hashchange', () => { const k = wanted(); if ((k || null) !== state.who) select(k); });
-    $('boot').remove(); header(); if (S && !saved.h) banner('Die letzten 24 Stunden', `Alle arbeiten und lernen von allein weiter. Kurse bis ${M.last}, jede Stunde kommen neue dazu.`, 9); requestAnimationFrame(frame); window.OFFICE_READY = true;
+    $('boot').remove(); header(); if (S && !saved.h) banner('Die letzten 24 Stunden', `Alle arbeiten und lernen von allein weiter. Kurse bis ${M.last}, alle vier Stunden kommen neue dazu.`, 9); requestAnimationFrame(frame); window.OFFICE_READY = true;
   }
   hot?.snapshot?.(() => ({ h: state.h, playing: state.playing, mode: state.mode, who: state.who, tab: state.tab }));
   hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
