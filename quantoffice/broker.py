@@ -28,6 +28,7 @@ TARGETS = Path("office/targets.json")
 SHARE = 0.5                 # so viel vom Einsatz des Teams
 GROSS_CAP = 1.5             # alle Positionen zusammen höchstens das 1,5-Fache des Demo-Kontos
 BAND = 0.10                 # kleinere Abweichungen lohnen keine Order
+WIDE = 0.02                 # ist die Spanne zwischen Kauf und Verkauf größer, wird nichts aufgebaut, nur abgebaut
 SAME = 0.05                 # weicht der Kurs stärker ab, ist es ein anderer Coin gleichen Namens
 MAX_AGE = 90                # Minuten. Ältere Ziele werden nicht mehr gehandelt
 DEMO = "https://demo-api-capital.backend-capital.com/api/v1"
@@ -122,7 +123,13 @@ def plan(coins: dict, markets: dict, held: dict, money: float) -> tuple:
     orders = []
     for e in sorted(set(want) | set(held)):
         now, goal, m = held.get(e, 0.0), want.get(e, 0.0), markets.get(e)
-        if m is None or e in keep or now == goal:
+        if m is None or e in keep:
+            continue
+        if m.get("spread", 0) > WIDE and (now * goal <= 0 or abs(goal) > abs(now)):
+            if goal:
+                left[e] = "Spanne zu groß"
+            goal = now if now * goal > 0 else 0.0
+        if now == goal:
             continue
         if now * goal > 0 and abs(goal - now) <= max(BAND * max(abs(goal), abs(now)), m["min"]):
             continue

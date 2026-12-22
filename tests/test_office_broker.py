@@ -36,6 +36,14 @@ def test_hebel_begrenzt():
     assert sum(abs(g) * 10 for *_, g in orders) <= 1500
 
 
+def test_teure_coins_nur_abbauen():
+    coins = {f"{c}USDT": [w, 10.0] for c, w in {"A": 0.2, "B": 0.4, "C": 0.2, "D": -0.2}.items()}
+    held = {"BUSD": 5.0, "CUSD": 40.0, "DUSD": 7.0, "EUSD": 2.0}
+    orders, left = broker.plan(coins, {f"{c}USD": M(10, spread=0.05) for c in "ABCDE"}, held, 1000)
+    assert orders == [("CUSD", 40.0, 10.0), ("DUSD", 7.0, 0.0), ("EUSD", 2.0, 0.0)]
+    assert set(left) == {"AUSD", "BUSD", "DUSD"}
+
+
 class Bank:
     """Nachbau des Demo-Kontos ohne Gegenpositionen."""
     headers: dict
