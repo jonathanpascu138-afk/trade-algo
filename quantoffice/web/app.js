@@ -110,17 +110,18 @@
     for (const [p, t] of tags) if (!want.has(p)) { t.remove(); tags.delete(p); }
     const boxes = []; for (const s of says) s.left -= dt; for (let i = says.length - 1; i >= 0; i--) if (says[i].left <= 0) says.splice(i, 1)[0].node.remove();
     const r = free(), seen = (node, x) => { const on = x > r.x0 && x < r.x1; node.style.visibility = on ? '' : 'hidden'; return on; };      // nichts schaut hinter der Akte hervor
-    const area = e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight], cover = says.length || want.size ? ['view', 'head', 'banner'].map(id => area($(id))) : [], hit = (b, x, y, s) => x < b[0] + b[2] && x + s.w > b[0] && y < b[1] + b[3] && y + s.h > b[1];
+    const area = e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight], cover = says.length || want.size ? ['view', 'head', 'banner'].map(id => area($(id))) : [], hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
     for (const s of says) {                                                     // die Spitze zeigt immer auf die Figur, auch wenn die Blase am Rand oder an den Knöpfen ausweicht
-      const [ax, ay] = spot(s.p.x, s.p.top + 0.12, s.p.z), side = cover[0]; if (!seen(s.node, ax)) continue; let x, y;
-      const place = left => { x = Math.max(left, Math.min(r.x1 - s.w - 6, ax - s.w / 2)); y = ay - s.h - 9; for (let b, n = 0; n < 6 && (b = boxes.find(b => hit(b, x, y, s))); n++) y = b[1] - s.h - 12; };
-      place(r.x0 + 6); if (hit(side, x, y, s)) place(side[0] + side[2] + 6); const tip = Math.round(Math.max(14, Math.min(s.w - 14, ax - x)));
-      if (y < 4 || Math.abs(ax - x - tip) > 24 || cover.some(b => hit(b, x, y, s))) { s.node.style.visibility = 'hidden'; continue; }
-      boxes.push([x, y, s.w, s.h]); s.node.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; if (s.tip !== tip) s.node.style.setProperty('--tip', (s.tip = tip) + 'px');
+      const [ax, ay] = spot(s.p.x, s.p.top + 0.12, s.p.z), side = cover[0]; if (!seen(s.node, ax)) continue; let q;
+      const place = left => { q = [Math.max(left, Math.min(r.x1 - s.w - 6, ax - s.w / 2)), ay - s.h - 9, s.w, s.h]; for (let b, n = 0; n < 6 && (b = boxes.find(b => hit(b, q))); n++) q[1] = b[1] - s.h - 12; };
+      place(r.x0 + 6); if (hit(side, q)) place(side[0] + side[2] + 6); const tip = Math.round(Math.max(14, Math.min(s.w - 14, ax - q[0])));
+      if (q[1] < 4 || Math.abs(ax - q[0] - tip) > 24 || cover.some(b => hit(b, q))) { s.node.style.visibility = 'hidden'; continue; }
+      boxes.push(q); s.node.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; if (s.tip !== tip) s.node.style.setProperty('--tip', (s.tip = tip) + 'px');
     }
-    for (const p of want) { let t = tags.get(p); if (!t) { t = h('div', 'tag', panel.name(p.key), h('i')); $('labels').append(t); tags.set(p, t); } const plate = !p.path && p.spot?.tag, [x, y, z] = plate ? spot(...plate) : spot(p.x, -0.05, p.z);      // sitzt die Figur, steht das Schild auf ihrem Tisch
+    const first = p => p.key === state.who ? 2 : p === hovered ? 1 : 0;      // Schilder überdecken sich nicht: die ausgewählte Figur hat Vorrang
+    for (const p of [...want].sort((a, b) => first(b) - first(a))) { let t = tags.get(p); if (!t) { t = h('div', 'tag', panel.name(p.key), h('i')); $('labels').append(t); tags.set(p, t); } const plate = !p.path && p.spot?.tag, [x, y, z] = plate ? spot(...plate) : spot(p.x, -0.05, p.z);      // sitzt die Figur, steht das Schild auf ihrem Tisch
       if (!seen(t, x)) continue; const g = p.worker ? gain(p.day.now) : ''; if (t.lastChild.textContent !== g) { t.lastChild.textContent = g; t.lastChild.className = p.worker ? (p.day.now >= 0 ? 'up' : 'down') : ''; t.w = 0; }
-      const w = t.w ||= t.offsetWidth, top = plate ? y - 12 : y + 8; if (z >= 1 || cover.some(b => hit(b, x - w / 2, top, { w, h: 24 }))) { t.style.visibility = 'hidden'; continue; } t.style.transform = `translate(${x.toFixed(1)}px,${top.toFixed(1)}px) translateX(-50%)`; }
+      const w = t.w ||= t.offsetWidth, q = [Math.max(r.x0 + 4, Math.min(r.x1 - w - 4, x - w / 2)), plate ? y - 12 : y + 8, w, 24]; if (z >= 1 || q[1] < 0 || q[1] + 24 > S.h || cover.some(b => hit(b, q))) { t.style.visibility = 'hidden'; continue; } cover.push(q); t.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; }
   }
 
   // ---------- Zeigen und Klicken ----------
