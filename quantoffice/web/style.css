@@ -52,7 +52,7 @@ svg { display: block; }
 .tag { font: 600 14px/1 var(--text); background: #1f1e1d; color: #faf9f5; padding: 4px 7px 5px; border-radius: 6px; white-space: nowrap; }
 .tag i { font-style: normal; margin-left: 5px; } .tag .up { color: #86cf95; } .tag .down { color: #ff9f98; }
 .say { z-index: 2; background: #faf9f5; color: #1f1e1d; border-radius: 10px; padding: 7px 11px 8px; width: max-content; max-width: 230px; font-size: 14px; line-height: 1.25; }
-.say b { display: block; font: 600 15px/1.2 var(--text); } .say::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #faf9f5; }
+.say b { display: block; font: 600 15px/1.2 var(--text); } .say::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #faf9f5; }
 
 /* Leiste unten */
 #dock { position: absolute; left: 0; right: 0; bottom: 0; background: var(--panel); }
