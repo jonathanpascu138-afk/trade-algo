@@ -1,8 +1,9 @@
-"""Der tägliche Lauf: neue Kurse holen, alle Figuren weiterlernen lassen, das Büro neu bauen.
+"""Der stündliche Lauf: neue Kurse holen, alle Figuren weiterlernen lassen, das Büro neu bauen.
 
-  python -m quantoffice.daily          # erster Lauf etwa 30 Minuten, danach ein paar Minuten
+  python -m quantoffice.hourly         # ein paar Minuten, auch auf einem frischen Rechner
 
-An den Regeln ändert sich dabei nichts. Jede Variante übt mit dem neuen Tag weiter, Ada lernt alle 30 Tage neu,
+Bis gestern kommen die Kurse aus dem Archiv, die Stunden seither sind vorläufig (live.py).
+An den Regeln ändert sich dabei nichts. Jede Variante übt mit jeder neuen Stunde weiter, Ada lernt alle 30 Tage neu,
 der Chef verteilt am Monatsersten das Budget, und jedes Quartal gibt es neue Zeugnisse.
 Ergebnis: office/live/ mit allen Dateien der Seite.
 """
@@ -15,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import data, export, page, panel
+from . import data, export, live, pack, page, panel
 from .pipeline import run
 
 SITE = Path("office/live")
@@ -42,15 +43,20 @@ def site(d: dict) -> None:
 
 
 def main() -> None:
+    pack.unpack()
     data.main()
     panel.build()
+    got = live.append()
+    print(f"Live: {got['hours']} Stunden, {got['coins']} von {got['coins'] + len(got['missing'])} Coins; ohne Live-Kurs: {', '.join(got['missing']) or 'keiner'}", flush=True)
     d = export.build(run())
+    d["meta"]["no_live"] = got["missing"]
     check(d)
     site(d)
-    live, money = d["team"]["live"], sum(d["team"]["equity"])
+    test, money = d["team"]["live"], sum(d["team"]["equity"])
+    until = np.datetime64(d["meta"]["from"], "h") + np.timedelta64(d["meta"]["hours"], "h")
     best = sorted(((sum(w["pnl"][-24:]), w["name"]) for w in d["workers"]), reverse=True)
-    print(f"FERTIG bis {d['meta']['to']}: Konto {money} $, seit 1. Dezember {100 * live['total']:+.1f} % "
-          f"(Bitcoin {100 * live['bitcoin']:+.1f} %, {live['days']} Tage), am letzten Tag vorn {best[0][1]} {best[0][0]:+d} $, "
+    print(f"FERTIG bis {until}:00 UTC: Konto {money} $, seit 1. Dezember {100 * test['total']:+.1f} % "
+          f"(Bitcoin {100 * test['bitcoin']:+.1f} %, {test['days']} Tage), letzte 24 Stunden vorn {best[0][1]} {best[0][0]:+d} $, "
           f"hinten {best[-1][1]} {best[-1][0]:+d} $")
 
 

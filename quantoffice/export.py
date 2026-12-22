@@ -35,6 +35,11 @@ def deltas(x) -> list:
     return np.diff(x, prepend=0).tolist()
 
 
+def by_day(net: np.ndarray) -> np.ndarray:
+    """Tagesrenditen. Ein angefangener Tag zählt als Tag mit den Stunden, die er bisher hat."""
+    return to_daily(np.pad(net, (0, -len(net) % 24)), 24)
+
+
 def short(daily: np.ndarray) -> dict:
     s = stats(daily)
     return {k: round(s[k], 4) for k in ("total", "cagr", "vol", "sharpe", "max_dd", "best_day", "worst_day", "pos_days")} if s["days"] else {}
@@ -159,7 +164,7 @@ def ruth_part(o: Office, acc) -> dict:
     return {"brake": [e for e in brake if e[1] != e[2]],            # Änderungen unter einem Prozentpunkt sieht niemand
             "coin": [[d, s, n, round(x, 3)] for (d, s), (n, x) in sorted(coin.items())],
             "gross": [int(round(100 * x)) for x in acc.gross[::STEP]],
-            "with": short(to_daily(acc.net, 24)), "without": short(to_daily(free.net, 24))}
+            "with": short(by_day(acc.net)), "without": short(by_day(free.net))}
 
 
 def emil_part(o: Office, acc, bs: list, desks: list, coins, a: int, b: int) -> dict:
@@ -181,7 +186,7 @@ def vanished(panel) -> list:
 
 
 def data_part(o: Office) -> dict:
-    p = o.panel
+    p = o.panel.rows(0, o.panel.fixed or len(o.panel.hours))        # nur das Archiv, ohne vorläufige Stunden
     close = np.asarray(p.close)
     # Stichprobe: Matrix gegen Rohdatei
     rng, wrong, n = np.random.default_rng(2026), 0, 0
@@ -227,14 +232,14 @@ def sami_part() -> dict:
 
 def live_part(o: Office, acc) -> dict:
     """Der saubere Test: nur Tage, deren Kurse beim Entwickeln niemand gesehen hat."""
-    net = to_daily(acc.net, 24)
+    net = by_day(acc.net)
     days = o.days[-len(net):]
     fresh = days >= np.datetime64(LIVE)
     if not fresh.any():
         return {}
-    btc, h = o.panel.syms.index("BTCUSDT"), o.hours(LIVE)[0]
+    btc, (h, b) = o.panel.syms.index("BTCUSDT"), o.hours(LIVE)
     return {"from": LIVE, "days": int(fresh.sum()), "total": round(float(np.prod(1 + net[fresh]) - 1), 4),
-            "bitcoin": round(float(o.panel.close[-1, btc] / o.panel.open[h, btc] - 1), 4)}
+            "bitcoin": round(float(o.panel.close[b - 1, btc] / o.panel.open[h, btc] - 1), 4)}
 
 
 def build(o: Office) -> dict:
@@ -244,7 +249,7 @@ def build(o: Office) -> dict:
     coins, bs = books(desks, panel, acc, CAPITAL)
     workers = [worker_part(o, i, acc, coins, bs[i], a, b) for i in range(len(o.keys))]
     trial = o.team_account(START, str(np.datetime64(EXAM) - np.timedelta64(1, "D")))
-    r_trial, r_exam = to_daily(trial.net, 24), to_daily(acc.net, 24)
+    r_trial, r_exam = to_daily(trial.net, 24), by_day(acc.net)
     trial_days, exam_days = o.days[a // 24 - len(r_trial):a // 24], o.days[a // 24:]
     btc = o.panel.syms.index("BTCUSDT")
     btc_days = np.append(np.asarray(o.panel.open[a:b:24, btc], dtype=float), float(o.panel.close[b - 1, btc]))       # Tagesbeginn, zuletzt der Schluss
@@ -252,7 +257,7 @@ def build(o: Office) -> dict:
     head = subprocess.run(["git", "log", "-1", "--format=%h", "--", "quantoffice/workers.py", "quantoffice/account.py", "quantoffice/boss.py"],
                           capture_output=True, text=True).stdout.strip()
     return {
-        "meta": {"from": EXAM, "to": str(exam_days[-1]), "hours": b - a, "capital": CAPITAL, "commit": head, "target_vol": TARGET_VOL,
+        "meta": {"from": EXAM, "to": str(exam_days[-1]), "hours": b - a, "fixed": min(b, o.panel.fixed or b) - a, "capital": CAPITAL, "commit": head, "target_vol": TARGET_VOL,
                  "look_back": LOOK_BACK, "trial_from": START},
         "team": {"equity": deltas(acc.equity * CAPITAL), "exam": short(r_exam), "trial": short(r_trial),
                  "months": [[str(m), round(float(np.prod(1 + r_exam[months == m]) - 1), 4)] for m in np.unique(months)],

@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from quantoffice import daily, data, universe
+from quantoffice import data, hourly, universe
 
 HOUR = data.HOUR
 DAY = 24 * HOUR
@@ -64,6 +64,6 @@ def test_coinliste_fuer_den_naechsten_monat(monkeypatch):
 
 def test_taeglicher_lauf_stoppt_bei_falschen_daten():
     day = lambda total: {"meta": {"from": "2026-01-01", "hours": 336 * 24}, "team": {"equity": [total] + [0] * (336 * 24 - 1), "live": {"days": 2}}}
-    daily.check(day(daily.KNOWN[1]))
+    hourly.check(day(hourly.KNOWN[1]))
     with pytest.raises(SystemExit):
-        daily.check(day(100_000))
+        hourly.check(day(100_000))

@@ -35,13 +35,18 @@ Neu in Fassung 2:
 
 Fassung 1 mit ihrer Prüfung liegt in der Versionsgeschichte (Methode `70ee07f`, Büro `f61a8a5`).
 
-## Läuft jeden Tag von allein
-`python -m quantoffice.daily` holt die neuen Kurse, lässt alle Varianten weiterüben und baut die Seite nach
-`office/live/`. An den Regeln ändert sich dabei nichts, deshalb sind alle Tage ab dem 1. Dezember 2026 ein sauberer
-Test. Die Seite zeigt ihn unter „Team“, „Ergebnis“. Die echten Funding-Zahlungen stehen erst nach Monatsende im
-Archiv, bis dahin werden sie nach Binances Formel ausgerechnet.
+## Läuft jede Stunde von allein
+`python -m quantoffice.hourly` holt die neuen Kurse, lässt alle Varianten weiterüben und baut die Seite nach
+`office/live/`. Das dauert drei bis vier Minuten, auch auf einem frischen Rechner: Die Historie bis November 2026 liegt
+gepackt in `quantoffice/history/`. An den Regeln ändert sich nichts, deshalb sind alle Tage ab dem 1. Dezember 2026
+ein sauberer Test. Die Seite zeigt ihn unter „Team“, „Ergebnis“.
 
-Die Dateien `office/data.json` und `office/quant-buero.html` hier im Projekt sind der Stand vom 21. Dezember 2026.
+Die neuesten Stunden (höchstens anderthalb Tage) sind vorläufig. Binance legt die Kurse der Perps erst am nächsten Vormittag ins
+Archiv, bis dahin schreibt `live.py` sie mit Live-Kursen vom Kassamarkt fort. Für rund ein Viertel der Coins gibt es dort
+keinen passenden Kurs, der letzte bleibt dann stehen. Probe über 37 Stunden: Brücke +410 $, mit den echten Kursen
++901 $. Funding steht erst nach Monatsende im Archiv und wird bis dahin nach Binances Formel ausgerechnet.
+
+Die Dateien `office/data.json` und `office/quant-buero.html` hier im Projekt sind der Stand vom 22. Dezember 2026.
 
 ## So lernt das Team
 1. Jeder Händler hat 8 bis 108 Varianten seiner Regeln, zusammen 849.
@@ -62,7 +67,8 @@ Coins, die in den 30 Tagen vor Monatsbeginn am meisten gehandelt wurden, auch so
 | `quantoffice/engine.py` | Simulation mit Kosten, ohne Blick in die Zukunft |
 | `quantoffice/training.py`, `boss.py`, `account.py` | Training, Budgets, gemeinsames Konto mit Bremse |
 | `quantoffice/ledger.py`, `texts.py`, `export.py` | Trades mit Begründung, Ausgabe nach `office/data.json` |
-| `quantoffice/daily.py` | der tägliche Lauf |
+| `quantoffice/hourly.py`, `live.py` | der stündliche Lauf und die Live-Kurse |
+| `quantoffice/pack.py`, `history/` | die gepackte Kurshistorie |
 | `quantoffice/web/`, `page.py` | das 3D-Büro und der Bau der Einzeldatei |
 
 ## Neu berechnen

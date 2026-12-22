@@ -43,7 +43,8 @@
     M.day = h => { const l = M.local(h); return `${l.day}. ${MONTHS[l.month]}` + (l.year < thisYear ? ` ${l.year}` : ''); };
     M.shortDay = h => { const l = M.local(h); return `${two(l.day)}.${two(l.month + 1)}.` + (l.year < thisYear ? String(l.year).slice(2) : ''); };
     M.long = h => { const l = M.local(h); return `${DAYS[l.week]}, ${l.day}. ${MONTHS[l.month]} ${l.year}`; };
-    M.last = M.day(T - 2);                                                     // letzter Tag mit Kursen
+    M.last = `${M.day(T)}, ${M.time(T)} Uhr`;                                  // letzte Stunde mit Kursen
+    M.fixed = D.meta.fixed ?? T;                                               // bis hierher echte Perp-Kurse, danach vorläufig
     M.dayStart = h => Math.floor(h / 24) * 24;
     M.utc = h => new Date(t0 + h * 36e5);
     M.hourOf = (iso) => (Date.parse(iso + 'T00:00:00Z') - t0) / 36e5;
@@ -55,7 +56,7 @@
     let peak = cap; const peaks = equity.map(x => peak = Math.max(peak, x));
     M.drawdown = h => h < 1 ? 0 : M.equity(h) / Math.max(cap, peaks[Math.floor(clamp(h)) - 1]) - 1;
     const btc = running(D.team.bitcoin_daily);
-    M.bitcoin = h => { const i = Math.min(Math.floor(clamp(h) / 24), btc.length - 1); return btc[i] / btc[0]; };   // 1 = Startkurs
+    M.bitcoin = h => { const i = h >= T ? btc.length - 1 : Math.min(Math.floor(clamp(h) / 24), btc.length - 1); return btc[i] / btc[0]; };   // 1 = Startkurs
 
     // ---------- Coins ----------
     M.coins = new Map(D.coins.map(c => [c.id, { ...c, v: running(c.v) }]));

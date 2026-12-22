@@ -43,17 +43,17 @@ class Office:
 
     def hours(self, start: str, end: str | None = None):
         a = int(np.searchsorted(self.panel.hours, np.datetime64(start)))
-        b = len(self.panel.hours) if end is None else int(np.searchsorted(self.panel.hours, np.datetime64(end) + np.timedelta64(1, "D")))
+        b = (self.panel.end or len(self.panel.hours)) if end is None else int(np.searchsorted(self.panel.hours, np.datetime64(end) + np.timedelta64(1, "D")))
         return a, b
 
     def team_account(self, start: str, end: str | None = None, **kw) -> Account:
         a, b = self.hours(start, end)
-        return run_account(self.desks(a, b), self.panel.rows(a, b), self.alloc[a // 24:b // 24], **kw)
+        return run_account(self.desks(a, b), self.panel.rows(a, b), self.alloc[a // 24:-(-b // 24)], **kw)
 
     def solo_account(self, key: str, start: str, end: str | None = None, **kw) -> Account:
         """Übungskonto einer einzelnen Figur: ihre Strategie allein, ohne Budget und ohne Risikomanagerin."""
         a, b = self.hours(start, end)
-        return run_account(self.desks(a, b, [key]), self.panel.rows(a, b), np.ones(((b - a) // 24, 1)),
+        return run_account(self.desks(a, b, [key]), self.panel.rows(a, b), np.ones((-(-(b - a) // 24), 1)),
                            brake=None, coin_cap=None, gross_cap=None, **kw)
 
 

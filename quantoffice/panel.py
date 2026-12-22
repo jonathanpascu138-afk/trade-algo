@@ -41,6 +41,8 @@ class Panel:
     spot: np.ndarray | None = None    # (T+1, N) Kassamarkt-Kurs zu Beginn der Stunde, NaN = nicht handelbar
     large: np.ndarray | None = None   # (T, N) unter den 20 größten Coins des Monats?
     macro: dict | None = None         # {"SPX": (Tage, Schlusskurse), ...} aus New York
+    end: int | None = None            # so viele Stunden sind wirklich vorbei; danach nur aufgefüllt bis Tagesende (live.py)
+    fixed: int | None = None          # davon aus dem Archiv, der Rest ist vorläufig
 
     def rows(self, a: int, b: int) -> "Panel":
         """Ausschnitt von Stunde a bis vor Stunde b."""
@@ -210,6 +212,7 @@ def build(until: str | None = None) -> None:
     np.save(DIR / "large.npy", large)
     np.save(DIR / "spot.npy", spot)
     np.save(DIR / "hours.npy", hours)
+    np.save(DIR / "end.npy", np.array([T, T]))
     (DIR / "syms.txt").write_text("\n".join(syms), encoding="utf-8")
     print(f"Matrix: {T} Stunden x {N} Coins, bis {hours[-1]}")
 
@@ -221,7 +224,7 @@ def load(until: str | None = None) -> Panel:
     syms = (DIR / "syms.txt").read_text(encoding="utf-8").split("\n")
     macro = {f.stem: (np.load(f)["day"], np.load(f)["close"]) for f in sorted((ROOT / "cboe").glob("*.npz"))}
     p = Panel(arr("hours"), syms, *(arr(f) for f in FIELDS), arr("member"), {f: arr(f"crowd_{f}") for f in CROWD},
-              arr("spot"), arr("large"), macro)
+              arr("spot"), arr("large"), macro, *(int(x) for x in np.load(DIR / "end.npy")))
     return p.until(until) if until else p
 
 

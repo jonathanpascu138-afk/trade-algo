@@ -83,7 +83,7 @@
     for (const r of ROOMS) { const row = h('div'); for (const key of r.who) { const c = h('canvas'); c.width = c.height = 84; if (faces[key]) c.getContext('2d').drawImage(faces[key], 82, 32, 156, 156, 0, 0, 84, 84); else c.style.background = r.color; const b = h('button', 'person', c, h('b', '', panel.name(key)), h('span')); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', false); b.title = panel.job(key); b.onclick = () => state.who === key ? select(null) : select(key); row.append(b); } $('staff').append(h('section', '', h('h2', '', r.name), row)); }
   }
   function drawTrack() {
-    const T = M.T, n = Math.floor(T / 24), v = [...Array(n + 1)].map((_, i) => M.equity(i * 24)), lo = Math.min(...v), hi = Math.max(...v), X = i => 1000 * i * 24 / T, Y = q => 40 - 36 * (q - lo) / (hi - lo), d = v.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join(''), svg = $('curve'); svg.setAttribute('viewBox', '0 0 1000 42');
+    const T = M.T, n = Math.floor(T / 24), v = [...Array(n + 1)].map((_, i) => M.equity(i * 24)), lo = Math.min(...v, M.equity(T)), hi = Math.max(...v, M.equity(T)), X = i => 1000 * i * 24 / T, Y = q => 40 - 36 * (q - lo) / (hi - lo), d = v.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join('') + (T % 24 ? `L1000 ${Y(M.equity(T)).toFixed(1)}` : ''), svg = $('curve'); svg.setAttribute('viewBox', '0 0 1000 42');
     const clip = el('clipPath', { id: 'gone' }, el('rect', { id: 'goneBox', x: 0, y: -4, width: 0, height: 50 })), base = Y(M.cap), fill = d + `L1000 ${base}L0 ${base}Z`; svg.append(el('defs', {}, clip), el('line', { x1: 0, x2: 1000, y1: base, y2: base, class: 'zero' }), el('path', { d: fill, class: 'later' }), el('path', { d, class: 'edge2' }), el('path', { d: fill, class: 'past', 'clip-path': 'url(#gone)' }), el('path', { d, class: 'edge', 'clip-path': 'url(#gone)' }));
     const shown = M.D.boss.months.filter(m => M.hourOf(m + '-01') >= 0), every = Math.ceil(shown.length / 13); shown.filter((_, i) => i % every === 0).forEach(m => { const x = M.hourOf(m + '-01'); const s = h('span', '', innerWidth < 760 ? M.months[+m.slice(5) - 1].slice(0, 1) : M.months[+m.slice(5) - 1].slice(0, 3)); s.style.left = 100 * x / T + '%'; $('months').append(s); });
     for (const e of events) { const f = h('i'); f.style.left = 100 * e.h / T + '%'; $('flags').append(f); } $('scrub').max = T;
@@ -91,8 +91,8 @@
   const ICON = { play: 'M8 5.500v13l10.500-6.500z', pause: 'M8 5.500v13M16 5.500v13' };
   function drawPlay() { const s = el('svg', { viewBox: '0 0 24 24' }, el('path', { d: ICON[state.playing ? 'pause' : 'play'].replace(/\.500/g, '.5'), 'stroke-width': state.playing ? 4 : 1.5 })); $('play').replaceChildren(s); $('play').setAttribute('aria-label', state.playing ? 'Pause' : 'Abspielen'); }
   function go(hh) { state.h = Math.max(0, Math.min(M.T, hh)); jump = true; dirty = true; hush(); says.splice(0).forEach(s => s.node.remove()); }
-  const week = () => Math.max(5, M.T - 7 * 24 + 7);                               // die neuesten sieben Tage laufen in Schleife
-  function play(on) { if (on && state.h >= M.T) go(week()); state.playing = on; drawPlay(); }
+  const latest = () => Math.max(5, M.T - 24);                                     // die neuesten 24 Stunden laufen in Schleife
+  function play(on) { if (on && state.h >= M.T) go(latest()); state.playing = on; drawPlay(); }
   function skip() { const e = events.find(e => e.h > state.h + 0.5) || events[0]; go(e.h); if (e.who) select(e.who, e.tab); else if (state.who) select(null); banner(e.title, `${M.day(e.h)}. ${e.text}`, 9, true); play(e.h < M.T && !quiet); }
   let bannerTime = 0, pinned = false;                                        // angeheftet: der Hinweis zu einem Ereignis bleibt stehen, bis er abläuft
   function banner(title, text, sec = 6, pin = false) { $('banner').replaceChildren(h('b', '', title), h('span', '', text)); $('banner').hidden = false; bannerTime = sec; pinned = pin; }
@@ -158,7 +158,7 @@
   }
   function frame(ts) {
     requestAnimationFrame(frame); const raw = (ts - last) / 1000 || 0.016, dt = Math.min(0.1, raw); last = ts;
-    if (state.playing) { state.h += dt * OfficeSim.MODES[state.mode].speed; dirty = true; if (state.h >= M.T) go(week()); }
+    if (state.playing) { state.h += dt * OfficeSim.MODES[state.mode].speed; dirty = true; if (state.h >= M.T) go(latest()); }
     if (S) {
       if (state.playing || jump) { sim.step(state.playing ? dt : 0.016, state.h, jump, quiet || (jump && !state.playing)); }
       if (follow && state.who && sim.by[state.who]) { const p = sim.by[state.who]; S.cam.goal.x = p.x; S.cam.goal.z = p.z; }
@@ -172,7 +172,7 @@
   async function start(saved = {}) {
     let D; try { D = await window.OFFICE; } catch (e) { $('load').textContent = 'Die Kursdaten ließen sich nicht laden. Prüfe die Verbindung und lade die Seite neu.'; return; }
     await Promise.race([Promise.all(['800 40px "Sofia Sans Condensed"', '700 40px "Sofia Sans Condensed"', '400 16px "Sofia Sans"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
-    M = OfficeModel.load(D); state.h = quiet ? M.T : week(); Object.assign(state, saved); window.OFFICE_MODEL = M;
+    M = OfficeModel.load(D); state.h = quiet ? M.T : latest(); Object.assign(state, saved); window.OFFICE_MODEL = M;
     try { S = OfficeScene(canvas); } catch (e) { S = null; }
     const calls = {
       order: (p, o, n) => { screens.order(o); if (state.mode !== 'lapse') say(p, panel.verb(o), o.kind === 'entry' ? o.t.reason : n > 1 ? `und ${n - 1} ${n === 2 ? 'weiterer Auftrag' : 'weitere Aufträge'}` : ''); },
@@ -186,7 +186,7 @@
     if (S) { sim.step(0.016, state.h, true, true); screens.update(0, state.h, true); overview(true); }
     const wanted = () => [...ROOMS.flatMap(r => r.who), 'team'].find(k => '#' + panel.name(k).toLowerCase() === location.hash); if (wanted() || saved.who) select(wanted() || saved.who, saved.tab);
     addEventListener('hashchange', () => { const k = wanted(); if ((k || null) !== state.who) select(k); });
-    $('boot').remove(); header(); if (S && !saved.h) banner('Die letzten sieben Tage', `Alle arbeiten und lernen von allein weiter. Kurse bis ${M.last}, jeden Tag kommt ein neuer dazu.`, 9); requestAnimationFrame(frame); window.OFFICE_READY = true;
+    $('boot').remove(); header(); if (S && !saved.h) banner('Die letzten 24 Stunden', `Alle arbeiten und lernen von allein weiter. Kurse bis ${M.last}, jede Stunde kommen neue dazu.`, 9); requestAnimationFrame(frame); window.OFFICE_READY = true;
   }
   hot?.snapshot?.(() => ({ h: state.h, playing: state.playing, mode: state.mode, who: state.who, tab: state.tab }));
   hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

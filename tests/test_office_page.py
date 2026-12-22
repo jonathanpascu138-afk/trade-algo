@@ -26,7 +26,7 @@ def antworten():
         pytest.skip("Node fehlt")
     code = """
       const M = require(process.argv[1]).load(JSON.parse(require('fs').readFileSync(process.argv[2])));
-      const days = [...Array(M.T / 24)].map((_, i) => (i + 1) * 24);
+      const days = [...Array(Math.ceil(M.T / 24))].map((_, i) => Math.min(M.T, (i + 1) * 24));      // der letzte Tag darf angefangen sein
       console.log(JSON.stringify({ equity: days.map(h => M.equity(h)), bitcoin: M.bitcoin(M.T), sami: [...Array(M.sami.end)].map((_, i) => M.sami.equity(i + 0.999)),
         workers: M.workers.map(w => ({ key: w.key, pnl: M.pnl(w, M.T), bench: days.map(h => M.benched(w, h - 1)),
           closed: M.closed(w, M.T).reduce((s, t) => s + t.pnl, 0), open: M.open(w, M.T).reduce((s, x) => s + x.pnl, 0),
@@ -39,7 +39,7 @@ def antworten():
 
 def test_konto_ist_die_summe_der_figuren(data, antworten):
     equity = np.cumsum(data["team"]["equity"])
-    assert np.allclose(antworten["equity"], equity[23::24], atol=1)
+    assert np.allclose(antworten["equity"][:len(equity) // 24], equity[23::24], atol=1) and abs(antworten["equity"][-1] - equity[-1]) <= 1
     assert antworten["equity"][-1] / 100_000 - 1 == pytest.approx(data["team"]["exam"]["total"], abs=1e-4)
     assert sum(w["pnl"] for w in antworten["workers"]) == pytest.approx(equity[-1] - 100_000, abs=20)
     assert antworten["bitcoin"] - 1 == pytest.approx(data["team"]["bitcoin"], abs=1e-3)
