@@ -59,7 +59,7 @@
 window.OFFICE = window.OFFICE || (async () => {
   const box = document.getElementById('data'); if (box) return JSON.parse(box.textContent);
   const r = await fetch('data.json'); if (!r.ok) throw new Error('data.json: ' + r.status);
-  const size = /*BYTES*/2497382, read = r.body.getReader(), parts = []; let got = 0;
+  const size = /*BYTES*/2808959, read = r.body.getReader(), parts = []; let got = 0;
   for (;;) { const { done, value } = await read.read(); if (done) break; parts.push(value); got += value.length; const q = Math.min(1, got / size); document.querySelector('#bar i').style.transform = `scaleX(${q})`; document.getElementById('load').textContent = `Lade Kurse und Trades: ${Math.round(q * 100)} %`; }
   document.getElementById('load').textContent = 'Räume das Büro ein …'; return JSON.parse(await new Blob(parts).text());
 })();
