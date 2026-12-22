@@ -137,7 +137,9 @@
     canvas.addEventListener('keydown', e => { const g = S.cam.goal, k = { ArrowLeft: () => g.az -= 0.2, ArrowRight: () => g.az += 0.2, ArrowUp: () => g.el = Math.min(1.35, g.el + 0.1), ArrowDown: () => g.el = Math.max(0.28, g.el - 0.1), '+': () => g.d = Math.max(9, g.d * 0.85), '-': () => g.d = Math.min(S.cam.far * 1.15, g.d / 0.85) }[e.key]; if (k) { k(); e.preventDefault(); } });
     $('home').onclick = () => state.who ? select(null) : overview(); $('turn').onclick = () => { S.cam.goal.az += Math.PI / 4; }; $('near').onclick = () => { S.cam.goal.d = Math.max(9, S.cam.goal.d * 0.75); }; $('far').onclick = () => { S.cam.goal.d = Math.min(S.cam.far * 1.15, S.cam.goal.d / 0.75); };
   }
+  let pressing = false;                                                        // solange ein Finger auf der Akte liegt, wird sie nicht neu aufgebaut, sonst ginge der Klick verloren
   function hookPage() {
+    $('page').addEventListener('pointerdown', () => { pressing = true; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressing = false; }, 80));
     $('close').onclick = () => select(null); $('account').onclick = () => state.who === 'team' ? select(null) : select('team'); $('play').onclick = () => play(!state.playing); $('skip').onclick = skip; $('scrub').addEventListener('input', e => go(+e.target.value));
     $('scrub').addEventListener('keydown', e => { const d = { ArrowRight: 24, ArrowUp: 24, ArrowLeft: -24, ArrowDown: -24, PageUp: 720, PageDown: -720 }[e.key]; if (d) { go(state.h + d); e.preventDefault(); } });
     for (const [id, name] of SPEEDS) { const b = h('button', '', name); b.type = 'button'; b.setAttribute('aria-pressed', id === state.mode); b.onclick = () => { state.mode = id; if (sim) sim.mode = id; for (const o of $('speed').children) o.setAttribute('aria-pressed', o === b); if (!state.playing) play(true); }; $('speed').append(b); }
@@ -163,7 +165,7 @@
       if (state.playing && raw < 0.5) { slow = slow * 0.96 + raw * 0.04; if (slow > 0.034 && dpr > 1 && ts > 6000) { dpr = Math.max(1, dpr - 0.35); slow = 0.02; stage(); } }
     }
     if (bannerTime > 0 && (bannerTime -= dt) <= 0) hush();
-    tick += dt; if (jump || (dirty && tick > (state.mode === 'lapse' ? 0.45 : 0.25))) { tick = 0; dirty = false; header(); redraw(); } jump = false;
+    tick += dt; if (jump || (dirty && tick > (state.mode === 'lapse' ? 0.45 : 0.25))) { tick = 0; dirty = pressing; header(); if (!pressing) redraw(); } jump = false;
   }
 
   async function start(saved = {}) {
