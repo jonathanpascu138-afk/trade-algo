@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Quant-Büro</title>
+<meta name="claude:search" content="Ein 3D-Büro mit 21 kleinen Figuren, die mit Spielgeld an der Kryptobörse handeln. 15 Händler mit eigenen Strategien, dazu Chef, Risikomanagerin und Orderdesk. Ein Klick auf eine Figur zeigt Positionen, Trades mit Begründung, Training und Regeln. Grundlage sind echte Kurse; 2026 ist das Prüfungsjahr.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="world" tabindex="0" aria-label="Das Büro in 3D. Pfeiltasten drehen und kippen die Ansicht. Alle Figuren sind auch über die Leiste unten erreichbar."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+
+  <header id="head" hidden>
+    <div class="sign"><h1>Quant-Büro</h1><p id="clock"></p></div>
+    <button id="account" type="button"><span>Teamkonto, Spielgeld</span><b id="equity"></b><i id="gain"></i></button>
+  </header>
+
+  <div id="banner" role="status" hidden></div>
+
+  <div id="view" role="group" aria-label="Kamera" hidden>
+    <button type="button" id="home" aria-label="Ganzes Büro zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" id="turn" aria-label="Büro drehen"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3.5V8h-4.5"/></svg></button>
+    <button type="button" id="near" aria-label="Näher heran"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" id="far" aria-label="Weiter weg"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  </div>
+
+  <footer id="dock" hidden>
+    <div id="staff"></div>
+    <div id="deck">
+      <button type="button" id="play" aria-label="Pause"></button>
+      <div id="speed" class="seg" role="group" aria-label="Tempo"></div>
+      <button type="button" id="skip" aria-label="Zum nächsten Ereignis springen"><span>Nächstes Ereignis</span><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></svg></button>
+      <div id="track"><svg id="curve" preserveAspectRatio="none" aria-hidden="true"></svg><div id="months" aria-hidden="true"></div><div id="flags" aria-hidden="true"></div><div id="needle" aria-hidden="true"></div><input type="range" id="scrub" min="0" step="1" aria-label="Zeitpunkt im Jahr 2026"></div>
+    </div>
+  </footer>
+
+  <aside id="file" aria-labelledby="who" hidden>
+    <div id="cover"><canvas id="face" width="320" height="320" aria-hidden="true"></canvas><div><h2 id="who" tabindex="-1"></h2><p id="job"></p></div><button type="button" id="close" aria-label="Akte schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <dl id="sums"></dl>
+    <div id="tabs" role="tablist"></div>
+    <div id="page" role="tabpanel" tabindex="0"></div>
+  </aside>
+
+  <section id="boot">
+    <h1>Quant-Büro</h1>
+    <p>21 Figuren handeln ein Jahr lang mit 100.000 $ Spielgeld. Die Kurse sind echt, jeder Trade ist nachgerechnet.</p>
+    <div id="bar"><i></i></div>
+    <p id="load" role="status">Lade Kurse und Trades …</p>
+  </section>
+</div>
+<script>
+/* Daten sofort laden, noch bevor die 3D-Bibliothek kommt. Im Einzeldatei-Büro stehen sie schon im Dokument. */
+window.OFFICE = window.OFFICE || (async () => {
+  const box = document.getElementById('data'); if (box) return JSON.parse(box.textContent);
+  const r = await fetch('data.json'); if (!r.ok) throw new Error('data.json: ' + r.status);
+  const size = /*BYTES*/2356315, read = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await read.read(); if (done) break; parts.push(value); got += value.length; const q = Math.min(1, got / size); document.querySelector('#bar i').style.transform = `scaleX(${q})`; document.getElementById('load').textContent = `Lade Kurse und Trades: ${Math.round(q * 100)} %`; }
+  document.getElementById('load').textContent = 'Räume das Büro ein …'; return JSON.parse(await new Blob(parts).text());
+})();
+window.OFFICE.catch(() => {});
+</script>
+<script src="three.min.js"></script>
+<script src="model.js"></script>
+<script src="scene.js"></script>
+<script src="people.js"></script>
+<script src="sim.js"></script>
+<script src="screens.js"></script>
+<script src="charts.js"></script>
+<script src="panel.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,3 +1,67 @@
+# Quant-Büro
+
+Ein 3D-Büro mit 21 kleinen Figuren, die an der Kryptobörse handeln. 15 davon sind Händler mit eigener
+Strategie, dazu kommen Chef, Risikomanagerin, Orderdesk, Datenpfleger, der BTC-Scalper als Praktikant und
+eine Azubi, die noch auf Optionsdaten wartet. Ein Klick auf eine Figur zeigt ihre offenen Positionen, jeden
+Trade mit Begründung, das Training und die Regeln.
+
+**Öffnen:** `office/quant-buero.html` herunterladen und doppelklicken. Mehr braucht es nicht.
+
+Die Kurse sind echt (Binance-Perpetuals, stündlich, 2020 bis November 2026), das Geld ist Spielgeld. Es ist
+kein Konto angeschlossen.
+
+## Ergebnis
+Die Regeln wurden nur mit Kursen bis Ende 2025 entwickelt. 2026 war die Prüfung und lief genau einmal.
+
+| | 2022 bis 2025 (Probezeit) | Januar bis November 2026 (Prüfung) |
+|---|---|---|
+| Gewinn | +33,9 % pro Jahr | **+5,5 %** (Bitcoin: −32,0 %) |
+| Sharpe | 1,59 | 0,39 |
+| Größter Rückgang | −20,2 % | −14,1 % |
+
+> **Kein Beweis für einen Vorteil.** An den Regeln wurde mit den Kursen bis 2025 gefeilt, darum sehen diese
+> Jahre zu schön aus. Eine Sharpe-Zahl von 0,39 über elf Monate lässt sich nicht von Glück unterscheiden, und
+> der Gewinn hängt an wenigen Coins. Nicht mit echtem Geld nachhandeln.
+
+Zwei Schwächen sind erst nach der Prüfung aufgefallen. Sie bleiben für 2026 stehen, sonst wäre es keine
+Prüfung mehr:
+- Fehlen unter den 40 Coins frisch gelistete, füllt Noahs Regel seine Verkaufsseite mit alten Coins auf, der
+  Reihe nach im Alphabet.
+- Steht ein Markt an der Börse still, rechnet die Simulation dort weiter. 2026 macht das +77 $ aus, in den
+  Jahren davor höchstens 0,8 % des Kontos.
+
+## So lernt das Team
+1. Jeder Händler hat 9 bis 144 Varianten seiner Regeln, zusammen 943.
+2. Alle drei Monate handelt die Hälfte weiter, die im letzten Jahr besser war. Die andere übt.
+3. Am Monatsersten bekommt Budget, wessen Varianten im Schnitt seit dem ersten Übungstag Geld verdient haben.
+   Alle anderen sitzen auf der Ersatzbank.
+4. Die Risikomanagerin verkleinert ab 8 % Rückgang alle Positionen, bei 20 % bleibt ein Drittel.
+
+Gerechnet wird mit Gebühren, Aufschlag für den Preisunterschied und Funding. Gehandelt werden dürfen die 40
+Coins, die in den 30 Tagen vor Monatsbeginn am meisten gehandelt wurden, auch solche, die später verschwanden.
+
+## Aufbau
+| Datei | Inhalt |
+|---|---|
+| `quantoffice/data.py` | lädt Kurse, Funding und Stimmungsdaten von Binance, S&P 500 und VIX von der Cboe |
+| `quantoffice/universe.py`, `panel.py` | welche Coins wann handelbar waren, alles als eine große Tabelle |
+| `quantoffice/signals.py`, `workers.py` | die 15 Strategien mit ihren Varianten |
+| `quantoffice/engine.py` | Simulation mit Kosten, ohne Blick in die Zukunft |
+| `quantoffice/training.py`, `boss.py`, `account.py` | Training, Budgets, gemeinsames Konto mit Bremse |
+| `quantoffice/ledger.py`, `texts.py`, `export.py` | Trades mit Begründung, Ausgabe nach `office/data.json` |
+| `quantoffice/web/`, `page.py` | das 3D-Büro und der Bau der Einzeldatei |
+
+## Neu berechnen
+```bash
+pip install -r requirements.txt
+python -m quantoffice.data      # rund 1,5 GB laden, etwa 25 Minuten
+python -m quantoffice.panel
+python -m quantoffice.export    # Training und Prüfung, ein paar Minuten
+python -m quantoffice.page      # baut office/quant-buero.html
+```
+
+---
+
 # GEX-Wall-Algo für NQ-Futures (neu)
 
 Legt Limit-Orders an die Gamma-Exposure-Walls: **Short an der Call Wall, Long an der Put Wall**,
