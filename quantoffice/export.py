@@ -179,10 +179,14 @@ def emil_part(o: Office, acc, bs: list, desks: list, coins, a: int, b: int) -> d
 
 def vanished(panel) -> list:
     """Coins, die nicht mehr gehandelt werden, mit dem letzten Tag, an dem es Umsatz gab.
-    Die letzte Kerze taugt dafür nicht: Das Archiv schreibt nach dem Handelsende oft leere Kerzen weiter."""
+    Die letzte Kerze taugt dafür nicht: Das Archiv schreibt nach dem Handelsende oft leere Kerzen weiter.
+    Wessen Umsatz erst vor Kurzem und genau zum Monatsende aufhört, der wird weiter gehandelt. Einzelne Tage lädt
+    data.main() nur für die Coins, die gerade zur Auswahl gehören, die anderen warten auf ihre nächste Monatsdatei."""
     busy = np.nan_to_num(np.asarray(panel.qvol)) > 0
     last = len(busy) - 1 - np.argmax(busy[::-1], axis=0)
-    return [(panel.syms[j][:-4], str(panel.hours[last[j]])[:10]) for j in np.argsort(last, kind="stable") if last[j] < len(busy) - 48]
+    at = panel.hours[last].astype("datetime64[h]")
+    waits = ((at.astype("datetime64[M]") + np.timedelta64(1, "M")).astype("datetime64[h]") - at <= np.timedelta64(48, "h")) & (last >= len(busy) - 62 * 24)
+    return [(panel.syms[j][:-4], str(at[j])[:10]) for j in np.argsort(last, kind="stable") if last[j] < len(busy) - 48 and not waits[j]]
 
 
 def data_part(o: Office) -> dict:

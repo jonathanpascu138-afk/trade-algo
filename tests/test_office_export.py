@@ -38,6 +38,17 @@ def test_verschwundene_coins_zaehlen_bis_zum_letzten_umsatz():
     assert vanished(p) == [(p.syms[1][:-4], str(p.hours[199])[:10])]
 
 
+def test_coins_ohne_tagesdateien_gelten_nicht_als_verschwunden():
+    # Einzelne Tage lädt der Lauf nur für Coins, die gerade gehandelt werden. Alle anderen enden mit der letzten Monatsdatei.
+    p = make_panel(days=50, n=4, seed=1)
+    p.qvol = np.array(p.qvol, copy=True)
+    start = int(np.flatnonzero(p.hours == (p.hours[0].astype("datetime64[M]") + np.timedelta64(1, "M")).astype("datetime64[h]"))[0])      # erste Stunde des zweiten Monats
+    p.qvol[start:, 1] = 0             # Monatsdatei zu Ende
+    p.qvol[start - 5:, 2] = 0         # auch, wenn in den letzten Stunden niemand gehandelt hat
+    p.qvol[start - 100:, 3] = 0       # vier Tage vorher vom Markt genommen
+    assert vanished(p) == [(p.syms[3][:-4], str(p.hours[start - 101])[:10])]
+
+
 @pytest.mark.parametrize("w", TEAM, ids=[w.key for w in TEAM])
 def test_regeln_und_einstellungen_sind_lesbar(w):
     assert len(RULES[w.key]) == 4 and all(len(r) > 30 and r[-1] in ".?" for r in RULES[w.key])

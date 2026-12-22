@@ -31,7 +31,11 @@ def antworten():
         workers: M.workers.map(w => ({ key: w.key, pnl: M.pnl(w, M.T), bench: days.map(h => M.benched(w, h - 1)),
           closed: M.closed(w, M.T).reduce((s, t) => s + t.pnl, 0), open: M.open(w, M.T).reduce((s, x) => s + x.pnl, 0),
           gap: w.trades.length ? Math.max(...days.filter((_, i) => i % 9 === 0).map(h => Math.abs(M.started(w, h).reduce((s, t) => s + M.live(t, h).pnl, 0) - M.pnl(w, h)))) : 0 })),
-        times: [M.time(0), M.time(24 * 200), M.long(0)], brake: M.D.ruth.brake.map(([h]) => M.brake(h + 1)) }));"""
+        times: [M.time(0), M.time(24 * 200), M.long(0)], brake: M.D.ruth.brake.map(([h]) => M.brake(h + 1)),
+        decides: M.workers.map(w => [100, 24 * 200, M.T].map(h => [M.hours(w, h), M.time(M.next(w, h))])),
+        recent: (r => ({ gain: r.gain, rate: r.rate, orders: r.orders, best: r.best.sum, worst: r.worst.sum }))(M.recent(M.T)),
+        idle: (() => { const D = JSON.parse(require('fs').readFileSync(process.argv[2])); D.boss.alloc = D.boss.alloc.map(a => a.map(() => 0));      // alle auf der Ersatzbank
+          const X = require(process.argv[1]).load(D), r = X.recent(X.T); return [X.workers.every(w => X.benched(w, X.T)), r.best.w.name, r.worst.w.name]; })() }));"""
     out = subprocess.run(["node", "-e", code, str(page.WEB / "model.js"), str(DATA)], capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout)
@@ -68,6 +72,23 @@ def test_samis_trades_erklaeren_sein_konto(data, antworten):
 
 def test_uhr_zeigt_deutsche_zeit(antworten):
     assert antworten["times"] == ["01:00", "02:00", "Donnerstag, 1. Januar 2026"]
+
+
+def test_entscheidungszeiten_stimmen_in_sommer_und_winter(data, antworten):
+    for w, moments in zip(data["workers"], antworten["decides"]):
+        assert w["step"] == 1 or all(at in said.split(", ") for said, at in moments), w["key"]
+        assert w["step"] == 1 or moments[0][0] != moments[1][0]                 # im Sommer eine Stunde später
+
+
+def test_letzte_24_stunden(data, antworten):
+    r, day, account = antworten["recent"], [sum(w["pnl"][-24:]) for w in data["workers"]], np.cumsum(data["team"]["equity"])
+    assert r["gain"] == pytest.approx(sum(day), abs=3) and r["best"] == max(day) and r["worst"] == min(day) and r["orders"] > 0
+    assert r["rate"] == pytest.approx(account[-1] / account[-25] - 1, rel=0.01)
+
+
+def test_seite_startet_auch_wenn_alle_auf_der_ersatzbank_sitzen(data, antworten):
+    benched, best, worst = antworten["idle"]
+    assert benched and {best, worst} <= {w["name"] for w in data["workers"]}
 
 
 def test_bremse(data, antworten):

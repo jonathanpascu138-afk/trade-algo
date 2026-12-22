@@ -9,7 +9,7 @@
     { name: 'Belegschaft', color: '#3d3d3a', ink: '#faf9f5', who: ['henrik', 'ruth', 'emil', 'deniz', 'gina', 'sami'] },
   ];
   const SPEEDS = [['watch', 'Zuschauen'], ['fast', 'Schnell'], ['lapse', 'Zeitraffer']];
-  const PLACES = [[-13.6, 1.7, -1, 'ruth'], [-13.6, 1.2, -3.4, 'ruth'], [-6.55, 2.75, 2.6, 'emil'], [8.6, 1.3, -10.3, 'deniz'], [10.3, 1.3, -10.3, 'deniz'], [12, 1.3, -10.3, 'deniz'], [-2.4, 1, 9.2, 'gina']];
+  const PLACES = [[-13.6, 1.7, -1, 'ruth'], [-13.6, 1.2, -3.4, 'ruth'], [-6.55, 2.75, 2.6, 'emil'], [8.6, 1.3, -10.3, 'deniz'], [10.3, 1.3, -10.3, 'deniz'], [12, 1.3, -10.3, 'deniz'], [-10.6, 0.4, -8.05, 'henrik']];
   let M, S = null, sim = null, screens = null, panel, events = [];
   const state = { h: 5, playing: !quiet, mode: 'watch', who: null, tab: 'now', trade: null, sort: 'new', count: 30, more: false };
   let jump = true, dirty = true, follow = false, drag = null;
@@ -27,18 +27,18 @@
   }
 
   // ---------- Kamera ----------
-  const small = () => innerWidth <= 640;
+  const small = () => innerWidth <= 640, low = () => innerWidth > 640 && innerHeight <= 500, phone = () => small() || low();   // Handy hoch, Handy quer
   function stage() {                                                           // Größe der 3D-Fläche: endet an der Leiste, auf dem Handy an der Akte
     const open = state.who && !$('file').hidden, high = small() && open ? Math.round(innerHeight * 0.34) + 16 : innerHeight - $('dock').offsetHeight; if (S.w === innerWidth && S.h === high && S.dpr === dpr) return;
     canvas.style.height = $('labels').style.height = high + 'px'; $('labels').style.bottom = 'auto'; S.dpr = dpr; S.resize(innerWidth, high, dpr);
   }
   function free() {                                                            // Bereich, der nicht von Kopf und Akte verdeckt ist
-    const open = state.who && !$('file').hidden; return small() ? { x0: 0, x1: S.w, y0: 62, y1: open ? S.h - 16 : S.h } : { x0: 0, x1: open ? S.w - 426 : S.w, y0: open ? 70 : 56, y1: S.h };
+    const open = state.who && !$('file').hidden; return small() ? { x0: 0, x1: S.w, y0: 62, y1: open ? S.h - 16 : S.h } : { x0: 0, x1: open ? $('file').offsetLeft : S.w, y0: open && !low() ? 70 : 56, y1: S.h };
   }
   function overview(now) {
-    if (!S) return; stage(); follow = false; const r = free(), g = S.cam.goal, w = r.x1 - r.x0, hh = r.y1 - r.y0, tall = w < hh * 0.95; g.x = 0; g.z = 0.3; g.az = nearest(tall ? 0.98 : 0.46, g.az); g.el = tall ? 0.98 : w > hh * 1.7 ? 0.62 : 0.72;
+    if (!S) return; stage(); follow = false; const r = free(), g = S.cam.goal, w = r.x1 - r.x0, hh = r.y1 - r.y0, tall = w < hh * 0.95; g.x = 0; g.z = 0.3; g.az = nearest(tall ? 0.26 : 0.36, g.az); g.el = tall ? 0.9 : w > hh * 1.7 ? 0.62 : 0.72;
     const c = S.camera.clone(), pts = [], v = new THREE.Vector3(); c.clearViewOffset(); for (const x of tall ? [-14.6, 14.6] : [-16.4, 16.4]) for (const z of tall ? [-11.5, 11.6] : [-13.4, 13.9]) pts.push([x, -0.5, z]); for (const [x, z] of [[-14.2, -11.2], [14.2, -11.2], [-14.2, 11.2]]) pts.push([x, 3.1, z]);
-    let lo = 20, hi = 190, box; const fit = d => { const k = Math.cos(g.el) * d; c.position.set(g.x + Math.sin(g.az) * k, 0.8 + Math.sin(g.el) * d, g.z + Math.cos(g.az) * k); c.lookAt(g.x, 0.8, g.z); c.updateMatrixWorld(); box = [1e9, -1e9, 1e9, -1e9]; for (const q of pts) { v.set(...q).project(c); const x = v.x * S.w / 2, y = -v.y * S.h / 2; box = [Math.min(box[0], x), Math.max(box[1], x), Math.min(box[2], y), Math.max(box[3], y)]; } return box[1] - box[0] < w * (tall ? 1.04 : 0.98) && box[3] - box[2] < hh * (tall ? 0.97 : 1.05); };
+    let lo = 20, hi = 190, box; const fit = d => { const k = Math.cos(g.el) * d; c.position.set(g.x + Math.sin(g.az) * k, 0.8 + Math.sin(g.el) * d, g.z + Math.cos(g.az) * k); c.lookAt(g.x, 0.8, g.z); c.updateMatrixWorld(); box = [1e9, -1e9, 1e9, -1e9]; for (const q of pts) { v.set(...q).project(c); const x = v.x * S.w / 2, y = -v.y * S.h / 2; box = [Math.min(box[0], x), Math.max(box[1], x), Math.min(box[2], y), Math.max(box[3], y)]; } return box[1] - box[0] < w * (tall ? 1.04 : 0.98) && box[3] - box[2] < hh * (tall ? 0.97 : 0.995); };
     for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; fit(m) ? hi = m : lo = m; } fit(hi); g.d = hi; S.cam.shiftGoal = [S.w / 2 - (r.x0 + r.x1) / 2 + (box[0] + box[1]) / 2, S.h / 2 - (r.y0 + r.y1) / 2 + (box[2] + box[3]) / 2]; S.cam.far = hi; if (now) S.moveCamera(0, true);
   }
   const nearest = (a, b) => a + Math.round((b - a) / (2 * Math.PI)) * 2 * Math.PI;
@@ -52,7 +52,7 @@
   let sections = new Map(), shownFor = '';
   function select(key, tab) {
     const back = !key ? state.who : null; state.who = key || null; state.trade = null; state.more = false; state.count = 30; state.sort = 'new';
-    $('file').hidden = !key; document.body.classList.toggle('open', !!key); for (const b of document.querySelectorAll('.person')) b.setAttribute('aria-pressed', b.dataset.key === key);
+    if (key && phone()) hush(); $('file').hidden = !key; document.body.classList.toggle('open', !!key); for (const b of document.querySelectorAll('.person')) b.setAttribute('aria-pressed', b.dataset.key === key);
     if (!key) { overview(); try { history.replaceState(null, '', location.pathname + location.search); } catch { /* im Rahmen gesperrt */ } const b = back && document.querySelector(`.person[data-key="${back}"]`); (b || $('account')).focus({ preventScroll: true }); dirty = true; return; }
     const tabs = panel.tabs(key); state.tab = tabs.some(t => t[0] === tab) ? tab : tabs[0][0]; const room = ROOMS.find(r => r.who.includes(key)) || { color: '#3d3d3a', ink: '#faf9f5' };
     $('file').style.setProperty('--cover', room.color); $('file').style.setProperty('--cover-ink', room.ink); $('who').textContent = panel.name(key); $('job').textContent = panel.job(key);
@@ -85,7 +85,7 @@
   function drawTrack() {
     const T = M.T, n = Math.floor(T / 24), v = [...Array(n + 1)].map((_, i) => M.equity(i * 24)), lo = Math.min(...v, M.equity(T)), hi = Math.max(...v, M.equity(T)), X = i => 1000 * i * 24 / T, Y = q => 40 - 36 * (q - lo) / (hi - lo), d = v.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join('') + (T % 24 ? `L1000 ${Y(M.equity(T)).toFixed(1)}` : ''), svg = $('curve'); svg.setAttribute('viewBox', '0 0 1000 42');
     const clip = el('clipPath', { id: 'gone' }, el('rect', { id: 'goneBox', x: 0, y: -4, width: 0, height: 50 })), base = Y(M.cap), fill = d + `L1000 ${base}L0 ${base}Z`; svg.append(el('defs', {}, clip), el('line', { x1: 0, x2: 1000, y1: base, y2: base, class: 'zero' }), el('path', { d: fill, class: 'later' }), el('path', { d, class: 'edge2' }), el('path', { d: fill, class: 'past', 'clip-path': 'url(#gone)' }), el('path', { d, class: 'edge', 'clip-path': 'url(#gone)' }));
-    const shown = M.D.boss.months.filter(m => M.hourOf(m + '-01') >= 0), every = Math.ceil(shown.length / 13); shown.filter((_, i) => i % every === 0).forEach(m => { const x = M.hourOf(m + '-01'); const s = h('span', '', innerWidth < 760 ? M.months[+m.slice(5) - 1].slice(0, 1) : M.months[+m.slice(5) - 1].slice(0, 3)); s.style.left = 100 * x / T + '%'; $('months').append(s); });
+    const shown = M.D.boss.months.filter(m => M.hourOf(m + '-01') >= 0), every = Math.ceil(shown.length / 13); shown.filter((_, i) => i % every === 0).forEach(m => { const x = M.hourOf(m + '-01'), name = M.months[+m.slice(5) - 1]; const s = h('span', '', name.slice(0, 1), h('i', '', name.slice(1, 3))); s.style.left = 100 * x / T + '%'; $('months').append(s); });
     for (const e of events) { const f = h('i'); f.style.left = 100 * e.h / T + '%'; $('flags').append(f); } $('scrub').max = T;
   }
   const ICON = { play: 'M8 5.500v13l10.500-6.500z', pause: 'M8 5.500v13M16 5.500v13' };
@@ -101,7 +101,7 @@
   // ---------- Namen und Sprechblasen ----------
   const says = [], tags = new Map();
   function say(p, title, reason) {
-    const max = small() ? 2 : 4, mine = p.key === state.who; const old = says.findIndex(s => s.p === p); if (old >= 0) says.splice(old, 1)[0].node.remove(); if (says.length >= max) { if (!mine) return; says.shift().node.remove(); }
+    const max = phone() ? 2 : 4, mine = p.key === state.who; const old = says.findIndex(s => s.p === p); if (old >= 0) says.splice(old, 1)[0].node.remove(); if (says.length >= max) { if (!mine) return; says.shift().node.remove(); }
     const node = h('div', 'say', h('b', '', title), reason ? h('span', '', reason) : null); $('labels').append(node); says.push({ p, node, left: state.mode === 'watch' ? 5.5 : 2.6, w: node.offsetWidth, h: node.offsetHeight });
   }
   let v3; const spot = (x, y, z) => { v3 ||= new THREE.Vector3(); v3.set(x, y, z).project(S.camera); return [(v3.x + 1) * S.w / 2, (1 - v3.y) * S.h / 2, v3.z]; };
@@ -110,8 +110,10 @@
     for (const [p, t] of tags) if (!want.has(p)) { t.remove(); tags.delete(p); }
     const boxes = []; for (const s of says) s.left -= dt; for (let i = says.length - 1; i >= 0; i--) if (says[i].left <= 0) says.splice(i, 1)[0].node.remove();
     const r = free(), seen = (node, x) => { const on = x > r.x0 && x < r.x1; node.style.visibility = on ? '' : 'hidden'; return on; };      // nichts schaut hinter der Akte hervor
-    for (const s of says) { let [x, y] = spot(s.p.x, s.p.top + 0.12, s.p.z); if (!seen(s.node, x)) continue; y -= s.h + 9; x = Math.max(r.x0 + 6, Math.min(r.x1 - s.w - 6, x - s.w / 2)); for (const b of boxes) if (x < b[0] + b[2] && x + s.w > b[0] && y < b[1] + b[3] && y + s.h > b[1]) y = b[1] - s.h - 12; boxes.push([x, y, s.w, s.h]); s.node.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
-    for (const p of want) { let t = tags.get(p); if (!t) { t = h('div', 'tag', panel.name(p.key), h('i')); $('labels').append(t); tags.set(p, t); } const [x, y, z] = spot(p.x, p.y - 0.05, p.z); if (!seen(t, x)) continue; const g = p.worker ? gain(p.day.now) : ''; if (t.lastChild.textContent !== g) { t.lastChild.textContent = g; t.lastChild.className = p.worker ? (p.day.now >= 0 ? 'up' : 'down') : ''; } t.style.transform = `translate(${x.toFixed(1)}px,${(y + 8).toFixed(1)}px) translateX(-50%)`; t.style.display = z < 1 ? '' : 'none'; }
+    const cover = says.length ? [$('head'), $('banner')].filter(e => !e.hidden).map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]) : [], hit = (b, x, y, s) => x < b[0] + b[2] && x + s.w > b[0] && y < b[1] + b[3] && y + s.h > b[1];
+    for (const s of says) { let [x, y] = spot(s.p.x, s.p.top + 0.12, s.p.z); if (!seen(s.node, x)) continue; y -= s.h + 9; x = Math.max(r.x0 + 6, Math.min(r.x1 - s.w - 6, x - s.w / 2)); for (let b, n = 0; n < 6 && (b = boxes.find(b => hit(b, x, y, s))); n++) y = b[1] - s.h - 12; if (y < 4 || cover.some(b => hit(b, x, y, s))) { s.node.style.visibility = 'hidden'; continue; } boxes.push([x, y, s.w, s.h]); s.node.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+    for (const p of want) { let t = tags.get(p); if (!t) { t = h('div', 'tag', panel.name(p.key), h('i')); $('labels').append(t); tags.set(p, t); } const plate = !p.path && p.spot?.tag, [x, y, z] = plate ? spot(...plate) : spot(p.x, -0.05, p.z);      // sitzt die Figur, steht das Schild auf ihrem Tisch
+      if (!seen(t, x)) continue; const g = p.worker ? gain(p.day.now) : ''; if (t.lastChild.textContent !== g) { t.lastChild.textContent = g; t.lastChild.className = p.worker ? (p.day.now >= 0 ? 'up' : 'down') : ''; } t.style.transform = `translate(${x.toFixed(1)}px,${(plate ? y - 12 : y + 8).toFixed(1)}px) translateX(-50%)`; t.style.display = z < 1 ? '' : 'none'; }
   }
 
   // ---------- Zeigen und Klicken ----------
@@ -119,7 +121,7 @@
   function pick(x, y, reach) {
     let best = null, d = reach; for (const p of sim.people) { const a = spot(p.x, p.y + 0.1, p.z), b = spot(p.x, p.head ?? 2, p.z), len = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / len)), q = Math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) - Math.sqrt(len) * 0.45; if (q < d) { d = q; best = p; } } if (best) return best.key;
     const c = new THREE.Vector2(x / S.w * 2 - 1, 1 - y / S.h * 2), ray = pick.ray ||= new THREE.Raycaster(); ray.setFromCamera(c, S.camera); if (ray.intersectObject(S.wallMesh).length) return 'team';
-    for (const [px, py, pz, key] of PLACES) { const a = spot(px, py, pz), b = spot(px, py + 0.8, pz); if (Math.hypot(x - a[0], y - a[1]) < Math.max(14, Math.abs(a[1] - b[1]))) return key; } return null;
+    let near = null, m = 1; for (const [px, py, pz, key] of PLACES) { const a = spot(px, py, pz), b = spot(px, py + 0.8, pz), q = Math.hypot(x - a[0], y - a[1]) / Math.max(14, Math.abs(a[1] - b[1])); if (q < m) { m = q; near = key; } } return near;
   }
   const at = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   function hookInput() {
@@ -138,9 +140,9 @@
     canvas.addEventListener('keydown', e => { const g = S.cam.goal, k = { ArrowLeft: () => g.az -= 0.2, ArrowRight: () => g.az += 0.2, ArrowUp: () => g.el = Math.min(1.35, g.el + 0.1), ArrowDown: () => g.el = Math.max(0.28, g.el - 0.1), '+': () => g.d = Math.max(9, g.d * 0.85), '-': () => g.d = Math.min(S.cam.far * 1.15, g.d / 0.85) }[e.key]; if (k) { k(); e.preventDefault(); } });
     $('home').onclick = () => state.who ? select(null) : overview(); $('turn').onclick = () => { S.cam.goal.az += Math.PI / 4; }; $('near').onclick = () => { S.cam.goal.d = Math.max(9, S.cam.goal.d * 0.75); }; $('far').onclick = () => { S.cam.goal.d = Math.min(S.cam.far * 1.15, S.cam.goal.d / 0.75); };
   }
-  let pressing = false;                                                        // solange ein Finger auf der Akte liegt, wird sie nicht neu aufgebaut, sonst ginge der Klick verloren
+  let pressing = false, release;                                                        // solange ein Finger auf der Akte liegt, wird sie nicht neu aufgebaut, sonst ginge der Klick verloren
   function hookPage() {
-    $('page').addEventListener('pointerdown', () => { pressing = true; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressing = false; }, 80));
+    $('page').addEventListener('pointerdown', () => { clearTimeout(release); pressing = true; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(release); release = setTimeout(() => { pressing = false; }, 80); });
     $('close').onclick = () => select(null); $('account').onclick = () => state.who === 'team' ? select(null) : select('team'); $('play').onclick = () => play(!state.playing); $('skip').onclick = skip; $('scrub').addEventListener('input', e => go(+e.target.value));
     $('scrub').addEventListener('keydown', e => { const d = { ArrowRight: 24, ArrowUp: 24, ArrowLeft: -24, ArrowDown: -24, PageUp: 720, PageDown: -720 }[e.key]; if (d) { go(state.h + d); e.preventDefault(); } });
     for (const [id, name] of SPEEDS) { const b = h('button', '', name); b.type = 'button'; b.setAttribute('aria-pressed', id === state.mode); b.onclick = () => { state.mode = id; if (sim) sim.mode = id; for (const o of $('speed').children) o.setAttribute('aria-pressed', o === b); if (!state.playing) play(true); }; $('speed').append(b); }
@@ -152,7 +154,7 @@
   let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0, last = 0, tick = 0;
   function size() { document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px'); if (S) state.who ? focus() : overview(true); }
   function header() {
-    const e = M.equity(state.h), a = e / M.cap - 1; $('clock').replaceChildren(h('b', '', M.time(state.h)), ' ' + (small() ? M.day(state.h) : M.long(state.h))); $('equity').textContent = usd(e); $('gain').textContent = pctGain(a); $('gain').className = a >= 0 ? 'up' : 'down';
+    const e = M.equity(state.h), a = e / M.cap - 1; $('clock').replaceChildren(h('b', '', M.time(state.h)), ' ' + (phone() ? M.shortDay(state.h) : M.long(state.h))); $('equity').textContent = usd(e); $('gain').textContent = pctGain(a); $('gain').className = a >= 0 ? 'up' : 'down';
     const q = 100 * state.h / M.T; $('needle').style.left = q + '%'; $('goneBox').setAttribute('width', q * 10); $('scrub').value = state.h; $('scrub').setAttribute('aria-valuetext', `${M.long(state.h)}, Konto ${usd(e)}`);
     for (const b of document.querySelectorAll('.person')) { const w = M.byKey[b.dataset.key]; if (!w) continue; const d = M.today(w, state.h), s = b.lastChild, t = gain(d.now); if (s.textContent !== t) { s.textContent = t; s.className = d.now >= 0.5 ? 'up' : d.now <= -0.5 ? 'down' : ''; } b.classList.toggle('off', d.practice); }
   }
@@ -179,14 +181,14 @@
       phase: (x, hh) => { if (jump || pinned) return; if (x === 'train') banner('Training', 'Alle suchen die besten Einstellungen fürs neue Quartal.'); if (x === 'meet') { const l = M.local(hh); banner('Besprechung', `Henrik verteilt die Budgets für ${M.months[l.month]}.`); } },
       brake: (hh, a, b) => { if (state.mode !== 'lapse') say(sim.by.ruth, b < a ? `Bremse: nur noch ${pct(b, 0)} Größe` : `Bremse gelöst auf ${pct(b, 0)}`, `Rückgang ${pct(-M.drawdown(hh))}`); },
     };
-    if (S) { sim = new OfficeSim.Sim(S, M, calls); sim.mode = state.mode; screens = OfficeScreens(S, M, sim); }
+    if (S) { sim = new OfficeSim.Sim(S, M, calls); sim.mode = state.mode; screens = OfficeScreens(S, M, sim); for (const [k, d] of [...Object.entries(S.spots.desk), ['ruth', S.spots.ruth], ['deniz', S.spots.deniz], ['gina', S.spots.gina]]) PLACES.push([d.x, 0.35, d.z + 1.2, k]); }      // ein leerer Tisch öffnet die Akte seiner Figur
     panel = OfficePanel(M, { state, select, redraw: () => redraw(true), status: k => sim ? sim.by[k]?.text || '' : '' });
     events = findEvents(); if (S) portraits(); else { document.body.classList.add('flat'); banner('Kein 3D möglich', 'Dieser Browser zeigt keine 3D-Grafik. Alle Akten funktionieren trotzdem.', 12); }
     for (const id of ['head', 'dock', 'view']) $(id).hidden = false; if (!S) $('view').hidden = true; drawStaff(); drawTrack(); hookPage(); if (S) hookInput(); drawPlay(); size();
     if (S) { sim.step(0.016, state.h, true, true); screens.update(0, state.h, true); overview(true); }
     const wanted = () => [...ROOMS.flatMap(r => r.who), 'team'].find(k => '#' + panel.name(k).toLowerCase() === location.hash); if (wanted() || saved.who) select(wanted() || saved.who, saved.tab);
     addEventListener('hashchange', () => { const k = wanted(); if ((k || null) !== state.who) select(k); });
-    $('boot').remove(); header(); if (S && !saved.h) banner('Die letzten 24 Stunden', `Alle arbeiten und lernen von allein weiter. Kurse bis ${M.last}, alle vier Stunden kommen neue dazu.`, 9); requestAnimationFrame(frame); window.OFFICE_READY = true;
+    $('boot').remove(); header(); if (S && !saved.h) { const r = M.recent(M.T); banner(`Letzte 24 Stunden: ${gain(r.gain)}`, `Vorn liegt ${r.best.w.name} mit ${gain(r.best.sum)}, hinten ${r.worst.w.name} mit ${gain(r.worst.sum)}. Kurse bis ${M.last}. Alle vier Stunden kommen neue dazu.`, 10); } requestAnimationFrame(frame); window.OFFICE_READY = true;
   }
   hot?.snapshot?.(() => ({ h: state.h, playing: state.playing, mode: state.mode, who: state.who, tab: state.tab }));
   hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

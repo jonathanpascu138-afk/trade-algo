@@ -130,8 +130,8 @@
   function treadmill(b, glow, x, z, ry) {
     b.at(x, 0, z, ry, b => {
       b.box(0, 0.02, 0, 1.4, 0.16, 1.7, C.grey, 0.05).box(0, 0.17, -0.05, 1.12, 0.02, 1.5, '#6b6a63', 0.008);
-      b.box(-0.66, 0.1, 0.72, 0.06, 1.05, 0.06, C.steel, 0.02).box(0.66, 0.1, 0.72, 0.06, 1.05, 0.06, C.steel, 0.02);
-      b.box(0, 1.1, 0.72, 1.4, 0.3, 0.08, C.sky, 0.04, 0, -0.35).box(-0.66, 0.86, 0.42, 0.05, 0.05, 0.6, C.steel, 0.02).box(0.66, 0.86, 0.42, 0.05, 0.05, 0.6, C.steel, 0.02);
+      b.box(-0.66, 0.1, 0.72, 0.06, 0.78, 0.06, C.steel, 0.02).box(0.66, 0.1, 0.72, 0.06, 0.78, 0.06, C.steel, 0.02);
+      b.box(0, 0.8, 0.72, 1.4, 0.24, 0.08, C.sky, 0.04, 0, -0.35).box(-0.66, 0.62, 0.42, 0.05, 0.05, 0.6, C.steel, 0.02).box(0.66, 0.62, 0.42, 0.05, 0.05, 0.6, C.steel, 0.02);
     });
   }
 
@@ -156,7 +156,7 @@
     const camera = new T.PerspectiveCamera(24, 1, 1, 200);
     const S = { THREE: T, renderer, scene, camera, C, Builder, roundBox, matte, canvasTexture, spots: {}, blocked: [], clickable: [] };
 
-    const b = new Builder(), glow = new Builder(), glass = new Builder();
+    const b = new Builder(), glow = new Builder(), glass = new Builder(), frames = new Builder();
     const block = (x, z, w, d) => S.blocked.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
 
     // Grundstück
@@ -164,9 +164,14 @@
     b.box(0, -0.06, 0, 28.6, 0.05, 22.6, C.walnut, 0.01);
 
     // Böden
+    const GROUPS = [
+      { name: 'Trend', x: -2.4, z: -2.9, color: C.cactus, who: ['trend', 'ausbruch', 'rotation', 'momentum'] }, { name: 'Gegenseite', x: 3.9, z: -2.9, color: '#ebdbbc', seat: C.kraft, who: ['absturz', 'masse', 'wetten', 'umkehr'] },
+      { name: 'Zinsen und Stimmung', x: -2.4, z: 3.3, color: '#b9cde3', seat: C.sky, who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', x: 3.9, z: 3.3, color: C.heather, who: ['ki', 'neulinge', 'uhrzeit', 'sami'] },
+    ];
     floor(scene, -6.9, -7, 7.5, 7.2, 0.012, (x, w, d) => {
       x.fillStyle = '#e6ddcd'; x.fillRect(0, 0, w, d);
       for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) { x.fillStyle = `rgba(${(i + j) % 2 ? '255,255,255' : '90,60,30'},.05)`; x.fillRect(i, j, 1, 1); }
+      for (const g of GROUPS) { const l = g.x + 6.9 - 2.05, t = g.z + 7 - 2.65; x.fillStyle = '#faf9f5'; x.beginPath(); x.roundRect(l - 0.07, t - 0.07, 4.24, 5.14, 0.3); x.fill(); x.fillStyle = g.color; x.beginPath(); x.roundRect(l, t, 4.1, 5, 0.25); x.fill(); letter(x, g.name, l + 0.2, t + 4.82, 0.42, 'rgba(38,38,36,.72)'); }
       letter(x, 'Handelsraum', 0.35, d - 0.4, 1.05, 'rgba(110,80,50,.3)');
     });
     floor(scene, -6.9, -11, 7.5, -7, 0.012, (x, w, d) => { x.fillStyle = C.heather; x.fillRect(0, 0, w, d); x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 0.05; for (let r = 1.6; r < 9; r += 0.8) { x.beginPath(); x.arc(w / 2, 0.2, r, 0, 7); x.stroke(); } });
@@ -174,7 +179,7 @@
     floor(scene, -14, -4.9, -6.9, 0.2, 0.013, (x, w, d) => { x.fillStyle = '#f0eee6'; x.fillRect(0, 0, w, d); for (let i = 0; i < 700; i++) { x.fillStyle = ['#c9bda6', '#b7a88f', '#e0a58c', '#a9c4bc'][i % 4]; x.globalAlpha = 0.5; x.fillRect((i * 0.6180339) % 1 * w, (i * 0.7548776) % 1 * d, 0.05, 0.035); } x.globalAlpha = 1; letter(x, 'Risiko', 0.35, d - 0.35, 1, 'rgba(198,97,63,.6)'); });
     floor(scene, -14, 0.2, -6.9, 11, 0.013, (x, w, d) => { x.fillStyle = C.cactus; x.fillRect(0, 0, w, d); for (let i = 0; i < w / 0.7; i++) for (let j = 0; j < d / 0.7; j++) if ((i + j) % 2) { x.fillStyle = '#f5f3ec'; x.fillRect(i * 0.7, j * 0.7, 0.7, 0.7); } });
     floor(scene, 7.5, -11, 14, -5.4, 0.014, (x, w, d) => { x.fillStyle = '#57554f'; x.fillRect(0, 0, w, d); x.strokeStyle = 'rgba(255,255,255,.09)'; x.lineWidth = 0.03; for (let i = 0; i <= w; i += 0.65) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, d); x.stroke(); } for (let j = 0; j <= d; j += 0.65) { x.beginPath(); x.moveTo(0, j); x.lineTo(w, j); x.stroke(); } letter(x, 'Daten', 0.3, d - 0.3, 1, 'rgba(255,255,255,.35)'); });
-    const TR = S.track = { x: 10.75, z: 1.1, a: 2.0, b: 3.6 };                     // Laufbahn: Mitte, halbe Breite, halbe Länge der Mittellinie
+    const TR = S.track = { x: 10.75, z: 1.1, a: 2.2, b: 4.6 };                     // Laufbahn: Mitte, halbe Breite, halbe Länge der Mittellinie
     floor(scene, 7.5, -5.4, 14, 11, 0.013, (x, w, d) => {
       x.fillStyle = '#f0eee6'; x.fillRect(0, 0, w, d);
       const cx = TR.x - 7.5, cz = TR.z + 5.4;
@@ -213,7 +218,7 @@
     S.walls = walls;
 
     // ---------- Glaswände ----------
-    const pane = (x, z, len, ry, h = 2.1) => { b.at(x, 0, z, ry, b => { b.box(0, 0, 0, len, 0.08, 0.08, C.dark, 0.01).box(0, h, 0, len, 0.06, 0.08, C.dark, 0.01); const n = Math.max(1, Math.round(len / 1.3)); for (let i = 0; i <= n; i++) b.box(-len / 2 + i * len / n, 0, 0, 0.05, h, 0.06, C.dark, 0.01); }); glass.at(x, 0, z, ry, g => g.box(0, 0.08, 0, len, h - 0.08, 0.02, '#dcecf2', 0.001)); };
+    const pane = (x, z, len, ry, h = 2.1) => { frames.at(x, 0, z, ry, b => { b.box(0, 0, 0, len, 0.08, 0.08, C.dark, 0.01).box(0, h, 0, len, 0.06, 0.08, C.dark, 0.01); const n = Math.max(1, Math.round(len / 1.3)); for (let i = 0; i <= n; i++) b.box(-len / 2 + i * len / n, 0, 0, 0.05, h, 0.06, C.dark, 0.01); }); glass.at(x, 0, z, ry, g => g.box(0, 0.08, 0, len, h - 0.08, 0.02, '#dcecf2', 0.001)); };
     pane(-6.9, -9.3, 3.2, Math.PI / 2); pane(-6.9, -5.65, 1.4, Math.PI / 2); pane(-10.45, -4.9, 7, 0);
     pane(7.5, -9.6, 2.7, Math.PI / 2); pane(7.5, -6.15, 1.5, Math.PI / 2); pane(10.75, -5.4, 6.5, 0);
     block(-6.9, -9.3, 0.2, 3.3); block(-6.9, -5.65, 0.2, 1.5); block(-10.45, -4.9, 7.1, 0.2); block(7.5, -9.6, 0.2, 2.8); block(7.5, -6.15, 0.2, 1.6); block(10.75, -5.4, 6.6, 0.2);
@@ -236,92 +241,92 @@
       umkehr: b => b.cyl(0.56, 0.78, 0.05, 0.02, 0.26, C.steel, 0.02, 10, 0, Math.PI / 2).ball(0.44, 0.91, 0.05, 0.055, C.dark).ball(0.69, 0.91, 0.05, 0.055, C.dark), uhrzeit: b => b.cyl(0.56, 0.8, 0.05, 0.085, 0.05, C.clay, 0.085, 20, Math.PI / 2).cyl(0.56, 0.8, 0.078, 0.07, 0.01, C.white, 0.07, 20, Math.PI / 2).ball(0.5, 0.92, 0.05, 0.03, C.kraft).ball(0.62, 0.92, 0.05, 0.03, C.kraft),
       sami: b => { for (let i = 0; i < 3; i++) b.cyl(0.46 + i * 0.1, 0.75, 0.05 + (i % 2) * 0.09, 0.03, 0.09, C.white, 0.038); },
     };
-    const station = (key, x, z, ry, color) => {
-      desk(b, x, z + Math.cos(ry) * 0.42, ry + Math.PI); chair(b, x, z - Math.cos(ry) * 0.4, ry, color);
-      b.at(x, 0, z + Math.cos(ry) * 0.42, ry + Math.PI, b => {                     // auf dem Tisch, Blickrichtung der Figur = -z
-        b.box(-0.08, 0.75, 0.2, 0.46, 0.02, 0.15, C.dark, 0.01).box(0.26, 0.75, 0.2, 0.07, 0.025, 0.1, C.dark, 0.012).box(-0.5, 0.75, 0.12, 0.24, 0.03, 0.31, C.white, 0.006, 0.15);
-        things[key] && things[key](b);
-        monitor(b, -0.2, 0.94, -0.2, 0.12, 0.7, 0.42, key);
+    // Bildschirm vorn am Tisch: zeigt den Besuchern dasselbe Bild, das die Figur vor sich hat
+    const front = (b, x, y, z, ry, key, w = 0.9) => b.at(x, y, z, ry, b => { b.box(0, -0.03, -0.022, w + 0.06, w / 1.6 + 0.06, 0.04, C.black, 0.018); monitors.push({ key, w, h: w / 1.6, m: b.top.clone().multiply(new T.Matrix4().makeTranslation(0, w / 3.2, 0.002)) }); });
+    /** Tisch mit Hocker. Die Figur sitzt bei (x, z) und schaut nach Süden, zur Kamera. */
+    const station = (key, x, z, { seat = C.sky, w = 1.62, top = C.paper, side = C.walnut, keys = [key, key], solid = true } = {}) => {
+      desk(b, x, z + 0.82, Math.PI, w, 0.78, top, side); chair(b, x, z, 0, seat);
+      b.at(x, 0, z + 0.82, Math.PI, b => {                                          // auf dem Tisch, Blickrichtung der Figur = -z
+        b.box(0, 0.75, 0.2, 0.46, 0.02, 0.15, C.dark, 0.01).box(0.33, 0.75, 0.2, 0.07, 0.025, 0.1, C.dark, 0.012); b.box(0, 0.06, -0.33, w - 0.1, 0.64, 0.04, side, 0.01);
+        if (things[key]) b.at(-1.12, 0, 0.02, 0, things[key]);
+        monitor(b, w / 2 - 0.3, 0.94, -0.12, -0.5, 0.62, 0.39, keys[0]); front(b, 0, 0.1, -0.375, Math.PI, keys[1]);
       });
-      const away = 1.25;
-      seats[key] = { x, z: z - Math.cos(ry) * 0.4, ry, seat: 0.5, via: [x, z - Math.cos(ry) * away] };
+      if (solid) { block(x, z + 0.82, w + 0.1, 0.9); block(x, z, 0.5, 0.5); }
+      return { x, z, ry: 0, seat: 0.5, via: [x, z - 0.8], tag: [x, 0.78, z + 1.02] };
     };
-    const island = (cx, cz, keys, felt, seat) => {
-      station(keys[0], cx - 0.84, cz - 0.84, 0, seat); station(keys[1], cx + 0.84, cz - 0.84, 0, seat);
-      station(keys[2], cx - 0.84, cz + 0.84, Math.PI, seat); station(keys[3], cx + 0.84, cz + 0.84, Math.PI, seat);
-      b.box(cx, 0.72, cz, 3.3, 0.34, 0.05, felt, 0.02); block(cx, cz, 3.5, 1.9); for (const s of [-1, 1]) for (const t of [-1, 1]) block(cx + s * 0.84, cz + t * 1.24, 0.5, 0.5);
-    };
-    island(-3.1, -3.5, ['trend', 'ausbruch', 'rotation', 'momentum'], C.cactus, C.cactus);
-    island(3.7, -3.5, ['absturz', 'masse', 'wetten', 'umkehr'], C.kraft, C.kraft);
-    island(-3.1, 3.1, ['funding', 'zins', 'wallstreet', 'ruhe'], C.sky, C.sky);
-    island(3.7, 3.1, ['ki', 'neulinge', 'uhrzeit', 'sami'], C.heather, C.heather);
+    for (const g of GROUPS) {
+      g.who.forEach((key, i) => { seats[key] = station(key, g.x + (i % 2 ? 0.84 : -0.84), g.z + (i < 2 ? -2 : 0.5), { seat: g.seat || g.color, solid: false }); seats[key].side = i % 2 ? 1 : -1; });
+      for (const dz of [-1.18, 1.32]) block(g.x, g.z + dz, 3.5, 0.9); for (const s of [-1, 1]) for (const dz of [-2, 0.5]) block(g.x + s * 0.84, g.z + dz, 0.5, 0.5);
+    }
 
     // ---------- Arena vor dem großen Bildschirm ----------
     b.box(0.3, 0, -10.25, 8.8, 0.14, 1.3, C.walnut, 0.03); b.box(0.3, 0.42, -10.95, 8.6, 2.9, 0.12, C.black, 0.05); block(0.3, -10.6, 8.9, 1.5);
     S.wall = { x: 0.3, y: 1.87, z: -10.88, w: 8.4, h: 2.7 };
-    S.spots.arena = []; for (let r = 0, i = 0; r < 3; r++) for (let k = 0; k < 7; k++, i++) { const a = -1.02 + k * 0.34 + (r % 2) * 0.1, rad = 2.6 + r * 1.05; const x = 0.3 + Math.sin(a) * rad * 1.65, z = -11.2 + Math.cos(a) * rad * 0.95 + 0.6; S.spots.arena.push({ x, z, ry: Math.atan2(0.3 - x, -10.4 - z) }); }
+    S.spots.arena = []; for (let r = 0, i = 0; r < 3; r++) for (let k = 0; k < 7; k++, i++) { const a = -1.02 + k * 0.34 + (r % 2) * 0.1, x = 0.3 + Math.sin(a) * (4.7 + r * 1.25), z = -10.6 + Math.cos(a) * (2.6 + r); S.spots.arena.push({ x, z, ry: Math.atan2(0.3 - x, -10.4 - z) }); }
     S.spots.stage = { x: 0.3, z: -9.3, ry: 0 };
 
     // ---------- Chefbüro ----------
     b.box(-10.6, 0.02, -8.1, 3.6, 0.03, 2.8, C.olive, 0.01).box(-10.6, 0.03, -8.1, 3.3, 0.03, 2.5, '#c3cda9', 0.01);
-    desk(b, -10.6, -8.5, 0, 2.2, 0.95, C.walnut, C.walnut); chair(b, -10.6, -9.35, 0, C.ink); monitor(b, -11.1, 0.94, -8.35, Math.PI - 0.2, 0.7, 0.42, 'henrik');
+    desk(b, -10.6, -8.5, 0, 2.2, 0.95, C.walnut, C.walnut); b.box(-10.6, 0.06, -8.1, 2.1, 0.64, 0.04, C.walnut, 0.01); front(b, -10.6, 0.1, -8.05, 0, 'henrik'); chair(b, -10.6, -9.35, 0, C.ink); monitor(b, -11.1, 0.94, -8.35, Math.PI - 0.2, 0.7, 0.42, 'henrik');
     b.cyl(-9.9, 0.75, -8.6, 0.05, 0.02, C.kraft).cyl(-9.9, 0.77, -8.6, 0.012, 0.26, C.kraft).ball(-9.9, 1.06, -8.6, 0.07, C.kraft); b.box(-10.35, 0.75, -8.45, 0.3, 0.02, 0.22, C.white, 0.004, 0.2);
-    shelf(b, -8.6, -10.8, 0, 2.3, 2.1); sofa(b, -13.3, -6.6, Math.PI / 2, 1.9, C.sky); plant(b, -13.4, -10.3, 1.25, C.olive, 0); plant(b, -7.4, -5.4, 0.95, C.white, 1); floorLamp(b, glow, -13.5, -8.4, C.clay);
+    shelf(b, -8.6, -10.8, 0, 2.3, 2.1); sofa(b, -13.3, -6.6, Math.PI / 2, 1.9, C.sky); plant(b, -13.4, -10.3, 1.25, C.olive, 0); plant(b, -7.4, -5.4, 0.95, C.white, 1); floorLamp(b, glow, -13.5, -8.4, C.kraft);
     block(-10.6, -8.5, 2.3, 1); block(-10.6, -9.35, 0.6, 0.6); block(-8.6, -10.8, 2.4, 0.5); block(-13.3, -6.6, 1, 2.1); block(-13.4, -10.3, 0.6, 0.6); block(-7.4, -5.4, 0.5, 0.5); block(-13.5, -8.4, 0.4, 0.4);
-    S.spots.henrik = { x: -10.6, z: -9.35, ry: 0, seat: 0.5, via: [-9.3, -9.5] };
+    S.spots.henrik = { x: -10.6, z: -9.35, ry: 0, seat: 0.5, via: [-9.3, -9.5], tag: [-10.6, 0.78, -8.28] };
 
     // ---------- Risiko: Ampel und Bremshebel ----------
-    desk(b, -10.4, -2.4, Math.PI / 2, 1.8, 0.8, C.paper, C.brick); chair(b, -11.2, -2.4, Math.PI / 2, C.ink); monitor(b, -10.25, 0.94, -2.75, -Math.PI / 2 - 0.15, 0.62, 0.4, 'ruth'); monitor(b, -10.25, 0.94, -2.05, -Math.PI / 2 + 0.15, 0.62, 0.4, 'ruth2');
-    b.box(-10.4, 0.75, -2.4, 0.2, 0.02, 0.3, C.white, 0.004); block(-10.4, -2.4, 0.9, 1.9); block(-11.2, -2.4, 0.5, 0.5);
+    S.spots.ruth = station('ruth', -10.3, -3.75, { seat: C.ink, w: 1.8, side: C.brick, keys: ['ruth2', 'ruth'] });
     b.box(-13.72, 0, -1.0, 0.36, 0.5, 0.36, C.dark, 0.03).cyl(-13.72, 0.5, -1.0, 0.05, 0.7, C.dark).box(-13.72, 1.15, -1.0, 0.34, 1.2, 0.4, C.black, 0.06); block(-13.72, -1, 0.5, 0.5);
     S.lights = [['#ff4a2f', 2.08], ['#ffc02e', 1.74], ['#3ddc7a', 1.4]].map(([c, y]) => { const m = new T.Mesh(new T.SphereGeometry(0.13, 18, 14), new T.MeshBasicMaterial({ color: c })); m.scale.x = 0.6; m.position.set(-13.53, y, -1.0); m.userData.on = new T.Color(c); m.userData.off = new T.Color(c).multiplyScalar(0.16); scene.add(m); return m; });
     b.box(-13.6, 0, -3.4, 0.5, 0.86, 0.7, C.brick, 0.05).box(-13.6, 0.86, -3.4, 0.4, 0.05, 0.6, C.dark, 0.02); block(-13.6, -3.4, 0.7, 0.8);
     { const h = new Builder(); h.cyl(0, 0, 0, 0.035, 0.72, C.steel).ball(0, 0.76, 0, 0.09, C.clay); S.lever = h.mesh(matte); S.lever.position.set(-13.6, 0.88, -3.4); scene.add(S.lever); }
     plant(b, -13.4, -4.3, 0.9, C.kraft, 1); block(-13.4, -4.3, 0.5, 0.5);
-    S.spots.ruth = { x: -11.2, z: -2.4, ry: Math.PI / 2, seat: 0.5, via: [-11.5, -1.3] }; S.spots.lever = { x: -12.85, z: -3.4, ry: -Math.PI / 2 };
+    S.spots.lever = { x: -12.85, z: -3.4, ry: -Math.PI / 2 };
 
     // ---------- Orderdesk ----------
-    b.box(-6.55, 0, 2.6, 0.6, 1.0, 3.6, C.walnut, 0.06).box(-6.55, 1.0, 2.6, 0.78, 0.06, 3.8, C.paper, 0.025); b.box(-6.22, 0.3, 2.6, 0.03, 0.4, 3.1, C.kraft, 0.01); block(-6.55, 2.6, 0.8, 3.9);
-    for (let i = 0; i < 4; i++) b.box(-6.62, 1.06, 1.35 + i * 0.32, 0.3, 0.05 + (i % 3) * 0.025, 0.24, [C.white, C.sand, C.white, C.kraft][i], 0.008);
-    b.cyl(-6.4, 1.06, 2.95, 0.07, 0.02, C.kraft).ball(-6.4, 1.08, 2.95, 0.06, C.kraft, 0.8); monitor(b, -6.75, 1.28, 3.75, -Math.PI / 2 - 0.25, 0.62, 0.38, 'emil');
-    b.box(-6.55, 2.5, 2.6, 0.06, 0.5, 2.5, C.clay, 0.03).cyl(-6.55, 1.05, 1.45, 0.02, 1.46, C.dark).cyl(-6.55, 1.05, 3.75, 0.02, 1.46, C.dark);
-    { const k = canvasTexture(512, 104); k.x.fillStyle = C.clay; k.x.fillRect(0, 0, 512, 104); letter(k.x, 'Orderdesk', 256, 78, 78, '#fff', 'center'); for (const s of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(2.36, 0.46), new T.MeshLambertMaterial({ map: k.t })); m.position.set(-6.55 + s * 0.034, 2.75, 2.6); m.rotation.y = s * Math.PI / 2; scene.add(m); } }
-    S.spots.emil = { x: -7.35, z: 2.6, ry: Math.PI / 2 }; S.spots.order = [2.4, 3.9, 0.9].map(z => ({ x: -5.65, z, ry: -Math.PI / 2 }));
+    b.box(-6.55, 0, 2.6, 0.6, 0.66, 3.6, C.walnut, 0.06).box(-6.55, 0.66, 2.6, 0.78, 0.06, 3.8, C.paper, 0.025).box(-7.4, 0, 2.6, 0.95, 0.14, 1.5, C.oak, 0.03); front(b, -6.2, 0.06, 2.6, Math.PI / 2, 'emil', 0.88); block(-6.55, 2.6, 0.8, 3.9);
+    for (let i = 0; i < 4; i++) b.box(-6.62, 0.72, 3.25 + i * 0.32, 0.3, 0.05 + (i % 3) * 0.025, 0.24, [C.white, C.sand, C.white, C.kraft][i], 0.008);
+    b.cyl(-6.4, 0.72, 2.95, 0.07, 0.02, C.kraft).ball(-6.4, 0.74, 2.95, 0.06, C.kraft, 0.8); monitor(b, -6.7, 0.92, 1.3, -0.62, 0.62, 0.38, 'emil');
+    b.box(-6.55, 2.5, 2.6, 0.06, 0.5, 2.5, C.slate, 0.03).cyl(-6.55, 0.7, 1.45, 0.02, 1.81, C.dark).cyl(-6.55, 0.7, 3.75, 0.02, 1.81, C.dark);
+    { const k = canvasTexture(512, 104); k.x.fillStyle = C.slate; k.x.fillRect(0, 0, 512, 104); letter(k.x, 'Orderdesk', 256, 78, 78, '#fff', 'center'); for (const s of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(2.36, 0.46), new T.MeshLambertMaterial({ map: k.t })); m.position.set(-6.55 + s * 0.034, 2.75, 2.6); m.rotation.y = s * Math.PI / 2; scene.add(m); } }
+    S.spots.emil = { x: -7.4, z: 2.6, ry: Math.PI / 2, lift: 0.14 }; S.spots.order = [2.4, 3.9, 0.9].map(z => ({ x: -5.65, z, ry: -Math.PI / 2 }));
 
     // ---------- Kaffee-Ecke ----------
-    b.box(-13.6, 0, 3.2, 0.75, 0.9, 4.4, C.olive, 0.04).box(-13.6, 0.9, 3.2, 0.82, 0.06, 4.5, C.oak, 0.02); block(-13.6, 3.2, 0.9, 4.5);
-    b.box(-13.65, 0.96, 2.3, 0.5, 0.5, 0.75, C.clay, 0.07).box(-13.4, 1.12, 2.3, 0.14, 0.06, 0.6, C.steel, 0.02).cyl(-13.38, 0.98, 2.12, 0.04, 0.07, C.white).cyl(-13.38, 0.98, 2.48, 0.04, 0.07, C.white).cyl(-13.65, 1.46, 2.1, 0.07, 0.12, C.white).cyl(-13.65, 1.46, 2.32, 0.07, 0.12, C.white);
-    b.cyl(-13.6, 0.96, 3.3, 0.09, 0.26, C.dark, 0.12).box(-13.6, 0.96, 4.2, 0.4, 0.04, 0.5, C.white, 0.02).ball(-13.6, 1.05, 4.1, 0.08, C.clay).ball(-13.5, 1.05, 4.3, 0.08, C.kraft).ball(-13.7, 1.04, 4.32, 0.07, C.leaf).box(-13.62, 0, 0.75, 0.72, 1.75, 0.7, C.white, 0.06).box(-13.25, 1.0, 0.5, 0.03, 0.4, 0.05, C.steel, 0.01); block(-13.62, 0.75, 0.8, 0.8);
-    const bar = (x, z) => { b.cyl(x, 0, z, 0.28, 0.03, C.dark).cyl(x, 0.03, z, 0.035, 0.98, C.dark).cyl(x, 1.0, z, 0.42, 0.045, C.paper, 0.42, 28); b.cyl(x + 0.16, 1.045, z + 0.1, 0.035, 0.07, C.clay); block(x, z, 0.8, 0.8); };
-    bar(-11.2, 1.9); bar(-9.4, 1.0);
-    b.cyl(-10.9, 0.015, 8.4, 1.75, 0.02, C.olive, 1.75, 40).cyl(-10.9, 0.03, 8.4, 1.35, 0.015, C.white, 1.35, 40).cyl(-10.9, 0.04, 8.4, 0.95, 0.015, C.kraft, 0.95, 40);
-    sofa(b, -13.2, 8.4, Math.PI / 2, 2.8, C.heather); sofa(b, -10.9, 10.35, Math.PI, 2.6, C.sky); b.cyl(-10.9, 0.05, 8.4, 0.05, 0.36, C.walnut).cyl(-10.9, 0.4, 8.4, 0.5, 0.05, C.oak, 0.5, 28).box(-10.95, 0.45, 8.35, 0.28, 0.02, 0.2, C.kraft, 0.004, 0.4).cyl(-10.7, 0.45, 8.6, 0.035, 0.07, C.white);
-    block(-13.2, 8.4, 1, 2.8); block(-10.9, 10.35, 2.6, 1); block(-10.9, 8.4, 0.9, 0.9); plant(b, -13.3, 10.4, 1.3, C.white, 0); block(-13.3, 10.4, 0.6, 0.6); plant(b, -13.4, 6.2, 1.05, C.olive, 2); block(-13.4, 6.2, 0.6, 0.6); floorLamp(b, glow, -9.2, 10.4, C.kraft); block(-9.2, 10.4, 0.4, 0.4);
-    for (const z of [2.2, 3.2, 4.2]) { b.cyl(-12.2, 2.35, z, 0.17, 0.2, C.clay, 0.06); glow.cyl(-12.2, 2.34, z, 0.15, 0.015, '#ffe2a6'); }
-    S.spots.coffee = [{ x: -11.2, z: 2.85, ry: Math.PI, cup: 1 }, { x: -9.4, z: 1.95, ry: Math.PI, cup: 1 }, { x: -11.2, z: 0.95, ry: 0, cup: 1 }, { x: -12.9, z: 7.68, ry: Math.PI / 2, seat: 0.5, via: [-12.1, 7.6] }, { x: -12.9, z: 9.12, ry: Math.PI / 2, seat: 0.5, via: [-12.1, 9.3] }, { x: -11.6, z: 10.1, ry: Math.PI, seat: 0.5, via: [-11.5, 9.4] }, { x: -10.2, z: 10.1, ry: Math.PI, seat: 0.5, via: [-10.2, 9.4] }, { x: -8.4, z: 1.0, ry: -Math.PI / 2, cup: 1 }];
-    S.spots.barista = { x: -12.95, z: 2.35, ry: -Math.PI / 2 };
+    b.box(-13.62, 0, 3.3, 0.7, 0.72, 4.2, C.olive, 0.04).box(-13.62, 0.72, 3.3, 0.78, 0.06, 4.3, C.oak, 0.02); block(-13.62, 3.3, 0.8, 4.3);
+    b.box(-13.66, 0.78, 2.4, 0.5, 0.5, 0.75, C.steel, 0.07).box(-13.42, 0.82, 2.4, 0.06, 0.2, 0.6, C.black, 0.02).cyl(-13.42, 0.8, 2.22, 0.04, 0.07, C.white).cyl(-13.42, 0.8, 2.58, 0.04, 0.07, C.white).cyl(-13.66, 1.28, 2.2, 0.07, 0.12, C.white).cyl(-13.66, 1.28, 2.42, 0.07, 0.12, C.white).cyl(-13.66, 1.28, 2.64, 0.07, 0.12, C.white);
+    b.cyl(-13.66, 0.78, 3.4, 0.09, 0.26, C.dark, 0.12); for (let i = 0; i < 4; i++) b.cyl(-13.68, 0.78, 4.0 + i * 0.3, 0.09, 0.24, [C.kraft, C.white, C.cactus, C.kraft][i], 0.09).cyl(-13.68, 1.02, 4.0 + i * 0.3, 0.07, 0.04, C.walnut);
+    b.box(-13.62, 0, 0.75, 0.72, 1.75, 0.7, C.white, 0.06).box(-13.25, 1.0, 0.5, 0.03, 0.4, 0.05, C.steel, 0.01); block(-13.62, 0.75, 0.8, 0.8);
+    b.box(-11.75, 0, 3.3, 0.5, 0.6, 3.4, C.olive, 0.04).box(-11.75, 0.6, 3.3, 0.68, 0.06, 3.6, C.oak, 0.02).box(-11.48, 0.1, 3.3, 0.03, 0.42, 3.1, '#9dac82', 0.01).box(-12.72, 0, 3.3, 0.85, 0.1, 3.4, C.oak, 0.02); block(-11.75, 3.3, 0.7, 3.6);
+    b.box(-11.75, 0.66, 4.5, 0.34, 0.03, 0.5, C.white, 0.012).ball(-11.75, 0.74, 4.4, 0.075, C.kraft).ball(-11.67, 0.74, 4.6, 0.075, C.kraft).ball(-11.83, 0.74, 4.58, 0.07, C.oak).cyl(-11.62, 0.66, 2.0, 0.035, 0.07, C.white).cyl(-11.62, 0.66, 2.22, 0.035, 0.07, C.white);
+    const bar = (x, z) => { b.cyl(x, 0, z, 0.28, 0.03, C.dark).cyl(x, 0.03, z, 0.035, 0.62, C.dark).cyl(x, 0.64, z, 0.42, 0.045, C.paper, 0.42, 28); b.cyl(x + 0.16, 0.685, z + 0.1, 0.035, 0.07, C.white); block(x, z, 0.8, 0.8); };
+    bar(-9.6, 2.1); bar(-8.7, 5.0);
+    b.cyl(-10.9, 0.015, 8.7, 1.75, 0.02, C.olive, 1.75, 40).cyl(-10.9, 0.03, 8.7, 1.35, 0.015, C.white, 1.35, 40).cyl(-10.9, 0.04, 8.7, 0.95, 0.015, C.kraft, 0.95, 40);
+    sofa(b, -13.2, 8.7, Math.PI / 2, 2.8, C.heather); sofa(b, -10.9, 6.75, 0, 2.6, C.sky); b.cyl(-10.9, 0.05, 8.7, 0.05, 0.36, C.walnut).cyl(-10.9, 0.4, 8.7, 0.5, 0.05, C.oak, 0.5, 28).box(-10.95, 0.45, 8.65, 0.28, 0.02, 0.2, C.kraft, 0.004, 0.4).cyl(-10.7, 0.45, 8.9, 0.035, 0.07, C.white);
+    block(-13.2, 8.7, 1, 2.8); block(-10.9, 6.75, 2.6, 1); block(-10.9, 8.7, 0.9, 0.9); plant(b, -13.35, 10.5, 1.2, C.white, 0); block(-13.35, 10.5, 0.5, 0.5); plant(b, -13.45, 6.35, 1.0, C.olive, 2); block(-13.45, 6.35, 0.5, 0.5); floorLamp(b, glow, -8.9, 7.4, C.kraft); block(-8.9, 7.4, 0.4, 0.4); plant(b, -8, 10.4, 1.1, C.kraft, 0); block(-8, 10.4, 0.5, 0.5);
+    for (const [x, y, z] of [[-13.66, 0.78, 5.2], [-11.78, 0.66, 1.72]]) { b.cyl(x, y, z, 0.08, 0.03, C.dark).cyl(x, y + 0.03, z, 0.015, 0.24, C.dark).cyl(x, y + 0.25, z, 0.15, 0.2, C.sand, 0.08); glow.cyl(x, y + 0.245, z, 0.135, 0.01, '#ffe2a6'); }
+    const sit = (x, z, ry, vx, vz) => ({ x, z, ry, seat: 0.5, via: [vx, vz] });
+    S.spots.coffee = [{ x: -9.6, z: 1.15, ry: 0 }, { x: -10.55, z: 2.1, ry: Math.PI / 2 }, { x: -8.7, z: 4.05, ry: 0 }, { x: -9.65, z: 5.0, ry: Math.PI / 2 }, sit(-12.9, 7.98, Math.PI / 2, -12.1, 7.9), sit(-12.9, 9.42, Math.PI / 2, -12.1, 9.6), sit(-11.6, 7.02, 0, -11.6, 7.8), sit(-10.2, 7.02, 0, -10.1, 7.8)];
+    S.spots.barista = { x: -12.72, z: 3.1, ry: Math.PI / 2, lift: 0.1 };
 
     // ---------- Datenraum ----------
     S.racks = []; for (let i = 0; i < 5; i++) { const x = 8.35 + i * 0.98; b.box(x, 0, -10.55, 0.9, 2.3, 0.8, C.black, 0.03); S.racks.push(x); }
     block(10.3, -10.55, 5, 0.9); b.box(13.4, 0, -10.4, 0.8, 1.1, 0.9, C.steel, 0.04).box(13.4, 1.1, -10.4, 0.6, 0.25, 0.6, C.kraft, 0.04); block(13.4, -10.4, 0.9, 1);
-    desk(b, 12.3, -7.6, -Math.PI / 2, 1.8, 0.8, C.paper, C.dark); chair(b, 13.1, -7.6, -Math.PI / 2, C.sky); monitor(b, 12.15, 0.94, -7.95, Math.PI / 2 + 0.15, 0.62, 0.4, 'deniz'); monitor(b, 12.15, 0.94, -7.25, Math.PI / 2 - 0.15, 0.62, 0.4, 'deniz2'); block(12.3, -7.6, 0.9, 1.9); block(13.1, -7.6, 0.5, 0.5);
-    S.spots.deniz = { x: 13.1, z: -7.6, ry: -Math.PI / 2, seat: 0.5, via: [13.2, -6.4] }; S.spots.rack = { x: 9.8, z: -9.6, ry: Math.PI };
+    S.spots.deniz = station('deniz', 11.8, -8.35, { w: 1.8, side: C.dark, keys: ['deniz2', 'deniz'] }); S.spots.rack = { x: 9.8, z: -9.6, ry: Math.PI };
 
     // ---------- Training ----------
-    b.box(10.75, 0, 1.1, 0.72, 0.05, 5.9, C.white, 0.02); b.box(10.65, 0.4, 1.1, 0.52, 0.06, 5.8, C.white, 0.02).box(10.3, 0.5, 1.1, 0.05, 0.36, 5.8, C.white, 0.02); for (const z of [-1.4, 0.3, 1.9, 3.6]) b.box(10.65, 0, z, 0.36, 0.4, 0.06, C.dark, 0.01);
-    b.add(new T.CylinderGeometry(1.1, 1.1, 5.9, 20, 1, true, Math.PI * 1.02, Math.PI * 0.42), C.sky, 11.3, 0.72, 1.1, Math.PI / 2, 0, 0); block(10.6, 1.1, 0.9, 6);
-    glass.add(new T.CylinderGeometry(1.11, 1.11, 5.9, 20, 1, true, Math.PI * 0.62, Math.PI * 0.42), '#dcecf2', 11.3, 0.72, 1.1, Math.PI / 2, 0, 0);
-    S.spots.bench = [-1.05, 0.38, 1.82, 3.25].map(z => ({ x: 10.72, z, ry: Math.PI / 2, seat: 0.48, via: [11.5, z] }));
-    b.box(9.75, 0, 2.6, 0.3, 0.26, 0.3, C.kraft, 0.05).ball(9.7, 0.13, 3.2, 0.13, C.white).ball(9.9, 0.13, 3.5, 0.13, C.white);
-    for (const x of [8.75, 10.45, 12.15]) { treadmill(b, glow, x, 8.6, Math.PI); block(x, 8.6, 1.4, 1.8); }
-    S.spots.tread = [8.75, 10.45, 12.15].map(x => ({ x, z: 8.62, ry: Math.PI, lift: 0.18, via: [x, 9.95] })); S.treadScreens = [8.75, 10.45, 12.15];
+    for (const z of [-0.5, 2.3]) {                                                 // Ersatzbank: zwei Bänke im Innenfeld, Blick zur Kamera
+      b.box(10.75, 0.4, z, 2.6, 0.07, 0.56, C.white, 0.025).box(10.75, 0.54, z - 0.33, 2.6, 0.38, 0.06, C.sky, 0.025); block(10.75, z, 2.6, 0.7);
+      for (const x of [9.75, 11.75]) b.box(x, 0, z, 0.07, 0.4, 0.46, C.dark, 0.01).box(x, 0.4, z - 0.29, 0.07, 0.42, 0.04, C.dark, 0.01);
+    }
+    S.spots.bench = [[10.11, -0.5], [11.39, -0.5], [10.11, 2.3], [11.39, 2.3]].map(([x, z]) => ({ x, z: z + 0.04, ry: 0, seat: 0.48, via: [x, z + 0.85] }));
+    b.box(11.5, 0, -1.75, 0.36, 0.26, 0.3, C.kraft, 0.05, 0.3).ball(10.1, 0.13, -1.7, 0.13, C.white).ball(10.36, 0.13, -1.9, 0.13, C.white);
+    for (const x of [8.75, 10.45, 12.15]) { treadmill(b, glow, x, 8.7, 0); block(x, 8.7, 1.4, 1.8); }
+    S.spots.tread = [8.75, 10.45, 12.15].map(x => ({ x, z: 8.68, ry: 0, lift: 0.18, via: [x, 7.35] })); S.treadScreens = [8.75, 10.45, 12.15];
     b.box(13.6, 0, 9.6, 0.5, 0.9, 1.2, C.oak, 0.04); for (let i = 0; i < 3; i++) b.cyl(13.6, 0.9 + (i % 2) * 0.12, 9.2 + i * 0.35, 0.05, 0.26, C.dark, 0.05, 10, 0, Math.PI / 2); block(13.6, 9.6, 0.6, 1.3); plant(b, 13.4, -4.7, 1.05, C.white, 1); block(13.4, -4.7, 0.5, 0.5); plant(b, 8.1, -4.8, 0.8, C.olive, 2); block(8.1, -4.8, 0.5, 0.5);
 
     // ---------- Eingang ----------
     b.box(4.4, 0.01, 10.2, 2, 0.03, 1.1, C.dark, 0.01).box(4.4, 0.02, 10.2, 1.8, 0.03, 0.9, C.brick, 0.01);
     for (const x of [3.2, 5.6]) b.box(x, 0, 11.1, 0.14, 2.35, 0.2, C.walnut, 0.02); b.box(4.4, 2.3, 11.1, 2.6, 0.14, 0.26, C.walnut, 0.02);
-    desk(b, -2.4, 9.2, Math.PI, 1.6, 0.75, C.paper, C.oak); chair(b, -2.4, 10.0, Math.PI, C.kraft); monitor(b, -2.55, 0.94, 9.05, 0.1, 0.62, 0.4, 'gina'); b.box(-1.85, 0.75, 9.2, 0.34, 0.07, 0.26, C.walnut, 0.01).box(-1.85, 0.76, 9.2, 0.3, 0.07, 0.22, C.white, 0.004); block(-2.4, 9.2, 1.7, 0.9); block(-2.4, 10, 0.5, 0.5);
-    S.spots.gina = { x: -2.4, z: 10.0, ry: Math.PI, seat: 0.5, via: [-1.5, 10.3] };
+    S.spots.gina = station('gina', -2.4, 8.55, { seat: C.kraft, w: 1.6, side: C.oak }); b.box(-1.9, 0.75, 9.4, 0.34, 0.07, 0.26, C.walnut, 0.01).box(-1.9, 0.76, 9.4, 0.3, 0.07, 0.22, C.white, 0.004);
     plant(b, 1.9, 10.2, 1.25, C.olive, 0); block(1.9, 10.2, 0.6, 0.6); plant(b, 6.6, 10.3, 1.1, C.clay, 2); block(6.6, 10.3, 0.6, 0.6); plant(b, -5.9, 10.3, 1.15, C.kraft, 1); block(-5.9, 10.3, 0.6, 0.6); plant(b, -6.2, -6.4, 1.1, C.white, 0); block(-6.2, -6.4, 0.6, 0.6); plant(b, 6.8, -6.5, 1.1, C.clay, 1); block(6.8, -6.5, 0.6, 0.6);
     b.box(0.3, 0.4, 10.4, 1.7, 0.08, 0.45, C.oak, 0.03).box(-0.35, 0, 10.4, 0.08, 0.4, 0.4, C.walnut, 0.01).box(0.95, 0, 10.4, 0.08, 0.4, 0.4, C.walnut, 0.01); block(0.3, 10.4, 1.8, 0.6);
 
@@ -331,17 +336,17 @@
     b.box(8.6, -0.02, 12.6, 2.2, 0.06, 0.5, C.oak, 0.02).box(7.8, -0.32, 12.6, 0.1, 0.34, 0.4, C.dark, 0.01).box(9.4, -0.32, 12.6, 0.1, 0.34, 0.4, C.dark, 0.01);
 
     S.lampMat = new T.MeshBasicMaterial({ vertexColors: true });
-    scene.add(b.mesh(matte), glow.mesh(S.lampMat, false, false));
+    scene.add(b.mesh(matte), frames.mesh(matte, false, true), glow.mesh(S.lampMat, false, false));      // die dünnen Rahmen werfen keinen Schatten, sonst liegen abends Striche auf Boden und Rasen
     { const g = glass.mesh(new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }), false, false); g.renderOrder = 5; scene.add(g); }
 
     // ---------- Licht ----------
     const sky = new T.HemisphereLight('#fffcf6', '#cdb89e', 1), sun = new T.DirectionalLight('#fff', 2);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
     Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 18, bottom: -18, near: 5, far: 80 }); scene.add(sky, sun, sun.target);
-    const lamps = [[-3, 3.4, -3.5], [3.7, 3.4, 0], [-3, 3.4, 4], [-11, 2.8, -7.5], [-11, 2.8, 4], [10.7, 3.2, 1.5]].map(([x, y, z]) => { const l = new T.PointLight('#ffcf94', 0, 13, 1.4); l.position.set(x, y, z); scene.add(l); return l; });
+    const lamps = [[-3, 3.4, -3.5], [3.7, 3.4, 0], [-3, 3.4, 4], [-11, 2.8, -7.5], [-11, 2.8, 4], [10.7, 3.2, 1.5]].map(([x, y, z]) => { const l = new T.PointLight('#ffd9ab', 0, 13, 1.4); l.position.set(x, y, z); scene.add(l); return l; });
     const col = s => new T.Color(s), keys = [                                       // Stunde, Hintergrund, Sonne, Stärke, Himmel, Boden, Stärke, Lampen
-      [0, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [5, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [6.7, '#e3b7a0', '#ffc9a5', 1.5, '#ecd2c4', '#7a5f52', 1.3, 0.5],
-      [8.5, '#efe9dc', '#fff6ea', 2.25, '#fffcf6', '#cdb89e', 1.6, 0], [17.5, '#efe9dc', '#fff6ea', 2.25, '#fffcf6', '#cdb89e', 1.6, 0], [19.8, '#d98e6e', '#ffb083', 1.6, '#efcab4', '#80594a', 1.3, 0.45], [21.6, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [24, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1],
+      [0, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [5, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [6.7, '#e8cdbb', '#ffd3b4', 1.55, '#eedacd', '#86695a', 1.3, 0.45],
+      [8.5, '#efe9dc', '#fff6ea', 2.25, '#fffcf6', '#cdb89e', 1.6, 0], [17.5, '#efe9dc', '#fff6ea', 2.25, '#fffcf6', '#cdb89e', 1.6, 0], [19.8, '#dfc3b1', '#ffd3b6', 1.6, '#f1dfd3', '#967a6e', 1.35, 0.4], [21.6, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [24, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1],
     ].map(k => [k[0], col(k[1]), col(k[2]), k[3], col(k[4]), col(k[5]), k[6], k[7]]);
     S.setHour = hour => {
       let i = 0; while (i < keys.length - 2 && keys[i + 1][0] <= hour) i++;
@@ -350,7 +355,7 @@
       const night = mix(a[7], z[7]); S.night = night; for (const l of lamps) l.intensity = night * 14;
       S.lampMat.color.setScalar(0.75 + night * 0.6); S.windowMat.color.lerpColors(col('#e6f0f5'), col('#34383f'), night);
       const day = Math.min(1, Math.max(0, (hour - 6) / 14)), ang = night > 0.6 ? 0.9 : -0.9 + day * 1.8;           // Sonne wandert von Osten nach Westen
-      sun.position.set(-Math.sin(ang) * -24 * (night > 0.6 ? -1 : -1), 30, 20); sun.target.position.set(0, 0, 0);
+      sun.position.set(-24 * Math.sin(ang), 30, 20); sun.target.position.set(0, 0, 0);
     };
     S.setHour(12);
 

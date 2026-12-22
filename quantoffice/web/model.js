@@ -115,6 +115,7 @@
     const list = (w, h) => M.benched(w, h) && w.practiceTrades.length ? w.practiceTrades : w.trades;
     M.isPractice = (w, h) => list(w, h) === w.practiceTrades && w.practiceTrades.length > 0;
     M.open = (w, h) => list(w, h).filter(t => t.start <= h && (t.open || h < t.end)).map(t => ({ t, ...M.live(t, h) })).sort((a, b) => b.size - a.size);
+    M.count = (w, h) => { let n = 0; for (const t of list(w, h)) if (t.start <= h && (t.open || h < t.end)) n++; return n; };
     M.closed = (w, h) => list(w, h).filter(t => !t.open && t.end <= h).sort((a, b) => b.end - a.end);
     M.started = (w, h) => list(w, h).filter(t => t.start <= h);
 
@@ -129,10 +130,17 @@
     const seek = (a, h, key = x => x) => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; key(a[m]) < h ? lo = m + 1 : hi = m; } return lo; };
     M.orders = (w, a, b) => w.orders.slice(seek(w.orders, a, o => o.h), seek(w.orders, b, o => o.h));      // a <= h < b
     M.next = (w, h) => { let k = Math.ceil((h - w.offset + 1e-9) / w.step) * w.step + w.offset; return k < h ? k + w.step : k; };
-    M.hours = w => {                                                           // Uhrzeiten der Entscheidungen, deutsche Zeit
+    M.hours = (w, h) => {                                                      // Uhrzeiten der Entscheidungen in deutscher Zeit, Sommer wie Winter
       if (w.step === 1) return 'jede Stunde';
-      const z = M.zone(24 * 200), out = []; for (let k = w.offset; k < 24; k += w.step) out.push((k + z) % 24);
+      const z = M.zone(h), out = []; for (let k = w.offset; k < 24; k += w.step) out.push((k + z) % 24);
       return out.sort((a, b) => a - b).map(x => `${two(x)}:00`).join(', ');
+    };
+
+    // Was in den letzten 24 Stunden vor h passiert ist: Gewinn, Bitcoin, Aufträge und wer vorn und hinten liegt
+    const btcId = [...M.coins.values()].find(c => c.name === 'BTC')?.id;
+    M.recent = h => {
+      const a = Math.max(0, h - 24), active = M.workers.filter(w => !M.benched(w, h)), sums = (active.length ? active : M.workers).map(w => ({ w, sum: M.pnl(w, h) - M.pnl(w, a) })).sort((x, y) => y.sum - x.sum), gain = M.equity(h) - M.equity(a);
+      return { gain, rate: gain / M.equity(a), bitcoin: btcId === undefined ? NaN : M.price(btcId, h) / M.price(btcId, a) - 1, orders: M.workers.reduce((n, w) => n + M.orders(w, a, h + 1e-9).length, 0), best: sums[0], worst: sums[sums.length - 1] };
     };
 
     // ---------- Risiko ----------

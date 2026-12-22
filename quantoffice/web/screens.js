@@ -30,10 +30,10 @@
       x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 326, W, 106); text(x, '>', 44, 394, 40, GOLD, 'left', 800); text(x, live || M.long(h) + ', ' + M.time(h), 84, 394, 40, TEXT, 'left', 700); wall.t.needsUpdate = true;
     }
 
-    // ---------- Monitore: ein gemeinsames Bild mit 24 Feldern ----------
-    const small = Math.min(innerWidth, innerHeight) < 600, k = small ? 0.5 : 1, CW = 256, CH = 160, COL = 8, atlas = S.canvasTexture(COL * CW * k, Math.ceil(S.monitors.length / COL) * CH * k); atlas.x.scale(k, k);
-    { const pos = [], uv = [], v = new T.Vector3(), rows = Math.ceil(S.monitors.length / COL);
-      S.monitors.forEach((m, i) => { const cx = i % COL, cy = Math.floor(i / COL), q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [a, b] of q) { v.set(a * m.w / 2, b * m.h / 2, 0).applyMatrix4(m.m); pos.push(v.x, v.y, v.z); uv.push((cx + (a + 1) / 2) / COL, 1 - (cy + (1 - b) / 2) / rows); } });
+    // ---------- Monitore: ein gemeinsames Bild mit einem Feld je Schlüssel ----------
+    const small = Math.min(innerWidth, innerHeight) < 600, k = small ? 0.5 : 1, CW = 256, CH = 160, COL = 8, cells = [...new Set(S.monitors.map(m => m.key))], atlas = S.canvasTexture(COL * CW * k, Math.ceil(cells.length / COL) * CH * k); atlas.x.scale(k, k);
+    { const pos = [], uv = [], v = new T.Vector3(), rows = Math.ceil(cells.length / COL);
+      S.monitors.forEach(m => { const i = cells.indexOf(m.key), cx = i % COL, cy = Math.floor(i / COL), q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [a, b] of q) { v.set(a * m.w / 2, b * m.h / 2, 0).applyMatrix4(m.m); pos.push(v.x, v.y, v.z); uv.push((cx + (a + 1) / 2) / COL, 1 - (cy + (1 - b) / 2) / rows); } });
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); const mm = new T.MeshBasicMaterial({ map: atlas.t, toneMapped: false }); mats.push(mm); S.scene.add(new T.Mesh(g, mm)); }
     const last = [];                                                              // jüngste Orders für Emils Liste
     const draw = {
@@ -49,11 +49,11 @@
       emil(x) { text(x, 'Aufträge', 14, 32, 26, TEXT, 'left', 800); last.slice(-4).forEach((o, i) => { text(x, o.t.name, 14, 62 + i * 27, 22, TEXT); text(x, gain(o.usd), 242, 62 + i * 27, 22, o.usd > 0 ? UP : DOWN, 'right'); }); },
       gina(x, h) { text(x, 'GEX', 14, 32, 26, TEXT, 'left', 800); text(x, 'keine Daten', 128, 96, 40, GOLD, 'center', 800); text(x, 'warte ' + '.'.repeat(1 + Math.floor(sim.time * 2) % 3), 100, 128, 24, SOFT); },
       deniz(x, h) { text(x, 'Kurse', 14, 32, 26, TEXT, 'left', 800); text(x, M.time(Math.floor(h)), 242, 32, 26, SOFT, 'right'); text(x, `${M.D.deniz.coins} Coins`, 14, 78, 34, TEXT, 'left', 800); text(x, `${num(M.D.deniz.checked)} Stichproben`, 14, 110, 22, SOFT); text(x, `${M.D.deniz.wrong} Fehler`, 14, 138, 24, UP); },
-      deniz2(x) { text(x, 'Abgestürzte Coins', 14, 32, 24, TEXT, 'left', 800); M.D.deniz.dead.slice(0, 4).forEach((d, i) => { text(x, d[0], 14, 62 + i * 27, 22, SOFT); text(x, d[1].slice(0, 4), 242, 62 + i * 27, 22, DOWN, 'right'); }); },
+      deniz2(x) { text(x, 'Nicht mehr am Markt', 14, 32, 24, TEXT, 'left', 800); M.D.deniz.dead.slice(0, 4).forEach((d, i) => { text(x, d[0], 14, 62 + i * 27, 22, SOFT); text(x, d[1].slice(0, 4), 242, 62 + i * 27, 22, DOWN, 'right'); }); },
       sami(x, h) { const stop = h >= M.sami.stop, n = 60, e = Math.min(h, M.sami.end), f = i => M.sami.equity(e * i / (n - 1)); text(x, stop ? 'Gestoppt' : 'Scalper', 14, 34, 28, stop ? DOWN : TEXT, 'left', 800); text(x, usd(M.sami.equity(h)), 242, 34, 26, TEXT, 'right', 800); const [lo, hi] = range([f], n); curve(x, f, n, 14, 56, 228, 88, stop ? DOWN : GOLD, 4, lo, hi); },
     };
     function drawMonitor(i, h) {
-      const { key } = S.monitors[i], x = atlas.x; x.save(); x.beginPath(); x.rect(i % COL * CW, Math.floor(i / COL) * CH, CW, CH); x.clip(); x.translate(i % COL * CW, Math.floor(i / COL) * CH); x.fillStyle = '#262624'; x.fillRect(0, 0, CW, CH);
+      const key = cells[i], x = atlas.x; x.save(); x.beginPath(); x.rect(i % COL * CW, Math.floor(i / COL) * CH, CW, CH); x.clip(); x.translate(i % COL * CW, Math.floor(i / COL) * CH); x.fillStyle = '#262624'; x.fillRect(0, 0, CW, CH);
       const w = M.byKey[key]; w ? draw.worker(x, w, h) : draw[key]?.(x, h); x.restore();
     }
 
@@ -66,8 +66,8 @@
       update(dt, h, all) {
         blink += dt; if (blink > 0.12) { blink = 0; for (let j = 0; j < 9; j++) { const i = Math.floor(Math.random() * li); if (i % 4) lamps.setColorAt(i, cols[Math.floor(Math.random() * 6)]); } lamps.instanceColor.needsUpdate = true; }
         soon -= dt; const now = Math.floor(h * 2); if (all || (now !== shown && soon <= 0)) { shown = now; soon = 0.3; drawWall(h); }
-        if (all) { for (let i = 0; i < S.monitors.length; i++) drawMonitor(i, h); atlas.t.needsUpdate = true; return; }
-        wait += dt; if (wait > 0.45) { wait = 0; for (let j = 0; j < 6; j++) { drawMonitor(turn, h); turn = (turn + 1) % S.monitors.length; } atlas.t.needsUpdate = true; }
+        if (all) { for (let i = 0; i < cells.length; i++) drawMonitor(i, h); atlas.t.needsUpdate = true; return; }
+        wait += dt; if (wait > 0.45) { wait = 0; for (let j = 0; j < 6; j++) { drawMonitor(turn, h); turn = (turn + 1) % cells.length; } atlas.t.needsUpdate = true; }
         const g = 1 - 0.12 * (S.night || 0); for (const m of mats) m.color.setScalar(g);
       },
     };

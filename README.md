@@ -15,11 +15,12 @@ Die Regeln wurden nur mit Kursen bis Ende 2025 entwickelt, eingecheckt (`f558278
 
 | | 2022 bis 2025 | Januar bis November 2026 |
 |---|---|---|
-| Gewinn | +42,3 % pro Jahr | **+17,8 %** (Fassung 1: +5,5 %, Bitcoin: −32,0 %) |
-| Sharpe | 1,86 | 1,05 |
-| Größter Rückgang | −18,3 % | −11,0 % |
+| Gewinn | +40,1 % pro Jahr | **+17,6 %** (Fassung 1: +5,5 %, Bitcoin: −32,0 %) |
+| Sharpe | 1,79 | 1,04 |
+| Größter Rückgang | −18,8 % | −11,1 % |
 
-Über 2022 bis November 2026 ist jede der 15 Figuren für sich im Plus, nach Gebühren. Im Jahr 2026 allein sind es acht.
+Über 2022 bis November 2026 sind 14 der 15 Figuren für sich im Plus, nach Gebühren. Noah liegt bei −0,1 %. Im Jahr 2026
+allein sind es acht. (Gustav und Dora handeln erst seit 2023, vorher gab es ihre Daten nicht.)
 
 > **Kein Beweis für einen Vorteil.** An den Regeln wurde mit den Kursen bis 2025 gefeilt, darum sehen diese Jahre
 > zu schön aus. Auch 2026 ist keine unberührte Prüfung mehr: Welche Figuren neue Regeln brauchen, war aus dem
@@ -35,6 +36,10 @@ Neu in Fassung 2:
 
 Fassung 1 mit ihrer Prüfung liegt in der Versionsgeschichte (Methode `70ee07f`, Büro `f61a8a5`).
 
+Seit dem 22. Dezember 2026 sind die Daten vollständiger: Im Archiv fehlten im Februar und April 2022 ganze Tage, und
+die Finanzierungskosten von BNB waren falsch geschätzt. Beides ist repariert, die Regeln blieben gleich. Das Ergebnis
+sank dadurch leicht, vorher standen hier +42,3 % pro Jahr und +17,8 %.
+
 ## Läuft alle vier Stunden von allein
 `python -m quantoffice.hourly` holt die neuen Kurse, lässt alle Varianten weiterüben und baut die Seite nach
 `office/live/`. Das dauert drei bis vier Minuten, auch auf einem frischen Rechner: Die Historie bis November 2026 liegt
@@ -42,8 +47,8 @@ gepackt in `quantoffice/history/`. An den Regeln ändert sich nichts, deshalb si
 ein sauberer Test. Die Seite zeigt ihn unter „Team“, „Ergebnis“.
 
 Die neuesten Stunden (höchstens anderthalb Tage) sind vorläufig. Binance legt die Kurse der Perps erst am nächsten Vormittag ins
-Archiv, bis dahin schreibt `live.py` sie mit Live-Kursen vom Kassamarkt fort. Für rund ein Viertel der Coins gibt es dort
-keinen passenden Kurs, der letzte bleibt dann stehen. Probe über 37 Stunden: Brücke +410 $, mit den echten Kursen
+Archiv, bis dahin schreibt `live.py` sie mit Live-Kursen vom Kassamarkt fort. Für zwölf der 40 Coins gibt es dort im Dezember
+2026 keinen passenden Kurs, der letzte bleibt dann stehen. Probe über 37 Stunden: Brücke +410 $, mit den echten Kursen
 +901 $. Funding steht erst nach Monatsende im Archiv und wird bis dahin nach Binances Formel ausgerechnet.
 
 Die Dateien `office/data.json` und `office/quant-buero.html` hier im Projekt sind der Stand vom 22. Dezember 2026.
