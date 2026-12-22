@@ -40,6 +40,7 @@ svg { display: block; }
 #head > * { background: var(--panel); border-radius: 10px; padding: 9px 14px 10px; text-align: left; }
 #head h1 { font: 600 26px/1 var(--head); }
 #clock { font-size: 15px; line-height: 1.25; margin-top: 3px; color: var(--soft); } #clock b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+#demo { pointer-events: auto; } #demo:hover { background: var(--well); } #demo[hidden] { display: none; } #demo span { display: block; font-size: 13px; color: var(--soft); line-height: 1.2; } #demo b { font: 600 26px/1.1 var(--head); font-variant-numeric: tabular-nums; }
 #account { pointer-events: auto; display: grid; grid-template-columns: auto auto; column-gap: 9px; align-items: baseline; align-content: center; }
 #account:hover { background: var(--well); }
 #account span { grid-column: 1 / -1; font-size: 13px; color: var(--soft); line-height: 1.2; } #account b { font: 600 26px/1.1 var(--head); font-variant-numeric: tabular-nums; } #account i { font: 700 16px/1 var(--head); font-style: normal; }
@@ -132,7 +133,7 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
 
 /* Ohne 3D-Grafik: die Belegschaft groß an Stelle des Büros */
 .flat #staff { position: fixed; inset: 96px 14px calc(var(--dock) + 14px); flex-wrap: wrap; align-content: flex-start; gap: 22px 30px; overflow: auto; background: var(--panel); border-radius: 14px; padding: 20px; } .flat.open #staff { right: 440px; } .flat #banner { z-index: 3; } .flat #staff section { flex: 0 1 auto; } .flat #staff section > div { flex-wrap: wrap; } .flat #staff .person { width: 84px; } .flat #staff .person canvas { width: 56px; height: 56px; }
-@media (max-width: 860px) { .open #account { display: none; } }
+@media (max-width: 860px) { .open #account, .open #demo { display: none; } }
 @media (max-width: 1180px) { #skip { padding: 0; } #skip span { display: none; } }
 @media (max-width: 860px) {
   :root { --dock: 190px; }
@@ -154,6 +155,7 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
   #cover { min-height: 66px; } #cover canvas { width: 66px; height: 66px; } #cover h2 { font-size: 28px; } #cover p { font-size: 15px; margin-top: 1px; } #cover div { padding-bottom: 8px; } #sums { padding: 7px 16px 4px; } #page { padding: 12px 16px 24px; }
 }
 @media (prefers-reduced-motion: no-preference) { #boot .l1 { animation: step .5s steps(1) infinite; } #boot .l2 { animation: step .5s steps(1) -.25s infinite; } @keyframes step { 50% { transform: translateY(-1px); } } #file { animation: rise .22s cubic-bezier(.2, .8, .3, 1); } @keyframes rise { from { transform: translateY(14px); opacity: .4; } } }
+@media (max-width: 640px) { #demo { display: none; } }
 </style>
 </head>
 <body>
@@ -164,6 +166,7 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
   <header id="head" hidden>
     <div class="sign"><svg class="pixel" viewBox="0 0 16 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 0h12v4h2v2h-2v2H2V6H0V4h2z"/><path class="l1" d="M3 8h1v2H3zM10 8h1v2h-1z"/><path class="l2" d="M5 8h1v2H5zM12 8h1v2h-1z"/><path class="eye" d="M4 2h1v2H4zM11 2h1v2h-1z"/></svg><h1>Quant-Büro</h1><p id="clock"></p></div>
     <button id="account" type="button"><span>Teamkonto, Spielgeld</span><b id="equity"></b><i id="gain"></i></button>
+    <button id="demo" type="button" hidden><span>Demo-Konto</span><b id="cash"></b></button>
   </header>
 
   <div id="banner" role="status" hidden></div>
@@ -1333,6 +1336,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       },
     };
 
+    // ---------- Demo-Konto bei Capital.com ----------
+    function demo() {
+      const d = D.demo, cash = (x, sign) => (sign && x > 0 ? '+' : '') + new Intl.NumberFormat('de-DE', { style: 'currency', currency: d.currency }).format(x).replace('-', '−'), tint = x => h('span', 'num ' + (x > 0 ? 'up' : x < 0 ? 'down' : ''), cash(x, true));
+      const date = s => new Date(s).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), coin = e => e.replace(/USD$/, ''), size = x => new Intl.NumberFormat('de-DE', { maximumSignificantDigits: 5 }).format(Math.abs(x));
+      const move = ([e, a, b, , why]) => { const act = !b ? `${coin(e)} geschlossen` : !a || a * b < 0 ? `${coin(e)}: setzt auf ${b > 0 ? 'steigend' : 'fallend'}, ${size(b)} Stück` : `${coin(e)} ${Math.abs(b) > Math.abs(a) ? 'vergrößert' : 'verkleinert'} auf ${size(b)} Stück`; return why ? `${act}. Nicht ausgeführt (${why})` : act; };
+      const s = wrap(p(`Hier handelt das Team mit Spielgeld auf deinem Demo-Konto bei Capital.com. Stand: ${date(d.at)} Uhr.`), facts([['Kontostand', cash(d.balance)], ['Offener Gewinn', tint(d.profit)], ['Offene Positionen', num(d.positions.length)], ['Orders beim letzten Mal', num(d.orders.filter(o => !o[4]).length)]]));
+      s.append(title('Offene Positionen')); s.append(d.positions.length ? table(['Coin', 'Einstieg', 'Jetzt', 'Gewinn'], [...d.positions].sort((a, b) => Math.abs(b[1] * b[3]) - Math.abs(a[1] * a[3])).map(([e, n, from, to, g]) => [wrap(h('div', '', coin(e)), small(n > 0 ? 'auf steigend' : 'auf fallend')), price(from), price(to), tint(g)])) : p('Gerade keine.'));
+      s.append(title('Letzter Durchgang')); const ul = h('ul', 'plain'); for (const o of d.orders) ul.append(h('li', '', move(o))); s.append(d.orders.length ? ul : p('Nichts zu ändern, alles passte noch.'));
+      if (d.log.length) { const l = h('ul', 'log'); for (const [at, e, n, level] of d.log.slice(0, app.state.more ? 200 : 15)) l.append(h('li', '', h('time', '', date(at)), h('span', '', `${n > 0 ? 'Gekauft' : 'Verkauft'}: ${size(n)} ${coin(e)}${level ? ` zu ${price(level)}` : ''}`))); s.append(title('Alle Orders der letzten 7 Tage'), l); }
+      s.append(small('Das Demo-Konto setzt halb so viel ein wie das Büro, weil Capital.com mehr Sicherheit verlangt. Nicht jeden Coin gibt es dort, und die Gebühren sind andere. Darum weicht das Ergebnis vom Büro ab.')); return s;
+    }
+
     // ---------- Team ----------
     const coinTotals = () => { const m = new Map(); for (const w of M.workers) for (const t of w.trades) m.set(t.name, (m.get(t.name) || 0) + t.pnl); return [...m].sort((a, b) => b[1] - a[1]); };
     const team = {
@@ -1341,6 +1356,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         ['recent', t > T - 24 ? 'end' : Math.floor(t), () => { if (t < 24) return null; const loop = t > T - 24, r = M.recent(loop ? T : t); return wrap(title('Die letzten 24 Stunden'), loop ? small(`Bis ${M.last}. Genau diese Stunden laufen im Büro in Schleife.`) : null, list([['Team', h('span', '', money(r.gain), ' (', rate(r.rate, 2), ')')], ['Bitcoin', rate(r.bitcoin, 2)], ['Aufträge', num(r.orders)], ['Am besten', h('span', '', r.best.w.name + ' ', money(r.best.sum))], ['Am schlechtesten', h('span', '', r.worst.w.name + ' ', money(r.worst.sum))]])); }],
         ['curve', Math.floor(t / 6), () => { if (t < 48) return null; const a = daily(x => 100 * (M.equity(x) / M.cap - 1), t), b = daily(x => 100 * (M.bitcoin(x) - 1), t); return wrap(title('Team gegen Bitcoin'), line({ series: [{ name: 'Team', cls: 'a', ...a }, { name: 'Bitcoin', cls: 'b', ...b }], zero: 0, height: 180, yText: v => pctGain(v / 100, 0), xText: M.day, xTicks: monthTicks(0, t), label: 'Teamkonto und Bitcoin seit Januar 2026 in Prozent' })); }],
         ['log', Math.floor(t), () => { const a = M.workers.flatMap(w => M.orders(w, t - 72, t + 1e-9)).sort((x, y) => y.h - x.h || Math.abs(y.usd) - Math.abs(x.usd)).slice(0, 8), ul = h('ul', 'log'); for (const o of a) ul.append(h('li', '', h('time', '', when(o.h)), h('span', '', h('b', '', o.t.w.name + ' '), verb(o).replace(/^./, c => c.toLowerCase())))); return a.length ? wrap(title('Letzte Aufträge'), ul) : null; }]]],
+        ...(D.demo ? [['demo', 'Demo-Konto', () => [['demo', 0, demo]]]] : []),
         ['rank', 'Rangliste', t => [['rank', Math.floor(t / 6), () => { const a = M.workers.map(w => [w, M.pnl(w, t), M.closed(w, t).length]).sort((x, y) => y[1] - x[1]), top = Math.max(1, ...a.map(q => Math.abs(q[1]))); const rows = a.map(([w, v, n]) => { const bar = h('i', v < 0 ? 'neg' : 'best'); bar.style.width = 100 * Math.abs(v) / top + '%'; return Object.assign([button('name', () => app.select(w.key), w.name), h('span', 'track', bar), money(v)], { cls: M.benched(w, t) ? 'off' : '' }); }); return wrap(p(`Beitrag zum Teamkonto vom 1. Januar 2026 bis ${M.day(t)}.`), table(['Figur', '', 'Beitrag'], rows, 'rank'), a.some(([w]) => M.benched(w, t)) ? small('Blasse Namen sitzen gerade auf der Ersatzbank.') : null); }]]],
         ['exam', 'Ergebnis', () => [['exam', 0, () => { const x = D.team.exam, r = D.team.trial, c = coinTotals(), m = D.team.months, sum = x.total * M.cap, bestName = c[0];
           return wrap(p(h('b', '', `Aus 100.000 $ Spielgeld wurden seit Januar 2026 ${usd(M.equity(T))}, also ${pctGain(x.total)}. Bitcoin machte in derselben Zeit ${pctGain(D.team.bitcoin, 0)}. Stand: ${M.last}.`)), D.team.live.days ? wrap(title('Der saubere Test'), table(['Seit 1. Dezember 2026', 'Team', 'Bitcoin'], [[`${num(D.team.live.days)} Tage`, rate(D.team.live.total), rate(D.team.live.bitcoin)]]), small('Beim Entwickeln der Regeln hat niemand diese Kurse benutzt. Die neuen Regeln gibt es aber erst seit dem 22. Dezember. Aussagekräftig wird das erst nach vielen Monaten.'), T > M.fixed ? small(`Die letzten ${num(T - M.fixed)} Stunden sind vorläufig: Sie beruhen auf Live-Kursen vom Kassamarkt.${D.meta.no_live?.length ? ` Für ${D.meta.no_live.join(', ')} gibt es dort keinen passenden Kurs, der letzte bleibt so lange stehen.` : ''} Kleine Beträge und einzelne Trades können sich noch ändern.`) : null) : null, title('Der Rückblick'), p(`Das ist die dritte Fassung der Regeln. Die erste kam 2026 bis Ende November auf ${pctGain(0.0547)}, die zweite auf ${pctGain(0.17554)}, diese auf ${pctGain(M.equity(M.hourOf('2026-12-01')) / M.cap - 1)}. Die neuen Regeln wurden nur mit Kursen bis Ende 2025 entwickelt. Danach entschied 2026, wer bleibt und wer ersetzt wird.`),
@@ -1519,7 +1535,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   let pressing = false, release;                                                        // solange ein Finger auf der Akte liegt, wird sie nicht neu aufgebaut, sonst ginge der Klick verloren
   function hookPage() {
     $('page').addEventListener('pointerdown', () => { clearTimeout(release); pressing = true; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(release); release = setTimeout(() => { pressing = false; }, 80); });
-    $('close').onclick = () => select(null); $('account').onclick = () => state.who === 'team' ? select(null) : select('team'); $('play').onclick = () => play(!state.playing); $('skip').onclick = skip; $('scrub').addEventListener('input', e => go(+e.target.value));
+    $('close').onclick = () => select(null); $('account').onclick = () => state.who === 'team' ? select(null) : select('team'); $('play').onclick = () => play(!state.playing);
+    if (M.D.demo) { const d = M.D.demo; $('demo').hidden = false; $('cash').textContent = new Intl.NumberFormat('de-DE', { style: 'currency', currency: d.currency, maximumFractionDigits: 0 }).format(d.balance); $('demo').onclick = () => state.who === 'team' && state.tab === 'demo' ? select(null) : select('team', 'demo'); }
+    $('skip').onclick = skip; $('scrub').addEventListener('input', e => go(+e.target.value));
     $('scrub').addEventListener('keydown', e => { const d = { ArrowRight: 24, ArrowUp: 24, ArrowLeft: -24, ArrowDown: -24, PageUp: 720, PageDown: -720 }[e.key]; if (d) { go(state.h + d); e.preventDefault(); } });
     for (const [id, name] of SPEEDS) { const b = h('button', '', name); b.type = 'button'; b.setAttribute('aria-pressed', id === state.mode); b.onclick = () => { state.mode = id; if (sim) sim.mode = id; for (const o of $('speed').children) o.setAttribute('aria-pressed', o === b); if (!state.playing) play(true); }; $('speed').append(b); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.who) select(null); if (e.key === ' ' && !e.target.closest('button, a, input')) { play(!state.playing); e.preventDefault(); } });

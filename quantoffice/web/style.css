@@ -29,6 +29,7 @@ svg { display: block; }
 #head > * { background: var(--panel); border-radius: 10px; padding: 9px 14px 10px; text-align: left; }
 #head h1 { font: 600 26px/1 var(--head); }
 #clock { font-size: 15px; line-height: 1.25; margin-top: 3px; color: var(--soft); } #clock b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+#demo { pointer-events: auto; } #demo:hover { background: var(--well); } #demo[hidden] { display: none; } #demo span { display: block; font-size: 13px; color: var(--soft); line-height: 1.2; } #demo b { font: 600 26px/1.1 var(--head); font-variant-numeric: tabular-nums; }
 #account { pointer-events: auto; display: grid; grid-template-columns: auto auto; column-gap: 9px; align-items: baseline; align-content: center; }
 #account:hover { background: var(--well); }
 #account span { grid-column: 1 / -1; font-size: 13px; color: var(--soft); line-height: 1.2; } #account b { font: 600 26px/1.1 var(--head); font-variant-numeric: tabular-nums; } #account i { font: 700 16px/1 var(--head); font-style: normal; }
@@ -121,7 +122,7 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
 
 /* Ohne 3D-Grafik: die Belegschaft groß an Stelle des Büros */
 .flat #staff { position: fixed; inset: 96px 14px calc(var(--dock) + 14px); flex-wrap: wrap; align-content: flex-start; gap: 22px 30px; overflow: auto; background: var(--panel); border-radius: 14px; padding: 20px; } .flat.open #staff { right: 440px; } .flat #banner { z-index: 3; } .flat #staff section { flex: 0 1 auto; } .flat #staff section > div { flex-wrap: wrap; } .flat #staff .person { width: 84px; } .flat #staff .person canvas { width: 56px; height: 56px; }
-@media (max-width: 860px) { .open #account { display: none; } }
+@media (max-width: 860px) { .open #account, .open #demo { display: none; } }
 @media (max-width: 1180px) { #skip { padding: 0; } #skip span { display: none; } }
 @media (max-width: 860px) {
   :root { --dock: 190px; }
@@ -143,3 +144,4 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
   #cover { min-height: 66px; } #cover canvas { width: 66px; height: 66px; } #cover h2 { font-size: 28px; } #cover p { font-size: 15px; margin-top: 1px; } #cover div { padding-bottom: 8px; } #sums { padding: 7px 16px 4px; } #page { padding: 12px 16px 24px; }
 }
 @media (prefers-reduced-motion: no-preference) { #boot .l1 { animation: step .5s steps(1) infinite; } #boot .l2 { animation: step .5s steps(1) -.25s infinite; } @keyframes step { 50% { transform: translateY(-1px); } } #file { animation: rise .22s cubic-bezier(.2, .8, .3, 1); } @keyframes rise { from { transform: translateY(14px); opacity: .4; } } }
+@media (max-width: 640px) { #demo { display: none; } }

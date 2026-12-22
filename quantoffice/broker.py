@@ -18,7 +18,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
 
@@ -162,6 +162,31 @@ class Desk:
                 out.setdefault(p["market"]["epic"], []).append((p["position"]["dealId"], size))
         return out
 
+    def report(self, crypto: set, done: list) -> dict:
+        """Alles, was das Büro über das Demo-Konto zeigt."""
+        a, held = self.account(), []
+        for p in self.c.get("/positions")["positions"]:
+            m, q = p["market"], p["position"]
+            if m["epic"] in crypto:
+                long = q["direction"] == "BUY"
+                held.append([m["epic"], q["size"] * (1 if long else -1), q["level"], m["bid"] if long else m["offer"], round(q.get("upl") or 0, 2)])
+        return {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "currency": a["currency"], "balance": a["balance"]["balance"],
+                "deposit": a["balance"]["deposit"], "profit": a["balance"]["profitLoss"], "positions": held, "orders": done, "log": self.history(crypto)}
+
+    def history(self, crypto: set, days: int = 7) -> list:
+        """Ausgeführte Orders der letzten Tage laut Capital.com. Die Börse gibt höchstens einen Tag je Abfrage heraus."""
+        out, now = [], datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+        try:
+            for k in range(days):
+                got = self.c.get("/history/activity", detailed="true", **{"from": (now - timedelta(days=k + 1)).isoformat(), "to": (now - timedelta(days=k)).isoformat()})
+                for x in got.get("activities", []):
+                    d = x.get("details") or {}
+                    if x.get("epic") in crypto and x.get("status") in ("ACCEPTED", "EXECUTED") and d.get("size") and d.get("direction"):
+                        out.append([(x.get("dateUTC") or x["date"])[:16] + "Z", x["epic"], d["size"] * (1 if d["direction"] == "BUY" else -1), d.get("level")])
+        except (BrokerError, KeyError, TypeError) as e:         # Die Liste ist nur zum Anschauen und darf den Handel nie stören
+            print(f"Verlauf nicht lesbar: {type(e).__name__} {e}")
+        return sorted(out, reverse=True)[:200]
+
     def details(self, epics: list) -> dict:
         out = {}
         for k in range(0, len(epics), 40):
@@ -203,6 +228,14 @@ def read_targets(now: datetime | None = None) -> dict:
     return t["coins"]
 
 
+def show(demo: dict) -> None:
+    """Den Stand in die fertige Seite schreiben, falls hourly.py sie gebaut hat."""
+    from . import hourly
+    file = hourly.SITE / "data.json"
+    if file.exists():
+        hourly.site({**json.loads(file.read_text(encoding="utf-8")), "demo": demo})
+
+
 def main(trade: bool, c: Capital | None = None) -> int:
     coins = read_targets()
     c = c or Capital()
@@ -216,7 +249,7 @@ def main(trade: bool, c: Capital | None = None) -> int:
     markets = desk.details(sorted(({epic(s)[0] for s in coins} & crypto) | set(deals)))
     orders, left = plan(coins, markets, total(deals), money)
     print(f"ZIELE {len(coins)} Coins, ausgelassen: " + (", ".join(f"{s} ({w})" for s, w in left.items()) or "keiner"))
-    bad = 0
+    bad, done = 0, []
     for e, now, goal in orders:
         line = f"{e}: {now:g} -> {goal:g} (rund {abs(goal - now) * markets[e]['mid']:.0f} $, Spanne {100 * markets[e]['spread']:.2f} %)"
         if not trade:
@@ -224,14 +257,18 @@ def main(trade: bool, c: Capital | None = None) -> int:
             continue
         try:
             desk.order(e, now, goal, deals.get(e, []))
+            done.append([e, now, goal, round(markets[e]["mid"], 10), ""])
             print("ORDER", line)
         except BrokerError as x:                  # Der nächste Lauf liest die Positionen neu und versucht es wieder
             bad += 1
+            done.append([e, now, goal, round(markets[e]["mid"], 10), str(x)])
             print("GESCHEITERT", line, x)
     after, a = total(desk.deals(crypto)), desk.account()
     gross = sum(abs(s) * markets[e]["mid"] for e, s in after.items() if e in markets) / money
     print(f"DEMO {'gehandelt' if trade else 'nur geprüft'}: Konto {a['balance']['balance']:.2f} {a['currency']} (offener Gewinn {a['balance']['profitLoss']:+.2f}), "
           f"{len(orders) - bad if trade else 0} Orders ausgeführt, {bad} gescheitert, {len(after)} offene Positionen, Einsatz {gross:.2f}-fach")
+    if trade:
+        show(desk.report(crypto, done))
     return bad
 
 

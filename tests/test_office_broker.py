@@ -52,7 +52,7 @@ class Bank:
         sol = {"instrument": {"epic": "SOLUSD"}, "dealingRules": rules, "snapshot": {"bid": 99.9, "offer": 100.1, "marketStatus": "TRADEABLE"}}
         body = {}
         if path == "/accounts":
-            body = {"accounts": [{"preferred": True, "currency": "EUR", "balance": {"balance": 1000.0, "profitLoss": 0.0}}]}
+            body = {"accounts": [{"preferred": True, "currency": "EUR", "balance": {"balance": 1000.0, "deposit": 1000.0, "profitLoss": 0.0}}]}
         elif path == "/accounts/preferences":
             body = {"hedgingMode": False}
         elif path == "/markets/EURUSD":
@@ -70,9 +70,13 @@ class Bank:
             body = {"dealReference": "x"}
         elif method == "DELETE":
             self.size, body = 0.0, {"dealReference": "x"}
+        elif path == "/history/activity":
+            body = {"activities": [{"epic": "SOLUSD", "date": "2026-12-22T23:10:00.0", "dateUTC": "2026-12-22T22:10:00.0", "status": "ACCEPTED",
+                                    "details": {"size": 2.2, "direction": "SELL", "level": 100.0}}, {"epic": "GOLD", "status": "ACCEPTED"}]}
         elif path == "/positions":
             gold = {"position": {"dealId": "g", "size": 1, "direction": "BUY"}, "market": {"epic": "GOLD"}}
-            mine = {"position": {"dealId": "d", "size": abs(self.size), "direction": "BUY" if self.size > 0 else "SELL"}, "market": {"epic": "SOLUSD"}}
+            mine = {"position": {"dealId": "d", "size": abs(self.size), "direction": "BUY" if self.size > 0 else "SELL", "level": 98.0, "upl": 1.5},
+                    "market": {"epic": "SOLUSD", "bid": 99.9, "offer": 100.1}}
             body = {"positions": [gold] + ([mine] if self.size else [])}
         r._content = __import__("json").dumps(body).encode()
         return r
@@ -124,3 +128,16 @@ def test_alte_ziele_werden_nicht_gehandelt(ziel):
     ziel(0.4, minutes=200)
     with pytest.raises(broker.BrokerError, match="Minuten alt"):
         broker.main(True, broker.Capital(Bank(), 0))
+
+
+def test_buero_zeigt_das_demo_konto(ziel, tmp_path, monkeypatch):
+    from quantoffice import hourly
+    monkeypatch.setattr(hourly, "SITE", tmp_path / "live")
+    hourly.site({"team": 1})
+    ziel(-0.4)
+    broker.main(True, broker.Capital(Bank(1.0), 0))
+    d = json.loads((tmp_path / "live" / "data.json").read_text())
+    assert d["team"] == 1 and d["demo"]["positions"] == [["SOLUSD", -2.2, 98.0, 100.1, 1.5]]
+    assert d["demo"]["orders"] == [["SOLUSD", 1.0, -2.2, 100.0, ""]] and d["demo"]["log"][0] == ["2026-12-22T22:10Z", "SOLUSD", -2.2, 100.0]
+    size = (tmp_path / "live" / "data.json").stat().st_size
+    assert f"/*BYTES*/{size}" in (tmp_path / "live" / "index.html").read_text()

@@ -151,7 +151,9 @@
   let pressing = false, release;                                                        // solange ein Finger auf der Akte liegt, wird sie nicht neu aufgebaut, sonst ginge der Klick verloren
   function hookPage() {
     $('page').addEventListener('pointerdown', () => { clearTimeout(release); pressing = true; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(release); release = setTimeout(() => { pressing = false; }, 80); });
-    $('close').onclick = () => select(null); $('account').onclick = () => state.who === 'team' ? select(null) : select('team'); $('play').onclick = () => play(!state.playing); $('skip').onclick = skip; $('scrub').addEventListener('input', e => go(+e.target.value));
+    $('close').onclick = () => select(null); $('account').onclick = () => state.who === 'team' ? select(null) : select('team'); $('play').onclick = () => play(!state.playing);
+    if (M.D.demo) { const d = M.D.demo; $('demo').hidden = false; $('cash').textContent = new Intl.NumberFormat('de-DE', { style: 'currency', currency: d.currency, maximumFractionDigits: 0 }).format(d.balance); $('demo').onclick = () => state.who === 'team' && state.tab === 'demo' ? select(null) : select('team', 'demo'); }
+    $('skip').onclick = skip; $('scrub').addEventListener('input', e => go(+e.target.value));
     $('scrub').addEventListener('keydown', e => { const d = { ArrowRight: 24, ArrowUp: 24, ArrowLeft: -24, ArrowDown: -24, PageUp: 720, PageDown: -720 }[e.key]; if (d) { go(state.h + d); e.preventDefault(); } });
     for (const [id, name] of SPEEDS) { const b = h('button', '', name); b.type = 'button'; b.setAttribute('aria-pressed', id === state.mode); b.onclick = () => { state.mode = id; if (sim) sim.mode = id; for (const o of $('speed').children) o.setAttribute('aria-pressed', o === b); if (!state.playing) play(true); }; $('speed').append(b); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.who) select(null); if (e.key === ' ' && !e.target.closest('button, a, input')) { play(!state.playing); e.preventDefault(); } });
