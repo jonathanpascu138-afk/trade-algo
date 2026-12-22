@@ -7,20 +7,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@700;800&display=swap">
 <style>
 :root {
   color-scheme: light dark;
-  --panel: light-dark(#fffdf8, #122b2d); --well: light-dark(#f2ecdf, #1c3b3d); --ink: light-dark(#14302f, #f5f1e6); --soft: light-dark(#4f6665, #a9bfba);
-  --line: light-dark(#ddd6c6, #2f5051); --accent: light-dark(#17615e, #93d3c9); --on-accent: light-dark(#fffdf8, #0f2628);
-  --up: light-dark(#0a7449, #5fdc9b); --down: light-dark(#b93517, #ff9077); --a: light-dark(#00897b, #17a89b); --b: light-dark(#bf7a00, #cf8a1c);
-  --text: "Sofia Sans", system-ui, "Segoe UI", sans-serif; --head: "Sofia Sans Condensed", "Arial Narrow", system-ui, sans-serif; --dock: 176px;
+  --panel: light-dark(#faf9f5, #262624); --well: light-dark(#f0eee6, #353432); --ink: light-dark(#141413, #faf9f5); --soft: light-dark(#5e5d59, #b7b5ac);
+  --line: light-dark(#dedcd1, #454440); --accent: light-dark(#b0532f, #e08a6a); --on-accent: light-dark(#ffffff, #1f1e1d); --clay: #d97757;
+  --up: light-dark(#3a7040, #86cf95); --down: light-dark(#b53333, #ff8f88); --a: light-dark(#3b76b0, #5a94cf); --b: light-dark(#d06a48, #d97757);
+  --text: "Hanken Grotesk", system-ui, "Segoe UI", sans-serif; --head: "Source Serif 4", Georgia, "Times New Roman", serif; --dock: 176px;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { overflow: hidden; background: #efb53c; color: var(--ink); font: 400 16px/1.45 var(--text); -webkit-text-size-adjust: 100%; }
+body { overflow: hidden; background: #f0eee6; color: var(--ink); font: 400 16px/1.45 var(--text); -webkit-text-size-adjust: 100%; }
 #app { position: relative; height: 100%; overflow: hidden; }
 h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; padding: 0; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -38,27 +38,32 @@ svg { display: block; }
 /* Kopf */
 #head { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; align-items: stretch; pointer-events: none; }
 #head > * { background: var(--panel); border-radius: 10px; padding: 9px 14px 10px; text-align: left; }
-#head h1 { font: 800 26px/1 var(--head); }
+#head h1 { font: 600 26px/1 var(--head); }
 #clock { font-size: 15px; line-height: 1.25; margin-top: 3px; color: var(--soft); } #clock b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 #account { pointer-events: auto; display: grid; grid-template-columns: auto auto; column-gap: 9px; align-items: baseline; align-content: center; }
 #account:hover { background: var(--well); }
-#account span { grid-column: 1 / -1; font-size: 13px; color: var(--soft); line-height: 1.2; } #account b { font: 800 26px/1.1 var(--head); font-variant-numeric: tabular-nums; } #account i { font: 700 16px/1 var(--head); font-style: normal; }
+#account span { grid-column: 1 / -1; font-size: 13px; color: var(--soft); line-height: 1.2; } #account b { font: 600 26px/1.1 var(--head); font-variant-numeric: tabular-nums; } #account i { font: 700 16px/1 var(--head); font-style: normal; }
 
-#banner { position: absolute; right: 14px; top: 14px; max-width: min(400px, calc(100% - 28px)); background: #14302f; color: #fffdf8; padding: 10px 16px 11px; border-radius: 10px; font-size: 16px; line-height: 1.35; text-wrap: pretty; pointer-events: none; } .open #banner { right: 440px; max-width: 300px; }
-#banner b { font: 800 19px/1.2 var(--head); display: block; }
+#banner { position: absolute; right: 14px; top: 14px; max-width: min(400px, calc(100% - 28px)); background: #1f1e1d; color: #faf9f5; padding: 10px 16px 11px; border-radius: 10px; font-size: 16px; line-height: 1.35; text-wrap: pretty; pointer-events: none; } .open #banner { right: 440px; max-width: 300px; }
+#banner b { font: 600 19px/1.2 var(--head); display: block; }
 
 #view { position: absolute; left: 14px; top: 96px; display: grid; gap: 6px; }
 #view button, #close, #play { width: 44px; height: 44px; display: grid; place-items: center; background: var(--panel); border-radius: 10px; }
 #view button:hover { background: var(--well); }
 #view svg, #close svg, #play svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Das kleine Pixel-Wesen in Kopfzeile und Ladebild */
+.pixel { fill: var(--clay); overflow: visible; } .pixel .eye { fill: #1a1918; }
+.sign { display: grid; grid-template-columns: auto 1fr; column-gap: 11px; align-items: center; } .sign .pixel { width: 40px; height: 25px; grid-row: 1 / 3; }
+#boot .pixel { width: 128px; height: 80px; margin-bottom: 10px; }
+
 /* Beschriftung im Raum */
 #labels { isolation: isolate; position: absolute; left: 0; right: 0; top: 0; bottom: var(--dock); overflow: hidden; pointer-events: none; }
 .tag, .say { position: absolute; left: 0; top: 0; will-change: transform; }
-.tag { font: 700 15px/1 var(--head); background: #14302f; color: #fffdf8; padding: 4px 7px 5px; border-radius: 6px; white-space: nowrap; }
-.tag i { font-style: normal; margin-left: 5px; } .tag .up { color: #5fdc9b; } .tag .down { color: #ff9b84; }
-.say { z-index: 2; background: #fffdf8; color: #14302f; border-radius: 10px; padding: 7px 11px 8px; width: max-content; max-width: 230px; font-size: 14px; line-height: 1.25; }
-.say b { display: block; font: 800 16px/1.15 var(--head); } .say::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fffdf8; }
+.tag { font: 600 14px/1 var(--text); background: #1f1e1d; color: #faf9f5; padding: 4px 7px 5px; border-radius: 6px; white-space: nowrap; }
+.tag i { font-style: normal; margin-left: 5px; } .tag .up { color: #86cf95; } .tag .down { color: #ff9f98; }
+.say { z-index: 2; background: #faf9f5; color: #1f1e1d; border-radius: 10px; padding: 7px 11px 8px; width: max-content; max-width: 230px; font-size: 14px; line-height: 1.25; }
+.say b { display: block; font: 600 15px/1.2 var(--text); } .say::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #faf9f5; }
 
 /* Leiste unten */
 #dock { position: absolute; left: 0; right: 0; bottom: 0; background: var(--panel); }
@@ -68,7 +73,7 @@ svg { display: block; }
 #staff section > div { display: flex; gap: 2px; }
 .person { width: 54px; padding: 3px 0 4px; border-radius: 9px; text-align: center; }
 .person canvas { width: 42px; height: 42px; border-radius: 8px; display: block; margin: 0 auto 3px; }
-.person b { display: block; font: 700 15px/1.05 var(--head); } .person span { display: block; font: 600 13px/1.15 var(--head); font-variant-numeric: tabular-nums; color: var(--soft); min-height: 15px; }
+.person b { display: block; font: 600 14px/1.1 var(--text); } .person span { display: block; font: 500 12.5px/1.2 var(--text); font-variant-numeric: tabular-nums; color: var(--soft); min-height: 15px; }
 .person span.up { color: var(--up); } .person span.down { color: var(--down); }
 .person:hover { background: var(--well); } .person[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); } .person[aria-pressed="true"] span { color: inherit; }
 .person.off canvas { opacity: .55; }
@@ -85,32 +90,32 @@ svg { display: block; }
 
 /* Akte */
 #file { position: absolute; right: 14px; top: 14px; bottom: calc(var(--dock) + 14px); width: 412px; background: var(--panel); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-#cover { position: relative; display: flex; align-items: flex-end; min-height: 116px; background: var(--cover, #1c6664); color: var(--cover-ink, #fffdf8); flex: none; }
-#cover canvas { width: 132px; height: 132px; margin: -6px 6px 0 2px; align-self: flex-end; flex: none; } #cover div { padding: 0 56px 15px 0; min-width: 0; }
-#cover h2 { font: 800 44px/.95 var(--head); outline: 0; } #cover p { font-size: 16px; line-height: 1.25; margin-top: 4px; }
+#cover { position: relative; display: flex; align-items: flex-end; min-height: 124px; background: var(--cover, #3d3d3a); color: var(--cover-ink, #faf9f5); flex: none; }
+#cover canvas { width: 124px; height: 124px; margin: 0 8px 0 6px; align-self: flex-end; flex: none; } #cover div { padding: 0 56px 15px 0; min-width: 0; }
+#cover h2 { font: 500 40px/1 var(--head); outline: 0; } #cover p { font-size: 16px; line-height: 1.25; margin-top: 4px; }
 #close { position: absolute; right: 8px; top: 8px; background: none; color: inherit; }
 #close:hover { background: rgb(0 0 0 / .14); }
-#sums { display: grid; grid-template-columns: repeat(3, 1fr); padding: 11px 18px 9px; gap: 10px; flex: none; } #sums dt { font-size: 14px; color: var(--soft); } #sums dd { font: 800 22px/1.1 var(--head); font-variant-numeric: tabular-nums; }
+#sums { display: grid; grid-template-columns: repeat(3, 1fr); padding: 11px 18px 9px; gap: 10px; flex: none; } #sums dt { font-size: 14px; color: var(--soft); } #sums dd { font: 600 22px/1.1 var(--head); font-variant-numeric: tabular-nums; }
 #tabs { display: flex; gap: 4px; padding: 0 10px; border-bottom: 1px solid var(--line); flex: none; overflow-x: auto; scrollbar-width: none; } #tabs button { min-height: 44px; padding: 0 9px; font-weight: 600; color: var(--soft); border-bottom: 3px solid transparent; white-space: nowrap; } #tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--accent); } #tabs button:hover { color: var(--ink); }
 #page { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 26px; overscroll-behavior: contain; } #page:focus-visible { outline-offset: -3px; }
 #page section > * + *, #page section > div > * + * { margin-top: 10px; } #page section + section { margin-top: 22px; }
-#page h3 { font: 800 21px/1.15 var(--head); text-wrap: balance; } #page section > div > * + h3 { margin-top: 24px; } #page h4 { font: 700 15px/1.2 var(--text); margin: 14px 0 4px; }
+#page h3 { font: 600 21px/1.15 var(--head); text-wrap: balance; } #page section > div > * + h3 { margin-top: 24px; } #page h4 { font: 700 15px/1.2 var(--text); margin: 14px 0 4px; }
 #page .small, #page small { font-size: 14px; line-height: 1.4; color: var(--soft); } #page .lead { font-size: 18px; line-height: 1.4; }
 #page a { color: var(--accent); text-underline-offset: 2px; } #page .note { background: var(--well); padding: 11px 13px 12px; border-radius: 10px; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; } .facts dt { font-size: 14px; color: var(--soft); } .facts dd { font: 800 25px/1.15 var(--head); font-variant-numeric: tabular-nums; } .facts small { display: block; line-height: 1.25 !important; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; } .facts dt { font-size: 14px; color: var(--soft); } .facts dd { font: 600 25px/1.15 var(--head); font-variant-numeric: tabular-nums; } .facts small { display: block; line-height: 1.25 !important; }
 .pairs > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid var(--line); } .pairs > div:first-child { border-top: 0; } .pairs dt { color: var(--soft); flex: none; max-width: 55%; } .pairs dd { text-align: right; font-variant-numeric: tabular-nums; }
 .scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th { font-size: 14px; font-weight: 600; color: var(--soft); text-align: left; padding: 4px 10px 5px 0; } td { border-top: 1px solid var(--line); padding: 7px 10px 7px 0; } th:last-child, td:last-child { padding-right: 0; } .r { text-align: right; } tr.mark td { font-weight: 700; } tr.off { color: var(--soft); }
 td small { display: block; } td .name { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); min-height: 30px; padding: 0; } td .name:hover { text-decoration-color: currentColor; }
 .rank td:nth-child(2) { width: 40%; } .track { display: block; height: 10px; background: none; } .track i { display: block; height: 100%; background: var(--soft); opacity: .55; border-radius: 0 3px 3px 0; } .track i.best { background: var(--a); opacity: 1; } .track i.neg { background: var(--down); opacity: .75; }
 .bar { display: grid; grid-template-columns: 42% 1fr 44px; align-items: center; gap: 10px; font-size: 15px; padding: 2px 0; } .bar .num { text-align: right; }
 .trades, .log, .plain, .rules { list-style: none; } .trades li { border-top: 1px solid var(--line); } .trades li:first-child { border-top: 0; }
-.trade { display: grid; grid-template-columns: 1fr auto; width: 100%; text-align: left; padding: 8px 0; min-height: 48px; gap: 0 12px; align-items: baseline; } .trade .coin { font: 800 18px/1.2 var(--head); } .trade .dir, .trade .size { font-size: 14px; color: var(--soft); } .trade .coin { grid-area: 1 / 1; } .trade .num:last-child { grid-area: 1 / 2; text-align: right; font-weight: 600; } .trade .dir { grid-area: 2 / 1; } .trade .size { grid-area: 2 / 2; text-align: right; }
+.trade { display: grid; grid-template-columns: 1fr auto; width: 100%; text-align: left; padding: 8px 0; min-height: 48px; gap: 0 12px; align-items: baseline; } .trade .coin { font: 600 18px/1.2 var(--head); } .trade .dir, .trade .size { font-size: 14px; color: var(--soft); } .trade .coin { grid-area: 1 / 1; } .trade .num:last-child { grid-area: 1 / 2; text-align: right; font-weight: 600; } .trade .dir { grid-area: 2 / 1; } .trade .size { grid-area: 2 / 2; text-align: right; }
 .dir::before { content: ""; display: inline-block; width: 9px; height: 8px; margin-right: 6px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); } .dir.short::before { transform: scaleY(-1); } .dir.pair::before { clip-path: polygon(0 20%, 100% 20%, 100% 45%, 0 45%, 0 65%, 100% 65%, 100% 90%, 0 90%); }
 .trade:hover .coin { text-decoration: underline; text-underline-offset: 3px; } .detail { padding: 2px 0 14px; } .detail > * + * { margin-top: 8px; }
 .more { min-height: 44px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; padding: 0; }
 .log li { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 5px 0; } .log time { white-space: nowrap; color: var(--soft); font-variant-numeric: tabular-nums; }
 .plain li { padding-left: 17px; position: relative; } .plain li + li, .rules li + li { margin-top: 9px; } .plain li::before { content: ""; position: absolute; left: 1px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--b); }
-.rules { counter-reset: r; } .rules li { counter-increment: r; padding-left: 34px; position: relative; } .rules li::before { content: counter(r); position: absolute; left: 0; top: 0; width: 23px; height: 23px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 700 15px/23px var(--head); text-align: center; }
+.rules { counter-reset: r; } .rules li { counter-increment: r; padding-left: 34px; position: relative; } .rules li::before { content: counter(r); position: absolute; left: 0; top: 0; width: 23px; height: 23px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 14px/23px var(--text); text-align: center; }
 #page .seg { width: 100%; } #page .seg button { flex: 1; padding: 0 4px; }
 
 /* Diagramme */
@@ -123,7 +128,7 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
 .tip { position: absolute; top: 0; background: var(--ink); color: var(--panel); border-radius: 7px; padding: 5px 9px 6px; font-size: 14px; line-height: 1.3; pointer-events: none; width: max-content; max-width: 230px; } .tip b, .tip span { display: block; font-variant-numeric: tabular-nums; }
 
 /* Ladebild */
-#boot { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; gap: 12px; padding: 24px; background: #efb53c; color: #14302f; } #boot h1 { font: 800 clamp(52px, 11vw, 104px)/.95 var(--head); } #boot p { max-width: 430px; font-size: 18px; } #bar { width: min(300px, 70vw); height: 8px; border-radius: 4px; background: rgb(20 48 47 / .18); overflow: hidden; margin-top: 8px; } #bar i { display: block; height: 100%; background: #14302f; transform: scaleX(0); transform-origin: 0 0; } #load { font-size: 16px !important; font-variant-numeric: tabular-nums; }
+#boot { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; gap: 12px; padding: 24px; background: #f0eee6; color: #1f1e1d; } #boot h1 { font: 600 clamp(44px, 9vw, 84px)/1 var(--head); } #boot p { max-width: 430px; font-size: 18px; } #bar { width: min(300px, 70vw); height: 8px; border-radius: 4px; background: rgb(20 20 19 / .12); overflow: hidden; margin-top: 8px; } #bar i { display: block; height: 100%; background: var(--clay); transform: scaleX(0); transform-origin: 0 0; } #load { font-size: 16px !important; font-variant-numeric: tabular-nums; }
 
 /* Ohne 3D-Grafik: die Belegschaft groß an Stelle des Büros */
 .flat #staff { position: fixed; inset: 96px 14px calc(var(--dock) + 14px); flex-wrap: wrap; align-content: flex-start; gap: 22px 30px; overflow: auto; background: var(--panel); border-radius: 14px; padding: 20px; } .flat.open #staff { right: 440px; } .flat #banner { z-index: 3; } .flat #staff section { flex: 0 1 auto; } .flat #staff section > div { flex-wrap: wrap; } .flat #staff .person { width: 84px; } .flat #staff .person canvas { width: 56px; height: 56px; }
@@ -138,11 +143,11 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
   #head { left: 8px; right: 8px; top: 8px; gap: 6px; } #head > * { padding: 7px 11px 8px; } #head .sign { flex: 1; min-width: 0; } #head h1 { font-size: 21px; } #clock { font-size: 14px; } #account b { font-size: 21px; } #account i { font-size: 15px; }
   .flat #staff, .flat.open #staff { inset: 78px 8px calc(var(--dock) + 8px); padding: 14px; }
   #view { left: 8px; top: 78px; } #near, #far { display: none !important; } #banner, .open #banner { top: 78px; left: 60px; right: 8px; max-width: none; font-size: 15px; }
-  #file { left: 0; right: 0; bottom: 0; top: 34%; width: auto; border-radius: 16px 16px 0 0; } #cover { min-height: 88px; } #cover canvas { width: 100px; height: 100px; } #cover h2 { font-size: 36px; } #cover div { padding-bottom: 11px; }
+  #file { left: 0; right: 0; bottom: 0; top: 34%; width: auto; border-radius: 16px 16px 0 0; } #cover { min-height: 92px; } #cover canvas { width: 92px; height: 92px; } #cover h2 { font-size: 36px; } #cover div { padding-bottom: 11px; }
   #sums { padding: 9px 16px 7px; } #page { padding: 14px 16px 30px; } .say { max-width: 180px; } .say span { display: none; } #speed button { font-size: 14px; }
 }
 @media (max-height: 620px) and (min-width: 641px) { :root { --dock: 108px; } #staff h2, .person span { display: none; } .person canvas { width: 30px; height: 30px; } }
-@media (prefers-reduced-motion: no-preference) { #file { animation: rise .22s cubic-bezier(.2, .8, .3, 1); } @keyframes rise { from { transform: translateY(14px); opacity: .4; } } }
+@media (prefers-reduced-motion: no-preference) { #boot .l1 { animation: step .5s steps(1) infinite; } #boot .l2 { animation: step .5s steps(1) -.25s infinite; } @keyframes step { 50% { transform: translateY(-1px); } } #file { animation: rise .22s cubic-bezier(.2, .8, .3, 1); } @keyframes rise { from { transform: translateY(14px); opacity: .4; } } }
 </style>
 </head>
 <body>
@@ -151,7 +156,7 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
   <div id="labels" aria-hidden="true"></div>
 
   <header id="head" hidden>
-    <div class="sign"><h1>Quant-Büro</h1><p id="clock"></p></div>
+    <div class="sign"><svg class="pixel" viewBox="0 0 16 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 0h12v4h2v2h-2v2H2V6H0V4h2z"/><path class="l1" d="M3 8h1v2H3zM10 8h1v2h-1z"/><path class="l2" d="M5 8h1v2H5zM12 8h1v2h-1z"/><path class="eye" d="M4 2h1v2H4zM11 2h1v2h-1z"/></svg><h1>Quant-Büro</h1><p id="clock"></p></div>
     <button id="account" type="button"><span>Teamkonto, Spielgeld</span><b id="equity"></b><i id="gain"></i></button>
   </header>
 
@@ -182,6 +187,7 @@ td small { display: block; } td .name { font-weight: 600; text-decoration: under
   </aside>
 
   <section id="boot">
+    <svg class="pixel" viewBox="0 0 16 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 0h12v4h2v2h-2v2H2V6H0V4h2z"/><path class="l1" d="M3 8h1v2H3zM10 8h1v2h-1z"/><path class="l2" d="M5 8h1v2H5zM12 8h1v2h-1z"/><path class="eye" d="M4 2h1v2H4zM11 2h1v2h-1z"/></svg>
     <h1>Quant-Büro</h1>
     <p>21 Figuren handeln ein Jahr lang mit 100.000 $ Spielgeld. Die Kurse sind echt, jeder Trade ist nachgerechnet.</p>
     <div id="bar"><i></i></div>
@@ -371,9 +377,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const T = THREE;
 
   const C = {
-    petrol: '#1c6664', petrolDark: '#124a4b', petrolLight: '#3c8a84', tomato: '#e2512e', mustard: '#e9ab34', walnut: '#7a4a2e',
-    oak: '#b98455', white: '#f6f2e9', paper: '#ffffff', ink: '#1a3331', turf: '#4d8f4c', leaf: '#3c7f48', leafDark: '#2c6238',
-    steel: '#8f9a98', dark: '#27363a', black: '#172023', grey: '#cfd2ca', sand: '#e6dcc8', sky: '#8fc7c4', brick: '#b5482f',
+    // Warme Papiertöne; Terrakotta gehört den Figuren und steht sonst nur auf kleinen Dingen
+    olive: '#8a9b6e', slate: '#3d3d3a', sky: '#8fb2d6', clay: '#c6613f', kraft: '#dcb68c', walnut: '#a88565',
+    oak: '#d6b993', white: '#faf9f5', paper: '#ffffff', ink: '#3d3d3a', turf: '#a3b587', leaf: '#788c5d', leafDark: '#5f7048',
+    steel: '#b0aea5', dark: '#4a4945', black: '#262624', grey: '#d1cfc5', sand: '#e8e6dc', brick: '#c98a6c', cactus: '#bcd1ca', heather: '#cbcadb',
   };
 
   // ---------- Bausteine ----------
@@ -434,9 +441,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   // ---------- Möbel (Vorderseite zeigt nach +z) ----------
-  function chair(b, x, z, ry, color = C.tomato) {
+  function chair(b, x, z, ry, color = C.sky) {                                     // Hocker: die Figuren sind breit und brauchen keine Lehne
     b.at(x, 0, z, ry, b => {
-      b.box(0, 0.42, 0, 0.46, 0.08, 0.46, color, 0.04).box(0, 0.52, -0.23, 0.42, 0.42, 0.07, color, 0.035);
+      b.box(0, 0.38, 0, 0.66, 0.12, 0.54, color, 0.05);
       b.cyl(0, 0.08, 0, 0.03, 0.34, C.steel);
       for (let i = 0; i < 5; i++) b.at(0, 0, 0, i * 1.257, b => b.box(0, 0.04, 0.13, 0.05, 0.04, 0.26, C.dark, 0.015));
     });
@@ -445,12 +452,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     b.at(x, 0, z, ry, b => {
       b.box(0, 0.7, 0, w, 0.05, d, top, 0.02);
       b.box(-w / 2 + 0.05, 0, 0, 0.05, 0.7, d - 0.1, side, 0.015).box(w / 2 - 0.05, 0, 0, 0.05, 0.7, d - 0.1, side, 0.015);
-      b.box(w / 2 - 0.28, 0.3, 0.02, 0.38, 0.4, d - 0.16, side, 0.02).box(w / 2 - 0.28, 0.5, -(d - 0.16) / 2, 0.12, 0.02, 0.03, C.mustard, 0.01);
+      b.box(w / 2 - 0.28, 0.3, 0.02, 0.38, 0.4, d - 0.16, side, 0.02).box(w / 2 - 0.28, 0.5, -(d - 0.16) / 2, 0.12, 0.02, 0.03, C.kraft, 0.01);
     });
   }
-  function plant(b, x, z, s = 1, pot = C.tomato, kind = 0) {
+  function plant(b, x, z, s = 1, pot = C.clay, kind = 0) {
     b.at(x, 0, z, x * 7 + z, b => {
-      b.cyl(0, 0, 0, 0.17 * s, 0.34 * s, pot, 0.22 * s).cyl(0, 0.32 * s, 0, 0.19 * s, 0.03 * s, '#4a3423');
+      b.cyl(0, 0, 0, 0.17 * s, 0.34 * s, pot, 0.22 * s).cyl(0, 0.32 * s, 0, 0.19 * s, 0.03 * s, '#6b5442');
       if (kind === 0) for (let i = 0; i < 9; i++) {
         const a = i * 2.4, r = 0.1 + 0.03 * (i % 3);
         b.add(new T.SphereGeometry(0.16 * s, 8, 6), i % 2 ? C.leaf : C.leafDark, Math.cos(a) * r * 2.2 * s, (0.6 + i * 0.09) * s, Math.sin(a) * r * 2.2 * s, 0, a, 0.7, 1.5, 0.35, 0.8);
@@ -463,7 +470,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function shelf(b, x, z, ry, w = 1.8, h = 1.9) {
     b.at(x, 0, z, ry, b => {
       b.box(0, 0, -0.14, w, h, 0.04, C.walnut, 0.01).box(-w / 2, 0, 0, 0.05, h, 0.34, C.walnut, 0.01).box(w / 2, 0, 0, 0.05, h, 0.34, C.walnut, 0.01);
-      const books = [C.tomato, C.mustard, C.petrol, C.white, C.brick, C.petrolLight, C.sand, C.ink];
+      const books = [C.clay, C.kraft, C.olive, C.white, C.brick, C.sky, C.sand, C.ink];
       for (let r = 0; r <= 4; r++) {
         const y = r * (h - 0.05) / 4; b.box(0, y, 0, w, 0.04, 0.34, C.walnut, 0.01);
         if (r < 4) for (let i = 0, px = -w / 2 + 0.1; px < w / 2 - 0.14; i++) {
@@ -475,28 +482,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     });
   }
-  function sofa(b, x, z, ry, w = 2, color = C.tomato) {
+  function sofa(b, x, z, ry, w = 2, color = C.cactus) {
     b.at(x, 0, z, ry, b => {
       b.box(0, 0.12, 0, w, 0.26, 0.8, color, 0.06).box(0, 0.3, -0.34, w, 0.5, 0.2, color, 0.08);
       b.box(-w / 2, 0.12, 0, 0.18, 0.46, 0.82, color, 0.07).box(w / 2, 0.12, 0, 0.18, 0.46, 0.82, color, 0.07);
       const n = Math.round(w / 0.8); for (let i = 0; i < n; i++) b.box(-w / 2 + (i + 0.5) * w / n, 0.36, 0.06, w / n - 0.05, 0.13, 0.62, color, 0.05);
-      b.box(-w / 2 + 0.32, 0.5, -0.12, 0.34, 0.3, 0.12, C.mustard, 0.06, 0.2, -0.25);
+      b.box(-w / 2 + 0.32, 0.5, -0.12, 0.34, 0.3, 0.12, C.kraft, 0.06, 0.2, -0.25);
       for (const s of [-1, 1]) for (const t of [-1, 1]) b.cyl(s * (w / 2 - 0.1), 0, t * 0.3, 0.03, 0.13, C.walnut);
     });
   }
-  function floorLamp(b, glow, x, z, color = C.mustard) {
+  function floorLamp(b, glow, x, z, color = C.kraft) {
     b.cyl(x, 0, z, 0.18, 0.04, C.dark).cyl(x, 0.04, z, 0.018, 1.62, C.dark); b.cyl(x, 1.6, z, 0.24, 0.26, color, 0.15);
     glow.cyl(x, 1.59, z, 0.22, 0.02, '#ffe2a6');
   }
   function tree(b, x, z, s = 1) {
     b.cyl(x, -0.35, z, 0.1 * s, 1.5 * s, C.walnut, 0.07 * s);
-    b.ball(x, 1.75 * s, z, 0.75 * s, C.leaf, 1.05).ball(x + 0.45 * s, 1.45 * s, z + 0.2 * s, 0.5 * s, C.leafDark).ball(x - 0.4 * s, 1.5 * s, z - 0.15 * s, 0.52 * s, '#4f9457').ball(x + 0.05 * s, 2.3 * s, z, 0.48 * s, '#56a05e');
+    b.ball(x, 1.75 * s, z, 0.75 * s, C.leaf, 1.05).ball(x + 0.45 * s, 1.45 * s, z + 0.2 * s, 0.5 * s, C.leafDark).ball(x - 0.4 * s, 1.5 * s, z - 0.15 * s, 0.52 * s, '#8fa36f').ball(x + 0.05 * s, 2.3 * s, z, 0.48 * s, '#9db07c');
   }
   function treadmill(b, glow, x, z, ry) {
     b.at(x, 0, z, ry, b => {
-      b.box(0, 0.02, 0, 0.78, 0.16, 1.7, C.dark, 0.05).box(0, 0.17, -0.05, 0.54, 0.02, 1.5, '#3f4d50', 0.008);
-      b.box(-0.36, 0.1, 0.72, 0.06, 1.05, 0.06, C.steel, 0.02).box(0.36, 0.1, 0.72, 0.06, 1.05, 0.06, C.steel, 0.02);
-      b.box(0, 1.1, 0.72, 0.8, 0.3, 0.08, C.tomato, 0.04, 0, -0.35).box(-0.36, 0.86, 0.42, 0.05, 0.05, 0.6, C.steel, 0.02).box(0.36, 0.86, 0.42, 0.05, 0.05, 0.6, C.steel, 0.02);
+      b.box(0, 0.02, 0, 1.4, 0.16, 1.7, C.grey, 0.05).box(0, 0.17, -0.05, 1.12, 0.02, 1.5, '#6b6a63', 0.008);
+      b.box(-0.66, 0.1, 0.72, 0.06, 1.05, 0.06, C.steel, 0.02).box(0.66, 0.1, 0.72, 0.06, 1.05, 0.06, C.steel, 0.02);
+      b.box(0, 1.1, 0.72, 1.4, 0.3, 0.08, C.sky, 0.04, 0, -0.35).box(-0.66, 0.86, 0.42, 0.05, 0.05, 0.6, C.steel, 0.02).box(0.66, 0.86, 0.42, 0.05, 0.05, 0.6, C.steel, 0.02);
     });
   }
 
@@ -507,7 +514,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshLambertMaterial({ map: k.t }));
     m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m;
   }
-  const letter = (x, text, px, py, size, color, align = 'left') => { x.fillStyle = color; x.font = `800 ${size}px "Sofia Sans Condensed", "Arial Narrow", sans-serif`; x.textAlign = align; x.textBaseline = 'alphabetic'; x.fillText(text, px, py); };
+  const letter = (x, text, px, py, size, color, align = 'left') => { x.fillStyle = color; x.font = `600 ${size}px "Source Serif 4", Georgia, serif`; x.textAlign = align; x.textBaseline = 'alphabetic'; x.fillText(text, px, py); };
   const planks = (base, line, step = 0.32) => (x, w, d) => {
     x.fillStyle = base; x.fillRect(0, 0, w, d);
     for (let i = 0, r = 0; i < d; i += step, r++) for (let j = -((r * 0.73) % 1.9); j < w; j += 1.9) { x.fillStyle = `rgba(${(r * 7 + Math.round(j * 5)) % 3 ? '40,20,8' : '255,225,190'},${0.03 + ((r * 13 + Math.round(j * 3)) % 5) * 0.012})`; x.fillRect(j, i, 1.9, step); x.fillStyle = line; x.fillRect(j, i, 1.9, 0.014); x.fillRect(j, i, 0.014, step); }
@@ -517,7 +524,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   window.OfficeScene = function (canvas) {
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-    const scene = new T.Scene(); scene.background = new T.Color('#efb53c');
+    const scene = new T.Scene(); scene.background = new T.Color('#efe9dc');
     const camera = new T.PerspectiveCamera(24, 1, 1, 200);
     const S = { THREE: T, renderer, scene, camera, C, Builder, roundBox, matte, canvasTexture, spots: {}, blocked: [], clickable: [] };
 
@@ -525,32 +532,32 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const block = (x, z, w, d) => S.blocked.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
 
     // Grundstück
-    b.box(0, -0.62, 0.2, 33, 0.6, 27.4, '#d9d2c1', 0.28); b.box(0, -0.98, 0.2, 32.4, 0.4, 26.8, '#a99f8b', 0.2);
+    b.box(0, -0.62, 0.2, 33, 0.6, 27.4, '#dedcd1', 0.28); b.box(0, -0.98, 0.2, 32.4, 0.4, 26.8, '#c4bfb0', 0.2);
     b.box(0, -0.06, 0, 28.6, 0.05, 22.6, C.walnut, 0.01);
 
     // Böden
     floor(scene, -6.9, -7, 7.5, 7.2, 0.012, (x, w, d) => {
-      x.fillStyle = C.petrol; x.fillRect(0, 0, w, d);
-      for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) { x.fillStyle = `rgba(${(i + j) % 2 ? '255,255,255' : '0,20,20'},.028)`; x.fillRect(i, j, 1, 1); }
-      letter(x, 'Handelsraum', 0.35, d - 0.4, 1.15, 'rgba(255,255,255,.16)');
+      x.fillStyle = '#e6ddcd'; x.fillRect(0, 0, w, d);
+      for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) { x.fillStyle = `rgba(${(i + j) % 2 ? '255,255,255' : '90,60,30'},.05)`; x.fillRect(i, j, 1, 1); }
+      letter(x, 'Handelsraum', 0.35, d - 0.4, 1.05, 'rgba(110,80,50,.3)');
     });
-    floor(scene, -6.9, -11, 7.5, -7, 0.012, (x, w, d) => { x.fillStyle = C.petrolDark; x.fillRect(0, 0, w, d); x.strokeStyle = 'rgba(255,255,255,.1)'; x.lineWidth = 0.05; for (let r = 1.6; r < 9; r += 0.8) { x.beginPath(); x.arc(w / 2, 0.2, r, 0, 7); x.stroke(); } });
-    floor(scene, -14, -11, -6.9, -4.9, 0.014, planks('#a66f45', 'rgba(50,25,10,.35)'));
-    floor(scene, -14, -4.9, -6.9, 0.2, 0.013, (x, w, d) => { x.fillStyle = '#e9e3d6'; x.fillRect(0, 0, w, d); for (let i = 0; i < 700; i++) { x.fillStyle = ['#c9bda6', '#b7a88f', '#d9806a', '#7fa8a2'][i % 4]; x.globalAlpha = 0.5; x.fillRect((i * 0.6180339) % 1 * w, (i * 0.7548776) % 1 * d, 0.05, 0.035); } x.globalAlpha = 1; letter(x, 'Risiko', 0.35, d - 0.35, 1.05, 'rgba(200,70,40,.5)'); });
-    floor(scene, -14, 0.2, -6.9, 11, 0.013, (x, w, d) => { x.fillStyle = '#edb646'; x.fillRect(0, 0, w, d); for (let i = 0; i < w / 0.7; i++) for (let j = 0; j < d / 0.7; j++) if ((i + j) % 2) { x.fillStyle = '#f5ecd8'; x.fillRect(i * 0.7, j * 0.7, 0.7, 0.7); } });
-    floor(scene, 7.5, -11, 14, -5.4, 0.014, (x, w, d) => { x.fillStyle = '#34454a'; x.fillRect(0, 0, w, d); x.strokeStyle = 'rgba(255,255,255,.09)'; x.lineWidth = 0.03; for (let i = 0; i <= w; i += 0.65) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, d); x.stroke(); } for (let j = 0; j <= d; j += 0.65) { x.beginPath(); x.moveTo(0, j); x.lineTo(w, j); x.stroke(); } letter(x, 'Daten', 0.3, d - 0.3, 1, 'rgba(255,255,255,.2)'); });
+    floor(scene, -6.9, -11, 7.5, -7, 0.012, (x, w, d) => { x.fillStyle = C.heather; x.fillRect(0, 0, w, d); x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 0.05; for (let r = 1.6; r < 9; r += 0.8) { x.beginPath(); x.arc(w / 2, 0.2, r, 0, 7); x.stroke(); } });
+    floor(scene, -14, -11, -6.9, -4.9, 0.014, planks('#dcc09c', 'rgba(110,70,35,.28)'));
+    floor(scene, -14, -4.9, -6.9, 0.2, 0.013, (x, w, d) => { x.fillStyle = '#f0eee6'; x.fillRect(0, 0, w, d); for (let i = 0; i < 700; i++) { x.fillStyle = ['#c9bda6', '#b7a88f', '#e0a58c', '#a9c4bc'][i % 4]; x.globalAlpha = 0.5; x.fillRect((i * 0.6180339) % 1 * w, (i * 0.7548776) % 1 * d, 0.05, 0.035); } x.globalAlpha = 1; letter(x, 'Risiko', 0.35, d - 0.35, 1, 'rgba(198,97,63,.6)'); });
+    floor(scene, -14, 0.2, -6.9, 11, 0.013, (x, w, d) => { x.fillStyle = C.cactus; x.fillRect(0, 0, w, d); for (let i = 0; i < w / 0.7; i++) for (let j = 0; j < d / 0.7; j++) if ((i + j) % 2) { x.fillStyle = '#f5f3ec'; x.fillRect(i * 0.7, j * 0.7, 0.7, 0.7); } });
+    floor(scene, 7.5, -11, 14, -5.4, 0.014, (x, w, d) => { x.fillStyle = '#57554f'; x.fillRect(0, 0, w, d); x.strokeStyle = 'rgba(255,255,255,.09)'; x.lineWidth = 0.03; for (let i = 0; i <= w; i += 0.65) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, d); x.stroke(); } for (let j = 0; j <= d; j += 0.65) { x.beginPath(); x.moveTo(0, j); x.lineTo(w, j); x.stroke(); } letter(x, 'Daten', 0.3, d - 0.3, 1, 'rgba(255,255,255,.35)'); });
     const TR = S.track = { x: 10.75, z: 1.1, a: 2.0, b: 3.6 };                     // Laufbahn: Mitte, halbe Breite, halbe Länge der Mittellinie
     floor(scene, 7.5, -5.4, 14, 11, 0.013, (x, w, d) => {
-      x.fillStyle = '#e8dcc6'; x.fillRect(0, 0, w, d);
+      x.fillStyle = '#f0eee6'; x.fillRect(0, 0, w, d);
       const cx = TR.x - 7.5, cz = TR.z + 5.4;
       const oval = (a, c) => { x.beginPath(); x.moveTo(cx - a, cz - c + a); x.arc(cx, cz - c + a, a, Math.PI, 0); x.lineTo(cx + a, cz + c - a); x.arc(cx, cz + c - a, a, 0, Math.PI); x.closePath(); };
-      oval(2.9, 5.3); x.fillStyle = C.tomato; x.fill();
+      oval(2.9, 5.3); x.fillStyle = '#a9c0da'; x.fill();
       x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 0.05; for (const k of [0, 0.6, 1.2]) { oval(2.84 - k, 5.24 - k); x.stroke(); }
       oval(1.45, 3.85); x.fillStyle = C.turf; x.fill(); x.save(); x.clip(); for (let j = 0; j < 14; j += 2) { x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, cz - 4 + j * 0.62, w, 0.62); } x.restore();
       x.fillStyle = '#fff'; for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) x.fillRect(cx + 1.45 + i * 0.235, cz + j * 0.2, 0.235, 0.2);
-      letter(x, 'Training', 0.4, d - 0.35, 1.05, 'rgba(180,60,30,.55)');
+      letter(x, 'Training', 0.4, d - 0.35, 1.05, 'rgba(80,110,145,.65)');
     });
-    floor(scene, -6.9, 7.2, 7.5, 11, 0.012, (x, w, d) => { x.fillStyle = '#e9e3d6'; x.fillRect(0, 0, w, d); for (let i = 0; i < 1100; i++) { x.fillStyle = ['#c9bda6', '#b7a88f', '#d9a24a', '#7fa8a2'][i % 4]; x.globalAlpha = 0.45; x.fillRect((i * 0.6180339) % 1 * w, (i * 0.7548776) % 1 * d, 0.05, 0.035); } x.globalAlpha = 1; });
+    floor(scene, -6.9, 7.2, 7.5, 11, 0.012, (x, w, d) => { x.fillStyle = '#f0eee6'; x.fillRect(0, 0, w, d); for (let i = 0; i < 1100; i++) { x.fillStyle = ['#c9bda6', '#b7a88f', '#e0c08c', '#a9c4bc'][i % 4]; x.globalAlpha = 0.45; x.fillRect((i * 0.6180339) % 1 * w, (i * 0.7548776) % 1 * d, 0.05, 0.035); } x.globalAlpha = 1; });
 
     // ---------- Außenwände: zur Kamera hin nur als niedriger Sockel, wie im Puppenhaus ----------
     const walls = [];
@@ -567,18 +574,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const frame = (w, x, y, wd, h, art) => { w.box(x, y, 0.1, wd, h, 0.05, C.walnut, 0.01).box(x, y + 0.05, 0.12, wd - 0.1, h - 0.1, 0.04, C.white, 0.004); art(w, x, y + h / 2); };
     const north = wall(0, -11.1, 28.4, 0, (w, g) => {
       windows([[-12.2, 1.6]])(w, g);
-      frame(w, 5.95, 1.1, 1.1, 1.4, (w, x, y) => w.cyl(x, y - 0.2, 0.15, 0.26, 0.02, C.tomato, 0.26, 24, Math.PI / 2).box(x, y - 0.55, 0.15, 0.7, 0.26, 0.02, C.petrol, 0.004));
+      frame(w, 5.95, 1.1, 1.1, 1.4, (w, x, y) => w.cyl(x, y - 0.2, 0.15, 0.26, 0.02, C.clay, 0.26, 24, Math.PI / 2).box(x, y - 0.55, 0.15, 0.7, 0.26, 0.02, C.olive, 0.004));
     });
     const west = wall(-14.1, 0, 22.4, Math.PI / 2, (w, g) => {
       windows([[8, 2], [-2.5, 1.7], [-5.2, 1.7], [-7.9, 1.7]])(w, g);
-      frame(w, 5.6, 1.2, 0.9, 1.2, (w, x, y) => w.add(new T.CylinderGeometry(0.28, 0.28, 0.02, 24, 1, false, 0, Math.PI), C.mustard, x, y - 0.1, 0.15, Math.PI / 2, 0, Math.PI / 2).box(x, y - 0.42, 0.15, 0.56, 0.16, 0.02, C.tomato, 0.004));
+      frame(w, 5.6, 1.2, 0.9, 1.2, (w, x, y) => w.add(new T.CylinderGeometry(0.28, 0.28, 0.02, 24, 1, false, 0, Math.PI), C.kraft, x, y - 0.1, 0.15, Math.PI / 2, 0, Math.PI / 2).box(x, y - 0.42, 0.15, 0.56, 0.16, 0.02, C.clay, 0.004));
     });
     wall(14.1, 0, 22.4, -Math.PI / 2, windows([[-3, 2.4], [2, 2.4], [7, 2.4]]));
     wall(-5.55, 11.1, 17.3, Math.PI, windows([[5, 2.4], [0.5, 2.4], [-4.5, 2.4]])); wall(9.95, 11.1, 8.5, Math.PI, windows([[-1.5, 2.4], [2, 2.4]]));
     S.walls = walls;
 
     // ---------- Glaswände ----------
-    const pane = (x, z, len, ry, h = 2.1) => { b.at(x, 0, z, ry, b => { b.box(0, 0, 0, len, 0.08, 0.08, C.dark, 0.01).box(0, h, 0, len, 0.06, 0.08, C.dark, 0.01); const n = Math.max(1, Math.round(len / 1.3)); for (let i = 0; i <= n; i++) b.box(-len / 2 + i * len / n, 0, 0, 0.05, h, 0.06, C.dark, 0.01); }); glass.at(x, 0, z, ry, g => g.box(0, 0.08, 0, len, h - 0.08, 0.02, '#cdeeea', 0.001)); };
+    const pane = (x, z, len, ry, h = 2.1) => { b.at(x, 0, z, ry, b => { b.box(0, 0, 0, len, 0.08, 0.08, C.dark, 0.01).box(0, h, 0, len, 0.06, 0.08, C.dark, 0.01); const n = Math.max(1, Math.round(len / 1.3)); for (let i = 0; i <= n; i++) b.box(-len / 2 + i * len / n, 0, 0, 0.05, h, 0.06, C.dark, 0.01); }); glass.at(x, 0, z, ry, g => g.box(0, 0.08, 0, len, h - 0.08, 0.02, '#dcecf2', 0.001)); };
     pane(-6.9, -9.3, 3.2, Math.PI / 2); pane(-6.9, -5.65, 1.4, Math.PI / 2); pane(-10.45, -4.9, 7, 0);
     pane(7.5, -9.6, 2.7, Math.PI / 2); pane(7.5, -6.15, 1.5, Math.PI / 2); pane(10.75, -5.4, 6.5, 0);
     block(-6.9, -9.3, 0.2, 3.3); block(-6.9, -5.65, 0.2, 1.5); block(-10.45, -4.9, 7.1, 0.2); block(7.5, -9.6, 0.2, 2.8); block(7.5, -6.15, 0.2, 1.6); block(10.75, -5.4, 6.6, 0.2);
@@ -591,14 +598,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     });
     const seats = S.spots.desk = {};
     const things = {                                                              // Persönliches auf dem Schreibtisch
-      trend: b => b.add(new T.TorusGeometry(0.07, 0.02, 6, 14, 3.4), C.tomato, 0.55, 0.83, 0.05), ausbruch: b => b.cyl(0.55, 0.75, 0.05, 0.035, 0.22, C.tomato, 0.03).cyl(0.55, 0.97, 0.05, 0.03, 0.03, C.white),
-      absturz: b => b.add(new T.TorusGeometry(0.13, 0.045, 8, 18), C.tomato, 0.56, 0.93, 0.02, 0, 0.3), wallstreet: b => b.box(0.55, 0.75, 0.05, 0.34, 0.02, 0.24, '#f3ead6', 0.004, 0.2).box(0.55, 0.77, 0.02, 0.26, 0.004, 0.05, C.ink, 0.001, 0.2),
-      rotation: b => b.ball(0.56, 0.9, 0.05, 0.11, C.petrolLight).cyl(0.56, 0.75, 0.05, 0.06, 0.04, C.walnut), momentum: b => b.box(0.56, 0.75, 0.05, 0.2, 0.11, 0.12, C.mustard, 0.03).ball(0.5, 0.75, 0.12, 0.035, C.black).ball(0.62, 0.75, 0.12, 0.035, C.black),
-      funding: b => { for (let i = 0; i < 6; i++) b.cyl(0.52 + (i > 3 ? 0.13 : 0), 0.75 + (i % 4) * 0.025, 0.05, 0.055, 0.022, C.mustard); }, zins: b => b.ball(0.56, 0.86, 0.05, 0.1, '#e58a78', 0.9, 1.2).ball(0.69, 0.87, 0.05, 0.035, '#d97763').cyl(0.5, 0.75, 0, 0.02, 0.05, '#d97763').cyl(0.62, 0.75, 0.1, 0.02, 0.05, '#d97763'),
-      masse: b => b.add(new T.ConeGeometry(0.1, 0.2, 14, 1, true), C.tomato, 0.56, 0.87, 0.05, 0, 0, 1.3).box(0.52, 0.75, 0.05, 0.04, 0.1, 0.04, C.dark, 0.01), wetten: b => b.box(0.56, 0.75, 0.05, 0.3, 0.02, 0.2, C.oak, 0.01).ball(0.48, 0.79, 0.05, 0.03, C.tomato).ball(0.56, 0.79, 0.05, 0.03, C.mustard).ball(0.64, 0.79, 0.05, 0.03, C.petrol),
-      ki: b => b.box(0.56, 0.75, 0.05, 0.14, 0.13, 0.11, C.grey, 0.03).box(0.56, 0.89, 0.05, 0.18, 0.12, 0.13, C.white, 0.03).ball(0.52, 0.95, 0.12, 0.018, C.tomato).ball(0.6, 0.95, 0.12, 0.018, C.tomato).cyl(0.56, 1.01, 0.05, 0.006, 0.07, C.dark).ball(0.56, 1.09, 0.05, 0.02, C.mustard),
-      neulinge: b => b.cyl(0.56, 0.75, 0.05, 0.05, 0.09, C.brick, 0.065).ball(0.54, 0.9, 0.05, 0.04, '#7cc46a', 0.5, 1.4).ball(0.6, 0.93, 0.05, 0.04, '#7cc46a', 0.5, 1.4), ruhe: b => b.ball(0.56, 0.84, 0.05, 0.09, C.petrolLight, 0.85).cyl(0.68, 0.82, 0.05, 0.014, 0.08, C.petrolLight, 0.014, 8, 0, -0.9).cyl(0.4, 0.75, 0.1, 0.03, 0.05, C.white),
-      umkehr: b => b.cyl(0.56, 0.78, 0.05, 0.02, 0.26, C.steel, 0.02, 10, 0, Math.PI / 2).ball(0.44, 0.91, 0.05, 0.055, C.dark).ball(0.69, 0.91, 0.05, 0.055, C.dark), uhrzeit: b => b.cyl(0.56, 0.8, 0.05, 0.085, 0.05, C.tomato, 0.085, 20, Math.PI / 2).cyl(0.56, 0.8, 0.078, 0.07, 0.01, C.white, 0.07, 20, Math.PI / 2).ball(0.5, 0.92, 0.05, 0.03, C.mustard).ball(0.62, 0.92, 0.05, 0.03, C.mustard),
+      trend: b => b.add(new T.TorusGeometry(0.07, 0.02, 6, 14, 3.4), C.clay, 0.55, 0.83, 0.05), ausbruch: b => b.cyl(0.55, 0.75, 0.05, 0.035, 0.22, C.clay, 0.03).cyl(0.55, 0.97, 0.05, 0.03, 0.03, C.white),
+      absturz: b => b.add(new T.TorusGeometry(0.13, 0.045, 8, 18), C.clay, 0.56, 0.93, 0.02, 0, 0.3), wallstreet: b => b.box(0.55, 0.75, 0.05, 0.34, 0.02, 0.24, '#f3ead6', 0.004, 0.2).box(0.55, 0.77, 0.02, 0.26, 0.004, 0.05, C.ink, 0.001, 0.2),
+      rotation: b => b.ball(0.56, 0.9, 0.05, 0.11, C.sky).cyl(0.56, 0.75, 0.05, 0.06, 0.04, C.walnut), momentum: b => b.box(0.56, 0.75, 0.05, 0.2, 0.11, 0.12, C.kraft, 0.03).ball(0.5, 0.75, 0.12, 0.035, C.black).ball(0.62, 0.75, 0.12, 0.035, C.black),
+      funding: b => { for (let i = 0; i < 6; i++) b.cyl(0.52 + (i > 3 ? 0.13 : 0), 0.75 + (i % 4) * 0.025, 0.05, 0.055, 0.022, C.kraft); }, zins: b => b.ball(0.56, 0.86, 0.05, 0.1, '#e8b4b4', 0.9, 1.2).ball(0.69, 0.87, 0.05, 0.035, '#d99a9a').cyl(0.5, 0.75, 0, 0.02, 0.05, '#d99a9a').cyl(0.62, 0.75, 0.1, 0.02, 0.05, '#d99a9a'),
+      masse: b => b.add(new T.ConeGeometry(0.1, 0.2, 14, 1, true), C.clay, 0.56, 0.87, 0.05, 0, 0, 1.3).box(0.52, 0.75, 0.05, 0.04, 0.1, 0.04, C.dark, 0.01), wetten: b => b.box(0.56, 0.75, 0.05, 0.3, 0.02, 0.2, C.oak, 0.01).ball(0.48, 0.79, 0.05, 0.03, C.clay).ball(0.56, 0.79, 0.05, 0.03, C.kraft).ball(0.64, 0.79, 0.05, 0.03, C.olive),
+      ki: b => b.box(0.56, 0.75, 0.05, 0.14, 0.13, 0.11, C.grey, 0.03).box(0.56, 0.89, 0.05, 0.18, 0.12, 0.13, C.white, 0.03).ball(0.52, 0.95, 0.12, 0.018, C.clay).ball(0.6, 0.95, 0.12, 0.018, C.clay).cyl(0.56, 1.01, 0.05, 0.006, 0.07, C.dark).ball(0.56, 1.09, 0.05, 0.02, C.kraft),
+      neulinge: b => b.cyl(0.56, 0.75, 0.05, 0.05, 0.09, C.brick, 0.065).ball(0.54, 0.9, 0.05, 0.04, '#8fb36a', 0.5, 1.4).ball(0.6, 0.93, 0.05, 0.04, '#8fb36a', 0.5, 1.4), ruhe: b => b.ball(0.56, 0.84, 0.05, 0.09, C.sky, 0.85).cyl(0.68, 0.82, 0.05, 0.014, 0.08, C.sky, 0.014, 8, 0, -0.9).cyl(0.4, 0.75, 0.1, 0.03, 0.05, C.white),
+      umkehr: b => b.cyl(0.56, 0.78, 0.05, 0.02, 0.26, C.steel, 0.02, 10, 0, Math.PI / 2).ball(0.44, 0.91, 0.05, 0.055, C.dark).ball(0.69, 0.91, 0.05, 0.055, C.dark), uhrzeit: b => b.cyl(0.56, 0.8, 0.05, 0.085, 0.05, C.clay, 0.085, 20, Math.PI / 2).cyl(0.56, 0.8, 0.078, 0.07, 0.01, C.white, 0.07, 20, Math.PI / 2).ball(0.5, 0.92, 0.05, 0.03, C.kraft).ball(0.62, 0.92, 0.05, 0.03, C.kraft),
       sami: b => { for (let i = 0; i < 3; i++) b.cyl(0.46 + i * 0.1, 0.75, 0.05 + (i % 2) * 0.09, 0.03, 0.09, C.white, 0.038); },
     };
     const station = (key, x, z, ry, color) => {
@@ -616,22 +623,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       station(keys[2], cx - 0.84, cz + 0.84, Math.PI, seat); station(keys[3], cx + 0.84, cz + 0.84, Math.PI, seat);
       b.box(cx, 0.72, cz, 3.3, 0.34, 0.05, felt, 0.02); block(cx, cz, 3.5, 1.9); for (const s of [-1, 1]) for (const t of [-1, 1]) block(cx + s * 0.84, cz + t * 1.24, 0.5, 0.5);
     };
-    island(-3.1, -3.5, ['trend', 'ausbruch', 'rotation', 'momentum'], C.tomato, C.tomato);
-    island(3.7, -3.5, ['absturz', 'masse', 'wetten', 'umkehr'], C.mustard, C.mustard);
-    island(-3.1, 3.1, ['funding', 'zins', 'wallstreet', 'ruhe'], C.mustard, C.petrolLight);
-    island(3.7, 3.1, ['ki', 'neulinge', 'uhrzeit', 'sami'], C.tomato, C.white);
+    island(-3.1, -3.5, ['trend', 'ausbruch', 'rotation', 'momentum'], C.cactus, C.cactus);
+    island(3.7, -3.5, ['absturz', 'masse', 'wetten', 'umkehr'], C.kraft, C.kraft);
+    island(-3.1, 3.1, ['funding', 'zins', 'wallstreet', 'ruhe'], C.sky, C.sky);
+    island(3.7, 3.1, ['ki', 'neulinge', 'uhrzeit', 'sami'], C.heather, C.heather);
 
     // ---------- Arena vor dem großen Bildschirm ----------
     b.box(0.3, 0, -10.25, 8.8, 0.14, 1.3, C.walnut, 0.03); b.box(0.3, 0.42, -10.95, 8.6, 2.9, 0.12, C.black, 0.05); block(0.3, -10.6, 8.9, 1.5);
     S.wall = { x: 0.3, y: 1.87, z: -10.88, w: 8.4, h: 2.7 };
-    S.spots.arena = []; for (let r = 0, i = 0; r < 3; r++) for (let k = 0; k < 7; k++, i++) { const a = -1.02 + k * 0.34 + (r % 2) * 0.1, rad = 2.6 + r * 0.75; const x = 0.3 + Math.sin(a) * rad * 1.35, z = -11.2 + Math.cos(a) * rad * 0.95 + 0.6; S.spots.arena.push({ x, z, ry: Math.atan2(0.3 - x, -10.4 - z) }); }
+    S.spots.arena = []; for (let r = 0, i = 0; r < 3; r++) for (let k = 0; k < 7; k++, i++) { const a = -1.02 + k * 0.34 + (r % 2) * 0.1, rad = 2.6 + r * 1.05; const x = 0.3 + Math.sin(a) * rad * 1.65, z = -11.2 + Math.cos(a) * rad * 0.95 + 0.6; S.spots.arena.push({ x, z, ry: Math.atan2(0.3 - x, -10.4 - z) }); }
     S.spots.stage = { x: 0.3, z: -9.3, ry: 0 };
 
     // ---------- Chefbüro ----------
-    b.box(-10.6, 0.02, -8.1, 3.6, 0.03, 2.8, C.petrol, 0.01).box(-10.6, 0.03, -8.1, 3.3, 0.03, 2.5, '#d9654a', 0.01);
+    b.box(-10.6, 0.02, -8.1, 3.6, 0.03, 2.8, C.olive, 0.01).box(-10.6, 0.03, -8.1, 3.3, 0.03, 2.5, '#c3cda9', 0.01);
     desk(b, -10.6, -8.5, 0, 2.2, 0.95, C.walnut, C.walnut); chair(b, -10.6, -9.35, 0, C.ink); monitor(b, -11.1, 0.94, -8.35, Math.PI - 0.2, 0.7, 0.42, 'henrik');
-    b.cyl(-9.9, 0.75, -8.6, 0.05, 0.02, C.mustard).cyl(-9.9, 0.77, -8.6, 0.012, 0.26, C.mustard).ball(-9.9, 1.06, -8.6, 0.07, C.mustard); b.box(-10.35, 0.75, -8.45, 0.3, 0.02, 0.22, C.white, 0.004, 0.2);
-    shelf(b, -8.6, -10.8, 0, 2.3, 2.1); sofa(b, -13.3, -6.6, Math.PI / 2, 1.9, C.mustard); plant(b, -13.4, -10.3, 1.25, C.petrol, 0); plant(b, -7.4, -5.4, 0.95, C.white, 1); floorLamp(b, glow, -13.5, -8.4, C.tomato);
+    b.cyl(-9.9, 0.75, -8.6, 0.05, 0.02, C.kraft).cyl(-9.9, 0.77, -8.6, 0.012, 0.26, C.kraft).ball(-9.9, 1.06, -8.6, 0.07, C.kraft); b.box(-10.35, 0.75, -8.45, 0.3, 0.02, 0.22, C.white, 0.004, 0.2);
+    shelf(b, -8.6, -10.8, 0, 2.3, 2.1); sofa(b, -13.3, -6.6, Math.PI / 2, 1.9, C.sky); plant(b, -13.4, -10.3, 1.25, C.olive, 0); plant(b, -7.4, -5.4, 0.95, C.white, 1); floorLamp(b, glow, -13.5, -8.4, C.clay);
     block(-10.6, -8.5, 2.3, 1); block(-10.6, -9.35, 0.6, 0.6); block(-8.6, -10.8, 2.4, 0.5); block(-13.3, -6.6, 1, 2.1); block(-13.4, -10.3, 0.6, 0.6); block(-7.4, -5.4, 0.5, 0.5); block(-13.5, -8.4, 0.4, 0.4);
     S.spots.henrik = { x: -10.6, z: -9.35, ry: 0, seat: 0.5, via: [-9.3, -9.5] };
 
@@ -641,58 +648,58 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     b.box(-13.72, 0, -1.0, 0.36, 0.5, 0.36, C.dark, 0.03).cyl(-13.72, 0.5, -1.0, 0.05, 0.7, C.dark).box(-13.72, 1.15, -1.0, 0.34, 1.2, 0.4, C.black, 0.06); block(-13.72, -1, 0.5, 0.5);
     S.lights = [['#ff4a2f', 2.08], ['#ffc02e', 1.74], ['#3ddc7a', 1.4]].map(([c, y]) => { const m = new T.Mesh(new T.SphereGeometry(0.13, 18, 14), new T.MeshBasicMaterial({ color: c })); m.scale.x = 0.6; m.position.set(-13.53, y, -1.0); m.userData.on = new T.Color(c); m.userData.off = new T.Color(c).multiplyScalar(0.16); scene.add(m); return m; });
     b.box(-13.6, 0, -3.4, 0.5, 0.86, 0.7, C.brick, 0.05).box(-13.6, 0.86, -3.4, 0.4, 0.05, 0.6, C.dark, 0.02); block(-13.6, -3.4, 0.7, 0.8);
-    { const h = new Builder(); h.cyl(0, 0, 0, 0.035, 0.72, C.steel).ball(0, 0.76, 0, 0.09, C.tomato); S.lever = h.mesh(matte); S.lever.position.set(-13.6, 0.88, -3.4); scene.add(S.lever); }
-    plant(b, -13.4, -4.3, 0.9, C.mustard, 1); block(-13.4, -4.3, 0.5, 0.5);
+    { const h = new Builder(); h.cyl(0, 0, 0, 0.035, 0.72, C.steel).ball(0, 0.76, 0, 0.09, C.clay); S.lever = h.mesh(matte); S.lever.position.set(-13.6, 0.88, -3.4); scene.add(S.lever); }
+    plant(b, -13.4, -4.3, 0.9, C.kraft, 1); block(-13.4, -4.3, 0.5, 0.5);
     S.spots.ruth = { x: -11.2, z: -2.4, ry: Math.PI / 2, seat: 0.5, via: [-11.5, -1.3] }; S.spots.lever = { x: -12.85, z: -3.4, ry: -Math.PI / 2 };
 
     // ---------- Orderdesk ----------
-    b.box(-6.55, 0, 2.6, 0.6, 1.0, 3.6, C.walnut, 0.06).box(-6.55, 1.0, 2.6, 0.78, 0.06, 3.8, C.paper, 0.025); b.box(-6.22, 0.3, 2.6, 0.03, 0.4, 3.1, C.mustard, 0.01); block(-6.55, 2.6, 0.8, 3.9);
-    for (let i = 0; i < 4; i++) b.box(-6.62, 1.06, 1.35 + i * 0.32, 0.3, 0.05 + (i % 3) * 0.025, 0.24, [C.white, C.sand, C.white, C.mustard][i], 0.008);
-    b.cyl(-6.4, 1.06, 2.95, 0.07, 0.02, C.mustard).ball(-6.4, 1.08, 2.95, 0.06, C.mustard, 0.8); monitor(b, -6.75, 1.28, 3.75, -Math.PI / 2 - 0.25, 0.62, 0.38, 'emil');
-    b.box(-6.55, 2.5, 2.6, 0.06, 0.5, 2.5, C.tomato, 0.03).cyl(-6.55, 1.05, 1.45, 0.02, 1.46, C.dark).cyl(-6.55, 1.05, 3.75, 0.02, 1.46, C.dark);
-    { const k = canvasTexture(512, 104); k.x.fillStyle = C.tomato; k.x.fillRect(0, 0, 512, 104); letter(k.x, 'Orderdesk', 256, 78, 78, '#fff', 'center'); for (const s of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(2.36, 0.46), new T.MeshLambertMaterial({ map: k.t })); m.position.set(-6.55 + s * 0.034, 2.75, 2.6); m.rotation.y = s * Math.PI / 2; scene.add(m); } }
-    S.spots.emil = { x: -7.35, z: 2.6, ry: Math.PI / 2 }; S.spots.order = [2.3, 3.0, 1.6, 3.7, 0.9].map(z => ({ x: -5.75, z, ry: -Math.PI / 2 }));
+    b.box(-6.55, 0, 2.6, 0.6, 1.0, 3.6, C.walnut, 0.06).box(-6.55, 1.0, 2.6, 0.78, 0.06, 3.8, C.paper, 0.025); b.box(-6.22, 0.3, 2.6, 0.03, 0.4, 3.1, C.kraft, 0.01); block(-6.55, 2.6, 0.8, 3.9);
+    for (let i = 0; i < 4; i++) b.box(-6.62, 1.06, 1.35 + i * 0.32, 0.3, 0.05 + (i % 3) * 0.025, 0.24, [C.white, C.sand, C.white, C.kraft][i], 0.008);
+    b.cyl(-6.4, 1.06, 2.95, 0.07, 0.02, C.kraft).ball(-6.4, 1.08, 2.95, 0.06, C.kraft, 0.8); monitor(b, -6.75, 1.28, 3.75, -Math.PI / 2 - 0.25, 0.62, 0.38, 'emil');
+    b.box(-6.55, 2.5, 2.6, 0.06, 0.5, 2.5, C.clay, 0.03).cyl(-6.55, 1.05, 1.45, 0.02, 1.46, C.dark).cyl(-6.55, 1.05, 3.75, 0.02, 1.46, C.dark);
+    { const k = canvasTexture(512, 104); k.x.fillStyle = C.clay; k.x.fillRect(0, 0, 512, 104); letter(k.x, 'Orderdesk', 256, 78, 78, '#fff', 'center'); for (const s of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(2.36, 0.46), new T.MeshLambertMaterial({ map: k.t })); m.position.set(-6.55 + s * 0.034, 2.75, 2.6); m.rotation.y = s * Math.PI / 2; scene.add(m); } }
+    S.spots.emil = { x: -7.35, z: 2.6, ry: Math.PI / 2 }; S.spots.order = [2.4, 3.9, 0.9].map(z => ({ x: -5.65, z, ry: -Math.PI / 2 }));
 
     // ---------- Kaffee-Ecke ----------
-    b.box(-13.6, 0, 3.2, 0.75, 0.9, 4.4, C.petrol, 0.04).box(-13.6, 0.9, 3.2, 0.82, 0.06, 4.5, C.oak, 0.02); block(-13.6, 3.2, 0.9, 4.5);
-    b.box(-13.65, 0.96, 2.3, 0.5, 0.5, 0.75, C.tomato, 0.07).box(-13.4, 1.12, 2.3, 0.14, 0.06, 0.6, C.steel, 0.02).cyl(-13.38, 0.98, 2.12, 0.04, 0.07, C.white).cyl(-13.38, 0.98, 2.48, 0.04, 0.07, C.white).cyl(-13.65, 1.46, 2.1, 0.07, 0.12, C.white).cyl(-13.65, 1.46, 2.32, 0.07, 0.12, C.white);
-    b.cyl(-13.6, 0.96, 3.3, 0.09, 0.26, C.dark, 0.12).box(-13.6, 0.96, 4.2, 0.4, 0.04, 0.5, C.white, 0.02).ball(-13.6, 1.05, 4.1, 0.08, C.tomato).ball(-13.5, 1.05, 4.3, 0.08, C.mustard).ball(-13.7, 1.04, 4.32, 0.07, C.leaf).box(-13.62, 0, 0.75, 0.72, 1.75, 0.7, C.white, 0.06).box(-13.25, 1.0, 0.5, 0.03, 0.4, 0.05, C.steel, 0.01); block(-13.62, 0.75, 0.8, 0.8);
-    const bar = (x, z) => { b.cyl(x, 0, z, 0.28, 0.03, C.dark).cyl(x, 0.03, z, 0.035, 0.98, C.dark).cyl(x, 1.0, z, 0.42, 0.045, C.paper, 0.42, 28); b.cyl(x + 0.16, 1.045, z + 0.1, 0.035, 0.07, C.tomato); block(x, z, 0.8, 0.8); };
+    b.box(-13.6, 0, 3.2, 0.75, 0.9, 4.4, C.olive, 0.04).box(-13.6, 0.9, 3.2, 0.82, 0.06, 4.5, C.oak, 0.02); block(-13.6, 3.2, 0.9, 4.5);
+    b.box(-13.65, 0.96, 2.3, 0.5, 0.5, 0.75, C.clay, 0.07).box(-13.4, 1.12, 2.3, 0.14, 0.06, 0.6, C.steel, 0.02).cyl(-13.38, 0.98, 2.12, 0.04, 0.07, C.white).cyl(-13.38, 0.98, 2.48, 0.04, 0.07, C.white).cyl(-13.65, 1.46, 2.1, 0.07, 0.12, C.white).cyl(-13.65, 1.46, 2.32, 0.07, 0.12, C.white);
+    b.cyl(-13.6, 0.96, 3.3, 0.09, 0.26, C.dark, 0.12).box(-13.6, 0.96, 4.2, 0.4, 0.04, 0.5, C.white, 0.02).ball(-13.6, 1.05, 4.1, 0.08, C.clay).ball(-13.5, 1.05, 4.3, 0.08, C.kraft).ball(-13.7, 1.04, 4.32, 0.07, C.leaf).box(-13.62, 0, 0.75, 0.72, 1.75, 0.7, C.white, 0.06).box(-13.25, 1.0, 0.5, 0.03, 0.4, 0.05, C.steel, 0.01); block(-13.62, 0.75, 0.8, 0.8);
+    const bar = (x, z) => { b.cyl(x, 0, z, 0.28, 0.03, C.dark).cyl(x, 0.03, z, 0.035, 0.98, C.dark).cyl(x, 1.0, z, 0.42, 0.045, C.paper, 0.42, 28); b.cyl(x + 0.16, 1.045, z + 0.1, 0.035, 0.07, C.clay); block(x, z, 0.8, 0.8); };
     bar(-11.2, 1.9); bar(-9.4, 1.0);
-    b.cyl(-10.9, 0.015, 8.4, 1.75, 0.02, C.petrol, 1.75, 40).cyl(-10.9, 0.03, 8.4, 1.35, 0.015, C.white, 1.35, 40).cyl(-10.9, 0.04, 8.4, 0.95, 0.015, C.tomato, 0.95, 40);
-    sofa(b, -13.2, 8.4, Math.PI / 2, 2.6, C.tomato); sofa(b, -10.9, 10.35, Math.PI, 2.4, C.petrolLight); b.cyl(-10.9, 0.05, 8.4, 0.05, 0.36, C.walnut).cyl(-10.9, 0.4, 8.4, 0.5, 0.05, C.oak, 0.5, 28).box(-10.95, 0.45, 8.35, 0.28, 0.02, 0.2, C.mustard, 0.004, 0.4).cyl(-10.7, 0.45, 8.6, 0.035, 0.07, C.white);
-    block(-13.2, 8.4, 1, 2.8); block(-10.9, 10.35, 2.6, 1); block(-10.9, 8.4, 0.9, 0.9); plant(b, -13.3, 10.4, 1.3, C.white, 0); block(-13.3, 10.4, 0.6, 0.6); plant(b, -13.4, 6.2, 1.05, C.petrol, 2); block(-13.4, 6.2, 0.6, 0.6); floorLamp(b, glow, -9.2, 10.4, C.mustard); block(-9.2, 10.4, 0.4, 0.4);
-    for (const z of [2.2, 3.2, 4.2]) { b.cyl(-12.2, 2.35, z, 0.17, 0.2, C.tomato, 0.06); glow.cyl(-12.2, 2.34, z, 0.15, 0.015, '#ffe2a6'); }
-    S.spots.coffee = [{ x: -11.2, z: 2.65, ry: Math.PI, cup: 1 }, { x: -9.4, z: 1.75, ry: Math.PI, cup: 1 }, { x: -10.5, z: 1.9, ry: -Math.PI / 2, cup: 1 }, { x: -12.9, z: 7.85, ry: Math.PI / 2, seat: 0.5, via: [-12.1, 7.6] }, { x: -12.9, z: 9.0, ry: Math.PI / 2, seat: 0.5, via: [-12.1, 9.3] }, { x: -11.4, z: 10.1, ry: Math.PI, seat: 0.5, via: [-11.5, 9.4] }, { x: -10.3, z: 10.1, ry: Math.PI, seat: 0.5, via: [-10.2, 9.4] }, { x: -8.7, z: 1.0, ry: -Math.PI / 2, cup: 1 }];
+    b.cyl(-10.9, 0.015, 8.4, 1.75, 0.02, C.olive, 1.75, 40).cyl(-10.9, 0.03, 8.4, 1.35, 0.015, C.white, 1.35, 40).cyl(-10.9, 0.04, 8.4, 0.95, 0.015, C.kraft, 0.95, 40);
+    sofa(b, -13.2, 8.4, Math.PI / 2, 2.8, C.heather); sofa(b, -10.9, 10.35, Math.PI, 2.6, C.sky); b.cyl(-10.9, 0.05, 8.4, 0.05, 0.36, C.walnut).cyl(-10.9, 0.4, 8.4, 0.5, 0.05, C.oak, 0.5, 28).box(-10.95, 0.45, 8.35, 0.28, 0.02, 0.2, C.kraft, 0.004, 0.4).cyl(-10.7, 0.45, 8.6, 0.035, 0.07, C.white);
+    block(-13.2, 8.4, 1, 2.8); block(-10.9, 10.35, 2.6, 1); block(-10.9, 8.4, 0.9, 0.9); plant(b, -13.3, 10.4, 1.3, C.white, 0); block(-13.3, 10.4, 0.6, 0.6); plant(b, -13.4, 6.2, 1.05, C.olive, 2); block(-13.4, 6.2, 0.6, 0.6); floorLamp(b, glow, -9.2, 10.4, C.kraft); block(-9.2, 10.4, 0.4, 0.4);
+    for (const z of [2.2, 3.2, 4.2]) { b.cyl(-12.2, 2.35, z, 0.17, 0.2, C.clay, 0.06); glow.cyl(-12.2, 2.34, z, 0.15, 0.015, '#ffe2a6'); }
+    S.spots.coffee = [{ x: -11.2, z: 2.85, ry: Math.PI, cup: 1 }, { x: -9.4, z: 1.95, ry: Math.PI, cup: 1 }, { x: -11.2, z: 0.95, ry: 0, cup: 1 }, { x: -12.9, z: 7.68, ry: Math.PI / 2, seat: 0.5, via: [-12.1, 7.6] }, { x: -12.9, z: 9.12, ry: Math.PI / 2, seat: 0.5, via: [-12.1, 9.3] }, { x: -11.6, z: 10.1, ry: Math.PI, seat: 0.5, via: [-11.5, 9.4] }, { x: -10.2, z: 10.1, ry: Math.PI, seat: 0.5, via: [-10.2, 9.4] }, { x: -8.4, z: 1.0, ry: -Math.PI / 2, cup: 1 }];
     S.spots.barista = { x: -12.95, z: 2.35, ry: -Math.PI / 2 };
 
     // ---------- Datenraum ----------
     S.racks = []; for (let i = 0; i < 5; i++) { const x = 8.35 + i * 0.98; b.box(x, 0, -10.55, 0.9, 2.3, 0.8, C.black, 0.03); S.racks.push(x); }
-    block(10.3, -10.55, 5, 0.9); b.box(13.4, 0, -10.4, 0.8, 1.1, 0.9, C.steel, 0.04).box(13.4, 1.1, -10.4, 0.6, 0.25, 0.6, C.mustard, 0.04); block(13.4, -10.4, 0.9, 1);
-    desk(b, 12.3, -7.6, -Math.PI / 2, 1.8, 0.8, C.paper, C.dark); chair(b, 13.1, -7.6, -Math.PI / 2, C.petrolLight); monitor(b, 12.15, 0.94, -7.95, Math.PI / 2 + 0.15, 0.62, 0.4, 'deniz'); monitor(b, 12.15, 0.94, -7.25, Math.PI / 2 - 0.15, 0.62, 0.4, 'deniz2'); block(12.3, -7.6, 0.9, 1.9); block(13.1, -7.6, 0.5, 0.5);
+    block(10.3, -10.55, 5, 0.9); b.box(13.4, 0, -10.4, 0.8, 1.1, 0.9, C.steel, 0.04).box(13.4, 1.1, -10.4, 0.6, 0.25, 0.6, C.kraft, 0.04); block(13.4, -10.4, 0.9, 1);
+    desk(b, 12.3, -7.6, -Math.PI / 2, 1.8, 0.8, C.paper, C.dark); chair(b, 13.1, -7.6, -Math.PI / 2, C.sky); monitor(b, 12.15, 0.94, -7.95, Math.PI / 2 + 0.15, 0.62, 0.4, 'deniz'); monitor(b, 12.15, 0.94, -7.25, Math.PI / 2 - 0.15, 0.62, 0.4, 'deniz2'); block(12.3, -7.6, 0.9, 1.9); block(13.1, -7.6, 0.5, 0.5);
     S.spots.deniz = { x: 13.1, z: -7.6, ry: -Math.PI / 2, seat: 0.5, via: [13.2, -6.4] }; S.spots.rack = { x: 9.8, z: -9.6, ry: Math.PI };
 
     // ---------- Training ----------
-    b.box(10.75, 0, 0.5, 0.62, 0.05, 3.1, C.white, 0.02); b.box(10.65, 0.4, 0.5, 0.42, 0.06, 3.0, C.white, 0.02).box(10.46, 0.5, 0.5, 0.05, 0.36, 3.0, C.white, 0.02); for (const z of [-0.8, 0.5, 1.8]) b.box(10.65, 0, z, 0.36, 0.4, 0.06, C.dark, 0.01);
-    b.add(new T.CylinderGeometry(0.95, 0.95, 3.3, 20, 1, true, Math.PI * 1.02, Math.PI * 0.42), C.petrol, 11.2, 0.72, 0.5, Math.PI / 2, 0, 0); block(10.6, 0.5, 0.9, 3.4);
-    glass.add(new T.CylinderGeometry(0.96, 0.96, 3.3, 20, 1, true, Math.PI * 0.62, Math.PI * 0.42), '#cdeeea', 11.2, 0.72, 0.5, Math.PI / 2, 0, 0);
-    S.spots.bench = [-0.65, 0.05, 0.75, 1.45].map(z => ({ x: 10.72, z, ry: Math.PI / 2, seat: 0.48, via: [11.5, z] }));
-    b.box(11.35, 0, 2.6, 0.3, 0.26, 0.3, C.mustard, 0.05).ball(11.4, 0.13, 3.2, 0.13, C.white).ball(11.0, 0.13, 3.35, 0.13, C.white);
-    for (const x of [8.75, 10.45, 12.15]) { treadmill(b, glow, x, 8.6, Math.PI); block(x, 8.6, 0.9, 1.8); }
+    b.box(10.75, 0, 1.1, 0.72, 0.05, 5.9, C.white, 0.02); b.box(10.65, 0.4, 1.1, 0.52, 0.06, 5.8, C.white, 0.02).box(10.3, 0.5, 1.1, 0.05, 0.36, 5.8, C.white, 0.02); for (const z of [-1.4, 0.3, 1.9, 3.6]) b.box(10.65, 0, z, 0.36, 0.4, 0.06, C.dark, 0.01);
+    b.add(new T.CylinderGeometry(1.1, 1.1, 5.9, 20, 1, true, Math.PI * 1.02, Math.PI * 0.42), C.sky, 11.3, 0.72, 1.1, Math.PI / 2, 0, 0); block(10.6, 1.1, 0.9, 6);
+    glass.add(new T.CylinderGeometry(1.11, 1.11, 5.9, 20, 1, true, Math.PI * 0.62, Math.PI * 0.42), '#dcecf2', 11.3, 0.72, 1.1, Math.PI / 2, 0, 0);
+    S.spots.bench = [-1.05, 0.38, 1.82, 3.25].map(z => ({ x: 10.72, z, ry: Math.PI / 2, seat: 0.48, via: [11.5, z] }));
+    b.box(9.75, 0, 2.6, 0.3, 0.26, 0.3, C.kraft, 0.05).ball(9.7, 0.13, 3.2, 0.13, C.white).ball(9.9, 0.13, 3.5, 0.13, C.white);
+    for (const x of [8.75, 10.45, 12.15]) { treadmill(b, glow, x, 8.6, Math.PI); block(x, 8.6, 1.4, 1.8); }
     S.spots.tread = [8.75, 10.45, 12.15].map(x => ({ x, z: 8.62, ry: Math.PI, lift: 0.18, via: [x, 9.95] })); S.treadScreens = [8.75, 10.45, 12.15];
-    b.box(13.6, 0, 9.6, 0.5, 0.9, 1.2, C.oak, 0.04); for (let i = 0; i < 3; i++) b.cyl(13.6, 0.9 + (i % 2) * 0.12, 9.2 + i * 0.35, 0.05, 0.26, C.dark, 0.05, 10, 0, Math.PI / 2); block(13.6, 9.6, 0.6, 1.3); plant(b, 13.4, -4.7, 1.05, C.white, 1); block(13.4, -4.7, 0.5, 0.5); plant(b, 8.1, -4.8, 0.8, C.petrol, 2); block(8.1, -4.8, 0.5, 0.5);
+    b.box(13.6, 0, 9.6, 0.5, 0.9, 1.2, C.oak, 0.04); for (let i = 0; i < 3; i++) b.cyl(13.6, 0.9 + (i % 2) * 0.12, 9.2 + i * 0.35, 0.05, 0.26, C.dark, 0.05, 10, 0, Math.PI / 2); block(13.6, 9.6, 0.6, 1.3); plant(b, 13.4, -4.7, 1.05, C.white, 1); block(13.4, -4.7, 0.5, 0.5); plant(b, 8.1, -4.8, 0.8, C.olive, 2); block(8.1, -4.8, 0.5, 0.5);
 
     // ---------- Eingang ----------
     b.box(4.4, 0.01, 10.2, 2, 0.03, 1.1, C.dark, 0.01).box(4.4, 0.02, 10.2, 1.8, 0.03, 0.9, C.brick, 0.01);
     for (const x of [3.2, 5.6]) b.box(x, 0, 11.1, 0.14, 2.35, 0.2, C.walnut, 0.02); b.box(4.4, 2.3, 11.1, 2.6, 0.14, 0.26, C.walnut, 0.02);
-    desk(b, -2.4, 9.2, Math.PI, 1.6, 0.75, C.paper, C.oak); chair(b, -2.4, 10.0, Math.PI, C.mustard); monitor(b, -2.55, 0.94, 9.05, 0.1, 0.62, 0.4, 'gina'); b.box(-1.85, 0.75, 9.2, 0.34, 0.07, 0.26, C.walnut, 0.01).box(-1.85, 0.76, 9.2, 0.3, 0.07, 0.22, C.white, 0.004); block(-2.4, 9.2, 1.7, 0.9); block(-2.4, 10, 0.5, 0.5);
+    desk(b, -2.4, 9.2, Math.PI, 1.6, 0.75, C.paper, C.oak); chair(b, -2.4, 10.0, Math.PI, C.kraft); monitor(b, -2.55, 0.94, 9.05, 0.1, 0.62, 0.4, 'gina'); b.box(-1.85, 0.75, 9.2, 0.34, 0.07, 0.26, C.walnut, 0.01).box(-1.85, 0.76, 9.2, 0.3, 0.07, 0.22, C.white, 0.004); block(-2.4, 9.2, 1.7, 0.9); block(-2.4, 10, 0.5, 0.5);
     S.spots.gina = { x: -2.4, z: 10.0, ry: Math.PI, seat: 0.5, via: [-1.5, 10.3] };
-    plant(b, 1.9, 10.2, 1.25, C.petrol, 0); block(1.9, 10.2, 0.6, 0.6); plant(b, 6.6, 10.3, 1.1, C.tomato, 2); block(6.6, 10.3, 0.6, 0.6); plant(b, -5.9, 10.3, 1.15, C.mustard, 1); block(-5.9, 10.3, 0.6, 0.6); plant(b, -6.2, -6.4, 1.1, C.white, 0); block(-6.2, -6.4, 0.6, 0.6); plant(b, 6.8, -6.5, 1.1, C.tomato, 1); block(6.8, -6.5, 0.6, 0.6);
+    plant(b, 1.9, 10.2, 1.25, C.olive, 0); block(1.9, 10.2, 0.6, 0.6); plant(b, 6.6, 10.3, 1.1, C.clay, 2); block(6.6, 10.3, 0.6, 0.6); plant(b, -5.9, 10.3, 1.15, C.kraft, 1); block(-5.9, 10.3, 0.6, 0.6); plant(b, -6.2, -6.4, 1.1, C.white, 0); block(-6.2, -6.4, 0.6, 0.6); plant(b, 6.8, -6.5, 1.1, C.clay, 1); block(6.8, -6.5, 0.6, 0.6);
     b.box(0.3, 0.4, 10.4, 1.7, 0.08, 0.45, C.oak, 0.03).box(-0.35, 0, 10.4, 0.08, 0.4, 0.4, C.walnut, 0.01).box(0.95, 0, 10.4, 0.08, 0.4, 0.4, C.walnut, 0.01); block(0.3, 10.4, 1.8, 0.6);
 
     // ---------- draußen ----------
     tree(b, -15.3, 12.4, 1.1); tree(b, 15.2, -11.6, 1.15); tree(b, 15.3, 12.3, 0.95); tree(b, 15.4, 3.5, 0.8);
-    { const k = canvasTexture(768, 150); k.x.fillStyle = C.petrolDark; k.x.fillRect(0, 0, 768, 150); letter(k.x, 'Quant-Büro', 384, 112, 122, '#fff', 'center'); b.box(0, -0.3, 13.2, 4.9, 1.05, 0.22, C.petrolDark, 0.04); const m = new T.Mesh(new T.PlaneGeometry(4.6, 0.9), new T.MeshLambertMaterial({ map: k.t })); m.position.set(0, 0.24, 13.32); scene.add(m); }
+    { const k = canvasTexture(768, 150); k.x.fillStyle = C.slate; k.x.fillRect(0, 0, 768, 150); letter(k.x, 'Quant-Büro', 384, 112, 122, '#fff', 'center'); b.box(0, -0.3, 13.2, 4.9, 1.05, 0.22, C.slate, 0.04); const m = new T.Mesh(new T.PlaneGeometry(4.6, 0.9), new T.MeshLambertMaterial({ map: k.t })); m.position.set(0, 0.24, 13.32); scene.add(m); }
     b.box(8.6, -0.02, 12.6, 2.2, 0.06, 0.5, C.oak, 0.02).box(7.8, -0.32, 12.6, 0.1, 0.34, 0.4, C.dark, 0.01).box(9.4, -0.32, 12.6, 0.1, 0.34, 0.4, C.dark, 0.01);
 
     S.lampMat = new T.MeshBasicMaterial({ vertexColors: true });
@@ -700,20 +707,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { const g = glass.mesh(new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }), false, false); g.renderOrder = 5; scene.add(g); }
 
     // ---------- Licht ----------
-    const sky = new T.HemisphereLight('#fff6e4', '#b98d63', 1), sun = new T.DirectionalLight('#fff', 2);
+    const sky = new T.HemisphereLight('#fffcf6', '#cdb89e', 1), sun = new T.DirectionalLight('#fff', 2);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
     Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 18, bottom: -18, near: 5, far: 80 }); scene.add(sky, sun, sun.target);
-    const lamps = [[-3, 3.4, -3.5], [3.7, 3.4, 0], [-3, 3.4, 4], [-11, 2.8, -7.5], [-11, 2.8, 4], [10.7, 3.2, 1.5]].map(([x, y, z]) => { const l = new T.PointLight('#ffca7a', 0, 13, 1.4); l.position.set(x, y, z); scene.add(l); return l; });
+    const lamps = [[-3, 3.4, -3.5], [3.7, 3.4, 0], [-3, 3.4, 4], [-11, 2.8, -7.5], [-11, 2.8, 4], [10.7, 3.2, 1.5]].map(([x, y, z]) => { const l = new T.PointLight('#ffcf94', 0, 13, 1.4); l.position.set(x, y, z); scene.add(l); return l; });
     const col = s => new T.Color(s), keys = [                                       // Stunde, Hintergrund, Sonne, Stärke, Himmel, Boden, Stärke, Lampen
-      [0, '#0e2f33', '#7ea3c9', 0.55, '#5d8296', '#22383a', 1.05, 1], [5, '#0e2f33', '#7ea3c9', 0.55, '#5d8296', '#22383a', 1.05, 1], [6.7, '#d9785a', '#ffb98a', 1.5, '#e8c2ae', '#6e4c40', 1.3, 0.5],
-      [8.5, '#efb53c', '#fff0d6', 2.5, '#fff8ea', '#c09468', 1.55, 0], [17.5, '#efb53c', '#fff0d6', 2.5, '#fff8ea', '#c09468', 1.55, 0], [19.8, '#de6a3c', '#ff9d5c', 1.7, '#f0bd9d', '#7a4a38', 1.3, 0.45], [21.6, '#0e2f33', '#7ea3c9', 0.55, '#5d8296', '#22383a', 1.05, 1], [24, '#0e2f33', '#7ea3c9', 0.55, '#5d8296', '#22383a', 1.05, 1],
+      [0, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [5, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [6.7, '#e3b7a0', '#ffc9a5', 1.5, '#ecd2c4', '#7a5f52', 1.3, 0.5],
+      [8.5, '#efe9dc', '#fff6ea', 2.25, '#fffcf6', '#cdb89e', 1.6, 0], [17.5, '#efe9dc', '#fff6ea', 2.25, '#fffcf6', '#cdb89e', 1.6, 0], [19.8, '#d98e6e', '#ffb083', 1.6, '#efcab4', '#80594a', 1.3, 0.45], [21.6, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1], [24, '#262624', '#9db0d0', 0.6, '#7c8296', '#3d3833', 1.05, 1],
     ].map(k => [k[0], col(k[1]), col(k[2]), k[3], col(k[4]), col(k[5]), k[6], k[7]]);
     S.setHour = hour => {
       let i = 0; while (i < keys.length - 2 && keys[i + 1][0] <= hour) i++;
       const a = keys[i], z = keys[i + 1], f = Math.min(1, Math.max(0, (hour - a[0]) / (z[0] - a[0]))), mix = (p, q) => p + (q - p) * f;
       scene.background.lerpColors(a[1], z[1], f); sun.color.lerpColors(a[2], z[2], f); sun.intensity = mix(a[3], z[3]); sky.color.lerpColors(a[4], z[4], f); sky.groundColor.lerpColors(a[5], z[5], f); sky.intensity = mix(a[6], z[6]);
       const night = mix(a[7], z[7]); S.night = night; for (const l of lamps) l.intensity = night * 14;
-      S.lampMat.color.setScalar(0.75 + night * 0.6); S.windowMat.color.lerpColors(col('#e4f4ef'), col('#174046'), night);
+      S.lampMat.color.setScalar(0.75 + night * 0.6); S.windowMat.color.lerpColors(col('#e6f0f5'), col('#34383f'), night);
       const day = Math.min(1, Math.max(0, (hour - 6) / 14)), ang = night > 0.6 ? 0.9 : -0.9 + day * 1.8;           // Sonne wandert von Osten nach Westen
       sun.position.set(-Math.sin(ang) * -24 * (night > 0.6 ? -1 : -1), 30, 20); sun.target.position.set(0, 0, 0);
     };
@@ -735,39 +742,49 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
-/* Die Figuren: Aussehen, Gelenke, Posen, Wege. Jede Figur ist ein einziges Netz mit elf Gelenken.
+/* Die Figuren: kleine Pixel-Wesen im Stil von Claude Code. Körper, Augen, Ärmchen und vier Beine folgen
+   dem Pixelraster des Vorbilds (U = ein Pixel); jede Figur hat ein eigenes Erkennungszeichen.
    Was eine Figur gerade tut, entscheidet sim.js; hier steht nur, wie es aussieht. */
 (function () {
   'use strict';
-  const T = THREE;
-  const HIPS = 0, BODY = 1, HEAD = 2, ARM = 3, FORE = 4, ARM_R = 5, FORE_R = 6, LEG = 7, SHIN = 8, LEG_R = 9, SHIN_R = 10;
-  const JOINT = [[0, 0.72, 0], [0, 0.78, 0], [0, 1.27, 0], [0.235, 1.17, 0], [0.275, 0.94, 0], [-0.235, 1.17, 0], [-0.275, 0.94, 0], [0.095, 0.7, 0], [0.1, 0.38, 0], [-0.095, 0.7, 0], [-0.1, 0.38, 0]];
-  const PARENT = [-1, HIPS, BODY, BODY, ARM, BODY, ARM_R, HIPS, LEG, HIPS, LEG_R];
-  const SKIN = ['#f6cfae', '#e9b48c', '#c98d5f', '#9a6240', '#6e432c'];
+  const T = THREE, U = 0.09, LEGS = 0.2, W = 6 * U, D = 0.3, TOP = LEGS + 8 * U, EYE = TOP - 3 * U, ARMY = LEGS + 3 * U;
+  const HIPS = 0, BODY = 1, ARM = 2, ARM_R = 3, LEG = 4, LEG_R = 5, EYES = 6, SPIN = 7;
+  const JOINT = [[0, LEGS, 0], [0, LEGS, 0], [W - 0.02, ARMY, 0.08], [0.02 - W, ARMY, 0.08], [0, LEGS + 0.03, 0.1], [0, LEGS + 0.03, 0.1], [0, EYE, D], [0, TOP, 0]];
+  const PARENT = [-1, HIPS, BODY, BODY, HIPS, HIPS, BODY, BODY];
+  const CLAY = '#d97757', EYEC = '#1a1918', INK = '#30302e', IVORY = '#faf9f5', SKY = '#6a9bcc', OLIVE = '#788c5d', GOLD = '#e8b64c', FIG = '#c46686', STONE = '#b0aea5', LEAF = '#7fa35a', RED = '#b8352f';
 
-  // Aussehen: Haut, Frisur + Farbe, Oberteil, Hose, Besonderes
+  // ---------- Bausteine für Kopfbedeckungen und Gesicht ----------
+  const glasses = (m, c = INK) => { for (const s of [1, -1]) { const x = s * 3.5 * U; m.box(x, EYE + 0.1, D + 0.02, 0.26, 0.035, 0.04, c, 0.005).box(x, EYE - 0.135, D + 0.02, 0.26, 0.035, 0.04, c, 0.005).box(x - 0.115, EYE - 0.12, D + 0.02, 0.035, 0.24, 0.04, c, 0.005).box(x + 0.115, EYE - 0.12, D + 0.02, 0.035, 0.24, 0.04, c, 0.005).box(s * (W + 0.01), EYE + 0.08, 0.1, 0.03, 0.035, 0.46, c, 0.005); } m.box(0, EYE + 0.03, D + 0.02, 0.4, 0.035, 0.04, c, 0.005); };
+  const cap = (m, c, dir = 1, c2 = c) => m.box(0, TOP - 0.03, 0, 0.84, 0.2, 0.56, c, 0.03).box(0, TOP - 0.03, dir * 0.4, 0.7, 0.05, 0.3, c2, 0.02).box(0, TOP + 0.17, 0, 0.1, 0.04, 0.1, c2, 0.01);
+  const phones = (m, c) => { m.box(0, TOP + 0.02, 0, 2 * W + 0.16, 0.07, 0.12, c, 0.02); for (const s of [1, -1]) m.box(s * (W + 0.05), EYE + 0.05, 0, 0.07, TOP - EYE + 0.02, 0.1, c, 0.02).box(s * (W + 0.06), EYE - 0.14, 0, 0.12, 0.28, 0.28, c, 0.04); };
+  const tie = (m, c) => m.box(0, LEGS + 0.27, D + 0.012, 0.11, 0.07, 0.04, c, 0.008).box(0, LEGS + 0.03, D + 0.01, 0.085, 0.25, 0.03, c, 0.008);
+  const bow = (m, c, y = LEGS + 0.2) => { for (const s of [1, -1]) m.box(s * 0.085, y, D + 0.015, 0.12, 0.13, 0.05, c, 0.015); m.box(0, y + 0.035, D + 0.03, 0.06, 0.06, 0.05, c, 0.01); };
+  const tash = (m, c) => { for (const s of [1, -1]) m.box(s * 0.09, LEGS + 0.28, D + 0.02, 0.17, 0.065, 0.05, c, 0.015).box(s * 0.185, LEGS + 0.31, D + 0.02, 0.05, 0.08, 0.05, c, 0.012); };
+  const band = (m, c, y = TOP - 0.13) => m.box(0, y, 0, 2 * W + 0.05, 0.085, 2 * D + 0.05, c, 0.012);
+
+  // Erkennungszeichen: { dress, hat = zusätzliche Höhe, small, spin }
   const LOOK = {
-    trend: { skin: 1, hair: ['long', '#4a2a1c'], top: '#e9ab34', pants: '#1c4f52', band: '#e2512e' },
-    ausbruch: { skin: 0, hair: ['buzz', '#5a3a22'], top: '#e2512e', pants: '#e2512e', stripe: '#ffffff', beard: '#5a3a22', wide: 1.12 },
-    absturz: { skin: 0, hair: ['short', '#d9a55a'], cap: '#e2512e', top: '#ffffff', pants: '#e2512e', shorts: 1 },
-    wallstreet: { skin: 0, hair: ['slick', '#8d8f8c'], top: '#23343a', pants: '#23343a', suit: '#e2512e', glasses: 1 },
-    rotation: { skin: 0, hair: ['curls', '#c4512b'], top: '#3c8a84', pants: '#3c8a84', skirt: 1, legs: 0 },
-    momentum: { skin: 1, hair: ['spiky', '#1c1a1e'], top: '#f6f2e9', pants: '#c98a24', phones: '#e2512e', small: 0.96 },
-    funding: { skin: 0, hair: ['bob', '#e6bd62'], top: '#1c6664', pants: '#1c6664', skirt: 1, legs: 0, glasses: 1 },
-    zins: { skin: 0, hair: ['bun', '#c9c9c4'], top: '#b5482f', pants: '#e6dcc8', skirt: 1, legs: 0, glasses: 1, small: 0.93 },
-    masse: { skin: 0, hair: ['bald', '#7a5a3c'], top: '#7a3a2c', pants: '#3a4a4c', moustache: '#7a5a3c', wide: 1.2, belly: 1 },
-    wetten: { skin: 4, hair: ['afro', '#241a18'], top: '#efb53c', pants: '#23343a', suit: '#f6f2e9' },
-    ki: { skin: 3, hair: ['braid', '#1d1614'], top: '#fbfaf6', pants: '#1c4f52', coat: '#fbfaf6', goggles: 1 },
-    neulinge: { skin: 2, hair: ['short', '#2b1d16'], beanie: '#e9ab34', top: '#4f8f86', pants: '#6b4630', beard: '#2b1d16' },
-    ruhe: { skin: 1, hair: ['straight', '#17171b'], top: '#e9ded0', pants: '#8fb7ae', band: '#3c8a84' },
-    umkehr: { skin: 0, hair: ['pony', '#efcf7a'], top: '#e2512e', pants: '#23343a', stripe: '#efb53c' },
-    uhrzeit: { skin: 0, hair: ['short', '#c96a2c'], top: '#f6f2e9', pants: '#3a4a4c', vest: '#3c8a84', bow: '#e2512e', glasses: 1, small: 1.07 },
-    henrik: { skin: 1, hair: ['slick', '#e8e6e0'], top: '#1c5a5a', pants: '#1c5a5a', suit: '#efb53c', small: 1.08 },
-    ruth: { skin: 2, hair: ['pixie', '#d9d9d4'], top: '#d0432a', pants: '#23343a', suit: '#f6f2e9' },
-    emil: { skin: 1, hair: ['short', '#3b2a20'], visor: '#3f9a5a', top: '#f6f2e9', pants: '#6b4630', vest: '#c98a24', moustache: '#3b2a20' },
-    deniz: { skin: 2, hair: ['short', '#1b1818'], top: '#2b3a3f', pants: '#48585a', phones: '#efb53c', beard: '#1b1818' },
-    gina: { skin: 2, hair: ['buns', '#2a1a17'], top: '#ffffff', pants: '#5b9aa0', bib: '#5b9aa0', small: 0.93 },
-    sami: { skin: 3, hair: ['short', '#1b1614'], cap: '#1c6664', back: 1, top: '#e2512e', pants: '#8a8f86', shorts: 1, small: 0.95 },
+    trend: { hat: 0.06, dress: m => { band(m, SKY); m.box(W + 0.03, TOP - 0.3, -0.1, 0.04, 0.2, 0.09, SKY, 0.01, 0, 0.3); } },
+    ausbruch: { hat: 0.34, dress: m => { m.box(0, TOP - 0.05, 0, 0.98, 0.2, 0.64, STONE, 0.04).box(0, TOP + 0.13, 0, 0.7, 0.1, 0.46, STONE, 0.04).box(0, TOP - 0.06, 0, 1.12, 0.07, 0.68, '#8a7a5c', 0.015); for (const s of [1, -1]) m.box(s * 0.55, TOP + 0.04, 0, 0.16, 0.13, 0.13, IVORY, 0.02).box(s * 0.6, TOP + 0.14, 0, 0.1, 0.2, 0.1, IVORY, 0.02); } },
+    absturz: { hat: 0.24, dress: m => { m.box(0, TOP - 0.02, 0, 0.8, 0.12, 0.54, IVORY, 0.02).box(0, TOP + 0.08, 0, 0.6, 0.13, 0.4, IVORY, 0.04).box(0, TOP - 0.025, 0, 0.82, 0.045, 0.56, SKY, 0.01); m.box(0, LEGS + 0.02, 0, 2 * W + 0.12, 0.15, 2 * D + 0.12, IVORY, 0.05); for (const s of [1, -1]) m.box(s * 0.33, LEGS + 0.01, 0, 0.17, 0.17, 2 * D + 0.14, RED, 0.05); } },
+    wallstreet: { hat: 0.48, dress: m => { m.box(0, TOP - 0.01, 0, 0.92, 0.06, 0.64, INK, 0.02).box(0, TOP + 0.03, 0, 0.58, 0.42, 0.42, INK, 0.02).box(0, TOP + 0.05, 0, 0.6, 0.08, 0.44, GOLD, 0.01); tie(m, INK); } },
+    rotation: { hat: 0.32, spin: 7, dress: m => { m.box(0, TOP - 0.02, 0, 0.72, 0.13, 0.5, SKY, 0.04).box(0.18, TOP - 0.015, 0, 0.2, 0.135, 0.515, GOLD, 0.03).box(-0.18, TOP - 0.015, 0, 0.2, 0.135, 0.515, OLIVE, 0.03).box(0, TOP + 0.1, 0, 0.05, 0.17, 0.05, INK, 0.01).on(SPIN).box(0, TOP + 0.26, 0, 0.62, 0.035, 0.11, RED, 0.015); } },
+    momentum: { hat: 0.1, dress: m => phones(m, INK) },
+    funding: { hat: 0.26, dress: m => { for (let i = 0; i < 4; i++) m.box((i % 2) * 0.03, TOP + i * 0.062, 0, 0.36, 0.052, 0.36, GOLD, 0.02); glasses(m); } },
+    zins: { hat: 0.26, small: 0.94, dress: m => { m.box(0, TOP - 0.05, -0.03, 1.02, 0.11, 0.6, '#d9d7cf', 0.05).box(0, TOP + 0.04, -0.08, 0.36, 0.22, 0.32, '#d9d7cf', 0.08); glasses(m, '#7a6a9a'); } },
+    masse: { hat: 0.26, small: 1.06, dress: m => { m.box(0, TOP - 0.01, 0, 0.94, 0.055, 0.66, '#5a4636', 0.02).box(0, TOP + 0.03, 0, 0.62, 0.21, 0.46, '#5a4636', 0.08).box(0, TOP + 0.03, 0, 0.64, 0.06, 0.48, IVORY, 0.01); tash(m, '#4a382b'); } },
+    wetten: { hat: 0.26, dress: m => { m.box(0, TOP - 0.01, 0, 1.0, 0.05, 0.7, OLIVE, 0.02).box(0, TOP + 0.03, 0, 0.62, 0.21, 0.44, OLIVE, 0.05).box(0, TOP + 0.03, 0, 0.64, 0.06, 0.46, INK, 0.01).box(0.27, TOP + 0.05, 0.2, 0.13, 0.19, 0.03, IVORY, 0.005, 0, -0.1, -0.25).box(0.27, TOP + 0.12, 0.225, 0.05, 0.05, 0.02, RED, 0.004); } },
+    ki: { hat: 0.34, dress: m => { m.box(0, TOP, 0, 0.16, 0.05, 0.16, STONE, 0.01).box(0, TOP + 0.04, 0, 0.035, 0.2, 0.035, STONE, 0.006).box(0, TOP + 0.23, 0, 0.11, 0.11, 0.11, '#7fd4a0', 0.02); band(m, INK, TOP - 0.12); for (const s of [1, -1]) m.box(s * 0.17, TOP - 0.17, D + 0.03, 0.25, 0.17, 0.08, STONE, 0.03).box(s * 0.17, TOP - 0.14, D + 0.06, 0.17, 0.11, 0.04, SKY, 0.01); } },
+    neulinge: { hat: 0.36, small: 0.92, dress: m => { m.box(0, TOP - 0.01, 0, 0.05, 0.22, 0.05, OLIVE, 0.01); for (const s of [1, -1]) m.box(s * 0.15, TOP + 0.18, 0, 0.27, 0.06, 0.18, LEAF, 0.02, 0, 0, s * 0.4); } },
+    ruhe: { hat: 0.38, dress: m => m.box(0, TOP - 0.04, 0, 0.94, 0.11, 0.62, IVORY, 0.04).box(0, TOP + 0.05, 0, 0.74, 0.12, 0.48, '#8f8cc0', 0.04).box(0.1, TOP + 0.15, 0, 0.48, 0.12, 0.34, '#8f8cc0', 0.04).box(0.27, TOP + 0.24, 0, 0.27, 0.1, 0.2, '#8f8cc0', 0.03).box(0.44, TOP + 0.17, 0, 0.14, 0.14, 0.14, IVORY, 0.04) },
+    umkehr: { hat: 0.2, dress: m => cap(m, SKY, -1, IVORY) },
+    uhrzeit: { hat: 0.42, dress: m => { m.box(0, TOP + 0.02, 0, 0.4, 0.32, 0.2, IVORY, 0.05).box(0, TOP + 0.05, 0.09, 0.3, 0.26, 0.04, '#ffffff', 0.02).box(0, TOP + 0.17, 0.118, 0.025, 0.11, 0.02, INK, 0.004).box(0.045, TOP + 0.165, 0.118, 0.09, 0.025, 0.02, INK, 0.004); for (const s of [1, -1]) m.box(s * 0.13, TOP + 0.33, 0, 0.13, 0.09, 0.13, GOLD, 0.03).box(s * 0.13, TOP - 0.01, 0, 0.05, 0.05, 0.05, GOLD, 0.01); bow(m, INK); } },
+    henrik: { hat: 0.28, small: 1.1, dress: m => { m.box(0, TOP - 0.01, 0, 0.76, 0.12, 0.5, GOLD, 0.012); for (const x of [-0.32, 0, 0.32]) for (const z of [0.2, -0.2]) m.box(x, TOP + 0.1, z, 0.11, 0.14, 0.09, GOLD, 0.012); m.box(0, TOP + 0.02, 0.25, 0.08, 0.07, 0.03, RED, 0.01).box(0.27, TOP + 0.02, 0.25, 0.07, 0.06, 0.03, SKY, 0.01).box(-0.27, TOP + 0.02, 0.25, 0.07, 0.06, 0.03, SKY, 0.01); tie(m, INK); } },
+    ruth: { hat: 0.26, dress: m => m.box(0, TOP - 0.03, 0.04, 1.02, 0.06, 0.74, '#f0c33c', 0.02).box(0, TOP + 0.01, 0, 0.86, 0.17, 0.56, '#f0c33c', 0.06).box(0, TOP + 0.05, 0, 0.14, 0.17, 0.6, '#fbe08a', 0.03).box(0, LEGS + 0.05, 0, 2 * W + 0.03, 0.08, 2 * D + 0.03, '#f0c33c', 0.01).box(0, LEGS + 0.07, 0, 2 * W + 0.04, 0.035, 2 * D + 0.04, IVORY, 0.005) },
+    emil: { hat: 0.06, dress: m => { band(m, INK, TOP - 0.1); m.box(0, TOP - 0.09, D + 0.12, 0.9, 0.04, 0.26, '#6fae7c', 0.015, 0, 0.15); tash(m, '#4a382b'); } },
+    deniz: { hat: 0.1, dress: m => { phones(m, OLIVE); m.box(W - 0.02, LEGS + 0.24, 0.24, 0.05, 0.05, 0.3, OLIVE, 0.01).box(W - 0.13, LEGS + 0.225, D + 0.07, 0.2, 0.08, 0.08, INK, 0.02); } },
+    gina: { hat: 0.2, small: 0.94, dress: m => { for (const s of [1, -1]) m.box(0.27 + s * 0.13, TOP - 0.02, 0.1, 0.18, 0.2, 0.12, FIG, 0.04, 0, 0, s * -0.2); m.box(0.27, TOP + 0.02, 0.11, 0.1, 0.1, 0.14, '#e59ab4', 0.02); } },
+    sami: { hat: 0.2, small: 0.96, dress: m => { cap(m, INK); m.box(0, LEGS - 0.01, D + 0.005, 0.72, 0.3, 0.03, IVORY, 0.01).box(0, LEGS + 0.08, D + 0.02, 0.26, 0.11, 0.02, '#d4a27f', 0.005); } },
   };
 
   class Body extends OfficeBuilder {
@@ -776,64 +793,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     on(bone) { this.bone = bone; return this; }
   }
 
-  function hair(m, style, color) {
-    const cap = (r, cut, tilt = -0.35, y = 1.55) => m.add(new T.SphereGeometry(r, 18, 10, 0, 7, 0, cut), color, 0, y, -0.012, tilt, 0, 0, 1.02, 1.04, 1.04);
-    const ball = (x, y, z, r, sy = 1, sx = 1, sz = 1) => m.ball(x, y, z, r, color, sy, sx, sz, 10);
-    if (style === 'bald') { m.add(new T.TorusGeometry(0.225, 0.045, 7, 18, Math.PI * 1.15), color, 0, 1.5, -0.01, Math.PI / 2, 0, Math.PI * 1.075); return; }
-    if (style === 'buzz') return cap(0.257, 1.45, -0.42);
-    if (style === 'afro') { ball(0, 1.74, -0.09, 0.33, 0.92, 1.1); ball(0.23, 1.6, -0.1, 0.19); ball(-0.23, 1.6, -0.1, 0.19); return; }
-    if (style === 'curls') { cap(0.262, 1.6); for (let i = 0; i < 15; i++) { const a = i * 2.4, h = 1.36 + (i % 5) * 0.09; if (Math.sin(a) > 0.45 && h < 1.62) continue; ball(Math.cos(a) * 0.235, h, Math.sin(a) * 0.2 - 0.05, 0.1); } return; }
-    if (style === 'spiky') { cap(0.262, 1.5, -0.3); for (let i = 0; i < 9; i++) { const a = i * 0.7; m.add(new T.ConeGeometry(0.075, 0.22, 6), color, Math.cos(a) * 0.14, 1.79 - (i % 2) * 0.03, Math.sin(a) * 0.14, Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); } return; }
-    if (style === 'slick') { cap(0.264, 1.55, -0.5); ball(0, 1.72, 0.08, 0.14, 0.5, 1.4, 1.2); return; }
-    if (style === 'pixie') { cap(0.268, 1.62, -0.38); ball(0.1, 1.7, 0.16, 0.1, 0.6, 1.4); return; }
-    cap(0.264, style === 'short' ? 1.52 : 1.62, style === 'short' ? -0.42 : -0.32);
-    if (style === 'short') { ball(0.1, 1.755, 0.1, 0.095, 0.7, 1.3); ball(-0.05, 1.775, 0.09, 0.1, 0.75, 1.3); ball(-0.16, 1.72, 0.06, 0.08, 0.8); ball(0.02, 1.8, -0.06, 0.13, 0.6, 1.3); }
-    if (style === 'straight' || style === 'long' || style === 'bob') ball(0, 1.725, 0.075, 0.2, 0.42, 1.12);
-    if (style === 'long' || style === 'straight') { m.box(0, 1.08, -0.17, 0.46, 0.5, 0.17, color, 0.08); ball(0.21, 1.42, -0.05, 0.11, 1.7); ball(-0.21, 1.42, -0.05, 0.11, 1.7); }
-    if (style === 'bob') { ball(0.205, 1.42, -0.03, 0.13, 1.35); ball(-0.205, 1.42, -0.03, 0.13, 1.35); m.box(0, 1.26, -0.16, 0.44, 0.34, 0.19, color, 0.08); }
-    if (style === 'bun') { ball(0, 1.8, -0.12, 0.125); ball(0.2, 1.5, -0.06, 0.09); ball(-0.2, 1.5, -0.06, 0.09); }
-    if (style === 'buns') { ball(0.19, 1.77, -0.03, 0.115); ball(-0.19, 1.77, -0.03, 0.115); }
-    if (style === 'pony') { ball(0, 1.74, -0.24, 0.1); ball(0, 1.6, -0.35, 0.095, 1.9); }
-    if (style === 'braid') { for (let i = 0; i < 6; i++) ball(0.02 * (i % 2), 1.4 - i * 0.085, -0.25 + (i > 3 ? 0.03 : 0), 0.075 - i * 0.005); }
-  }
-
   function build(look) {
-    const m = new Body(), skin = SKIN[look.skin], dark = '#2a1c18', w = look.wide || 1, shoe = look.top === look.pants && !look.suit ? '#ffffff' : '#2a2422';
-    // Kopf
-    m.on(HEAD).cyl(0, 1.2, 0, 0.065, 0.16, skin).ball(0, 1.54, 0, 0.25, skin, 1.04, 1, 0.98, 20).ball(0.245, 1.52, 0, 0.05, skin, 1.2).ball(-0.245, 1.52, 0, 0.05, skin, 1.2).ball(0, 1.5, 0.25, 0.032, skin);
-    for (const s of [1, -1]) { if (look.skin > 2) m.ball(s * 0.09, 1.555, 0.214, 0.043, '#fbf4ea', 1.2, 0.95, 0.6, 12); m.ball(s * 0.09, 1.555, look.skin > 2 ? 0.232 : 0.222, look.skin > 2 ? 0.025 : 0.03, '#1d1716', 1.25, 0.9, 0.6, 10).box(s * 0.09, 1.61, 0.225, 0.085, 0.018, 0.02, look.hair[1] === '#e8e6e0' ? '#a9a8a2' : look.hair[1], 0.008, 0, 0, s * -0.12); }
-    m.add(new T.TorusGeometry(0.055, 0.0115, 5, 10, Math.PI * 0.8), dark, 0, 1.475, 0.226, 0.16, 0, Math.PI * 1.1);
-    hair(m, ...look.hair);
-    if (look.beard) m.add(new T.SphereGeometry(0.235, 16, 8, 0, Math.PI, Math.PI * 0.56, Math.PI * 0.36), look.beard, 0, 1.55, 0.016, 0, 0, 0, 1.06, 1.04, 1.06).box(0, 1.475, 0.235, 0.1, 0.02, 0.03, look.beard, 0.01);
-    if (look.moustache) m.box(0.055, 1.478, 0.235, 0.12, 0.045, 0.05, look.moustache, 0.022, 0, 0, -0.3).box(-0.055, 1.478, 0.235, 0.12, 0.045, 0.05, look.moustache, 0.022, 0, 0, 0.3);
-    if (look.glasses) { for (const s of [1, -1]) m.add(new T.TorusGeometry(0.062, 0.0115, 6, 18), dark, s * 0.09, 1.55, 0.248).box(s * 0.205, 1.55, 0.125, 0.012, 0.014, 0.26, dark, 0.004, s * -0.36); m.box(0, 1.55, 0.255, 0.05, 0.014, 0.012, dark, 0.004); }
-    if (look.goggles) { m.add(new T.TorusGeometry(0.262, 0.02, 6, 22), dark, 0, 1.68, 0, Math.PI / 2 - 0.25); for (const s of [1, -1]) m.cyl(s * 0.08, 1.7, 0.235, 0.062, 0.05, '#efb53c', 0.062, 14, Math.PI / 2 - 0.3); }
-    if (look.band) m.add(new T.TorusGeometry(0.258, 0.026, 6, 24), look.band, 0, 1.665, -0.005, Math.PI / 2 - 0.12);
-    if (look.cap) { m.add(new T.SphereGeometry(0.278, 18, 8, 0, 7, 0, 1.4), look.cap, 0, 1.585, 0, look.back ? 0.12 : -0.12); m.box(0, 1.62, look.back ? -0.33 : 0.33, 0.3, 0.03, 0.24, look.cap, 0.014, 0, look.back ? -0.15 : 0.15); }
-    if (look.visor) { m.add(new T.TorusGeometry(0.262, 0.03, 6, 22), look.visor, 0, 1.655, 0, Math.PI / 2 - 0.1); m.box(0, 1.65, 0.33, 0.34, 0.025, 0.22, look.visor, 0.012, 0, 0.2); }
-    if (look.beanie) { m.add(new T.SphereGeometry(0.285, 18, 9, 0, 7, 0, 1.5), look.beanie, 0, 1.59, -0.015, -0.2, 0, 0, 1, 1.12, 1); m.add(new T.TorusGeometry(0.272, 0.036, 7, 22), '#f6f2e9', 0, 1.625, -0.005, Math.PI / 2 - 0.2); m.ball(0, 1.92, -0.08, 0.07, '#f6f2e9'); }
-    if (look.phones) { m.add(new T.TorusGeometry(0.283, 0.021, 6, 18, Math.PI), look.phones, 0, 1.55, -0.02); for (const s of [1, -1]) m.cyl(s * 0.275, 1.48, -0.01, 0.075, 0.06, look.phones, 0.075, 14, 0, Math.PI / 2); }
-    // Rumpf
-    m.on(BODY).box(0, 0.74, 0, 0.42 * w, 0.52, 0.27 * w, look.coat || look.top, 0.11);
-    if (look.belly) m.ball(0, 0.93, 0.06, 0.2, look.top, 1.05, 1.02 * w, 0.9);
-    if (look.suit) m.box(0, 0.84, 0.127, 0.13, 0.4, 0.03, '#fbfaf6', 0.012).box(0, 0.86, 0.143, 0.048, 0.33, 0.016, look.suit, 0.007).box(0.1, 0.83, 0.133, 0.06, 0.4, 0.024, look.top, 0.01, 0, 0, 0.17).box(-0.1, 0.83, 0.133, 0.06, 0.4, 0.024, look.top, 0.01, 0, 0, -0.17);
-    if (look.stripe) for (const s of [1, -1]) m.box(s * 0.1 * w, 0.79, 0.132 * w, 0.035, 0.4, 0.016, look.stripe, 0.006);
-    if (look.vest) m.box(0, 0.75, 0, 0.434, 0.42, 0.284, look.vest, 0.09).box(0, 0.98, 0.128, 0.1, 0.16, 0.03, '#fbfaf6', 0.01);
-    if (look.bow) for (const s of [1, -1]) m.box(s * 0.05, 1.165, 0.137, 0.075, 0.055, 0.03, look.bow, 0.014, 0, 0, s * 0.25);
-    if (look.bib) m.box(0, 0.74, 0.02, 0.33, 0.33, 0.27, look.bib, 0.05).box(0.12, 1.04, 0.0, 0.045, 0.22, 0.29, look.bib, 0.014).box(-0.12, 1.04, 0.0, 0.045, 0.22, 0.29, look.bib, 0.014).ball(0.12, 1.04, 0.15, 0.022, '#efb53c').ball(-0.12, 1.04, 0.15, 0.022, '#efb53c');
-    if (look.coat) { m.box(0, 0.8, 0.13, 0.09, 0.42, 0.02, '#1c6664', 0.008); m.on(HIPS).box(0, 0.44, -0.035, 0.44, 0.36, 0.25, look.coat, 0.07); }
-    // Becken, Rock
-    m.on(HIPS).box(0, 0.64, 0, 0.38 * w, 0.2, 0.26 * w, look.pants, 0.09);
-    if (look.skirt) m.add(new T.CylinderGeometry(0.17, 0.29, 0.36, 18), look.pants, 0, 0.6, 0);
-    // Arme und Beine
-    for (const [s, A, F, L, S] of [[1, ARM, FORE, LEG, SHIN], [-1, ARM_R, FORE_R, LEG_R, SHIN_R]]) {
-      const sleeve = look.coat || look.top, bare = look.shorts || look.stripe === '#efb53c';
-      m.on(A).ball(s * 0.235 * w, 1.17, 0, 0.082, sleeve, 1, 1, 1, 10).cyl(s * 0.258 * w, 0.93, 0, 0.062, 0.24, sleeve, 0.076, 10, 0, s * 0.14);
-      m.on(F).ball(s * 0.275 * w, 0.94, 0, 0.063, bare ? skin : sleeve, 1, 1, 1, 10).cyl(s * 0.28 * w, 0.73, 0, 0.05, 0.21, bare ? skin : sleeve, 0.062, 10).ball(s * 0.28 * w, 0.695, 0.005, 0.063, skin, 1.1, 0.9, 1, 10);
-      const leg = look.skirt ? skin : look.pants;
-      m.on(L).cyl(s * 0.1, 0.37, 0, 0.074, 0.35, leg, 0.1, 10);
-      m.on(S).ball(s * 0.1, 0.38, 0, 0.076, look.shorts ? skin : leg, 1, 1, 1, 10).cyl(s * 0.1, 0.08, 0, 0.055, 0.3, look.shorts ? skin : leg, 0.074, 10).box(s * 0.1, 0, 0.045, 0.135, 0.105, 0.27, shoe, 0.045);
-    }
+    const m = new Body();
+    m.on(BODY).box(0, LEGS, 0, 2 * W, TOP - LEGS, 2 * D, CLAY, 0.022);
+    m.on(ARM).box(W + 0.07, ARMY - U, 0.08, 0.2, 2 * U, 0.2, CLAY, 0.018); m.on(ARM_R).box(-W - 0.07, ARMY - U, 0.08, 0.2, 2 * U, 0.2, CLAY, 0.018);
+    // Vier Beine in einer Reihe; je zwei schwingen zusammen
+    for (const [bone, xs] of [[LEG, [4.5, -2.5]], [LEG_R, [2.5, -4.5]]]) for (const x of xs) m.on(bone).box(x * U, 0, 0.1, 0.115, LEGS + 0.05, 0.17, CLAY, 0.012);
+    for (const s of [1, -1]) m.on(EYES).box(s * 3.5 * U, EYE - U, D, 1.15 * U, 2 * U, 0.025, EYEC, 0.004);
+    m.on(BODY); look.dress(m);
     const g = new T.BufferGeometry(), n = m.b.length, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { si[i * 4] = m.b[i]; sw[i * 4] = 1; }
     g.setAttribute('position', new T.Float32BufferAttribute(m.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(m.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(m.c, 3));
@@ -846,51 +813,49 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   class Figure {
     constructor(key, S) {
       this.key = key; this.look = LOOK[key]; this.S = S;
-      this.bones = JOINT.map(([x, y, z], i) => { const b = new T.Bone(), p = PARENT[i]; b.position.set(x - (p < 0 ? 0 : JOINT[p][0]), y - (p < 0 ? 0 : JOINT[p][1]), z); return b; });
+      this.bones = JOINT.map(([x, y, z], i) => { const b = new T.Bone(), p = PARENT[i]; b.position.set(x - (p < 0 ? 0 : JOINT[p][0]), y - (p < 0 ? 0 : JOINT[p][1]), z - (p < 0 ? 0 : JOINT[p][2])); return b; });
       PARENT.forEach((p, i) => p >= 0 && this.bones[p].add(this.bones[i]));
       this.mesh = new T.SkinnedMesh(build(this.look), material); this.mesh.add(this.bones[0]); this.mesh.updateMatrixWorld(true); this.mesh.bind(new T.Skeleton(this.bones));
-      this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.size = 1.1 * (this.look.small || 1); this.mesh.scale.setScalar(this.size);
-      const prop = f => { const b = new OfficeBuilder(); f(b); const m = b.mesh(S.matte); m.visible = false; m.position.set(-0.005, -0.27, 0.05); this.bones[FORE_R].add(m); return m; };
-      this.cup = prop(b => b.cyl(0, -0.03, 0.03, 0.04, 0.1, '#ffffff', 0.05, 12)); this.slip = prop(b => b.box(0, 0, 0.05, 0.2, 0.012, 0.27, '#fffdf4', 0.004).box(0, 0.012, 0.09, 0.13, 0.003, 0.025, '#1c6664', 0.001).box(0, 0.012, 0.03, 0.13, 0.003, 0.02, '#c9bda6', 0.001));
+      this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.size = 1.04 * (this.look.small || 1); this.mesh.scale.setScalar(this.size); this.tall = TOP + this.look.hat;
+      const prop = f => { const b = new OfficeBuilder(); f(b); const m = b.mesh(S.matte); m.visible = false; m.position.set(-0.17, 0.09, 0.06); this.bones[ARM_R].add(m); return m; };
+      this.cup = prop(b => b.cyl(0, 0, 0, 0.055, 0.14, '#ffffff', 0.07, 12).cyl(0, 0.135, 0, 0.055, 0.01, '#5a3c28', 0.055, 12)); this.slip = prop(b => b.box(0, 0, 0, 0.03, 0.34, 0.26, '#ffffff', 0.004).box(-0.018, 0.24, 0, 0.004, 0.03, 0.18, CLAY, 0.001).box(-0.018, 0.16, 0, 0.004, 0.025, 0.18, STONE, 0.001).box(-0.018, 0.09, 0, 0.004, 0.025, 0.18, STONE, 0.001));
       this.x = 0; this.z = 0; this.ry = 0; this.y = 0; this.path = null; this.seed = [...key].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 997, 7); this.phase = this.seed / 50; this.stride = this.seed;
-      this.now = { hip: 0, lean: 0, twist: 0, nod: 0, turn: 0, tilt: 0, a: [0, 0, 0], f: 0, A: [0, 0, 0], F: 0, l: 0, s: 0, L: 0, Z: 0, bounce: 0 }; this.pose = 'stand'; this.sitting = 0;
+      this.now = { hip: 0, lean: 0, twist: 0, tilt: 0, squash: 0, eye: 1, a: [0, 0, 0], A: [0, 0, 0], l: 0, L: 0, bounce: 0 }; this.pose = 'stand';
     }
-    /** Gelenkwinkel der aktuellen Pose. a/f = linker Arm/Unterarm, A/F = rechts, l/s = linkes Bein/Schienbein, L/Z = rechts. */
+    /** Haltung der aktuellen Pose. a/A = linkes/rechtes Ärmchen [auf und ab kippen, nach vorn, heben], l/L = Beinpaare. */
     want(t) {
-      const s = Math.sin, p = this.phase, breathe = s(t * 1.7 + p) * 0.02, o = { hip: 0, lean: breathe, twist: 0, nod: 0, turn: s(t * 0.6 + p) * 0.18, tilt: 0, a: [0, 0, 0.1], f: -0.15, A: [0, 0, -0.1], F: -0.15, l: 0, s: 0, L: 0, Z: 0, bounce: 0 };
-      const sit = () => { o.hip = -0.16; o.l = o.L = -1.5; o.s = o.Z = 1.45; };
-      const u = this.stride;
+      const s = Math.sin, p = this.phase, u = this.stride, o = { hip: 0, lean: 0, twist: s(t * 0.6 + p) * 0.1, tilt: 0, squash: s(t * 1.9 + p) * 0.012, eye: 1, a: [0, 0, 0], A: [0, 0, 0], l: 0, L: 0, bounce: 0 };
+      const sit = () => { o.hip = 0.3; o.l = o.L = -1.5; }, lift = (x, y = x, fwd = 0) => { o.a = [0, -fwd, x]; o.A = [0, fwd, -y]; };
       switch (this.pose) {
-        case 'walk': case 'carry': o.l = s(u) * 0.6; o.L = -o.l; o.s = Math.max(0, -Math.cos(u)) * 0.8; o.Z = Math.max(0, Math.cos(u)) * 0.8; o.a = [-s(u) * 0.55, 0, 0.1]; o.A = [s(u) * 0.55, 0, -0.1]; o.f = o.F = -0.35; o.bounce = Math.abs(Math.cos(u)) * 0.035; o.turn = 0;
-          if (this.pose === 'carry') { o.A = [-0.75, 0, -0.05]; o.F = -0.9; } break;
-        case 'run': o.l = s(u) * 0.95; o.L = -o.l; o.s = 0.35 + Math.max(0, -Math.cos(u)) * 1.3; o.Z = 0.35 + Math.max(0, Math.cos(u)) * 1.3; o.a = [-s(u) * 0.9, 0, 0.12]; o.A = [s(u) * 0.9, 0, -0.12]; o.f = o.F = -1.6; o.lean = 0.2; o.bounce = Math.abs(Math.cos(u)) * 0.1; o.turn = 0; break;
-        case 'type': sit(); o.lean = 0.1; o.a = [-0.75 + s(t * 13 + p) * 0.05, 0.1, 0.05]; o.A = [-0.75 + s(t * 11 + p + 2) * 0.05, -0.1, -0.05]; o.f = -0.75 + s(t * 15 + p) * 0.07; o.F = -0.75 + s(t * 14 + p + 1) * 0.07; o.turn = s(t * 0.9 + p) * 0.12; o.nod = 0.06; break;
-        case 'watch': sit(); o.lean = 0.16; o.a = [-0.9, 0.35, 0]; o.f = -0.55; o.A = [-1.05, -0.35, -0.15]; o.F = -1.75; o.nod = 0.05; o.turn = s(t * 0.45 + p) * 0.35; break;
-        case 'relax': sit(); o.lean = -0.24; o.a = [-2.7, 0, 0.75]; o.f = -2.1; o.A = [-2.7, 0, -0.75]; o.F = -2.1; o.nod = -0.1; o.turn = s(t * 0.4 + p) * 0.2; break;
-        case 'slump': sit(); o.lean = 0.42; o.a = [-1.15, 0.4, 0.1]; o.f = -1.75; o.A = [-1.15, -0.4, -0.1]; o.F = -1.75; o.nod = 0.5; o.turn = s(t * 1.4 + p) * 0.12; break;
-        case 'nap': sit(); o.lean = 0.78 + breathe; o.a = [-1.45, 0.7, 0]; o.f = -1.0; o.A = [-1.45, -0.7, 0]; o.F = -1.0; o.nod = 0.35; o.turn = 0.5; break;
-        case 'sit': sit(); o.lean = 0.05 + breathe; o.a = [-0.45, 0, 0.08]; o.A = [-0.45, 0, -0.08]; o.f = o.F = -0.55; o.turn = s(t * 0.5 + p) * 0.45; break;
-        case 'sofa': sit(); o.lean = -0.18; o.a = [-0.35, 0, 0.55]; o.f = -0.35; o.A = [-0.8 - Math.max(0, s(t * 0.6 + p)) * 0.55, 0, -0.1]; o.F = -1.2 - Math.max(0, s(t * 0.6 + p)) * 0.7; o.turn = s(t * 0.4 + p) * 0.5; break;
-        case 'yeah': sit(); o.a = [-2.9 + s(t * 9) * 0.2, 0, 0.3]; o.A = [-2.9 - s(t * 9) * 0.2, 0, -0.3]; o.f = o.F = -0.3; o.nod = -0.2; o.lean = -0.05; break;
-        case 'cheer': o.a = [-2.8 + s(t * 10) * 0.25, 0, 0.35]; o.A = [-2.8 - s(t * 10) * 0.25, 0, -0.35]; o.f = o.F = -0.2; o.bounce = Math.abs(s(t * 7 + p)) * 0.2; o.nod = -0.2; break;
-        case 'sad': o.lean = 0.3; o.nod = 0.45; o.a = [0.05, 0, 0.05]; o.A = [0.05, 0, -0.05]; o.f = o.F = -0.05; o.turn = s(t * 0.8 + p) * 0.2; break;
-        case 'talk': o.a = [-0.7 + s(t * 2.3 + p) * 0.35, 0, 0.25]; o.f = -1.1 + s(t * 3.1 + p) * 0.35; o.A = [-0.25, 0, -0.15]; o.F = -0.6 + s(t * 2 + p) * 0.2; o.nod = s(t * 2.7 + p) * 0.08; break;
-        case 'present': { const k = 0.5 + 0.5 * s(t * 0.9 + p); o.A = [-1.2 - k * 1.1, 0, -0.5]; o.F = -0.3; o.a = [-0.5, 0, 0.2]; o.f = -1.0 + s(t * 2.4) * 0.3; o.turn = s(t * 0.7) * 0.5; break; }
-        case 'listen': o.a = [-0.55, 0.5, 0.05]; o.f = -1.75; o.A = [-0.5, -0.5, -0.05]; o.F = -1.75; o.nod = Math.max(0, s(t * 1.5 + p * 3)) * 0.14 - 0.1; break;
-        case 'coffee': { const k = Math.max(0, s(t * 0.7 + p)); o.A = [-0.75 - k * 0.6, 0, -0.1]; o.F = -1.1 - k * 0.95; o.nod = -k * 0.1; o.a = [-0.1, 0, 0.15]; break; }
-        case 'counter': o.lean = 0.12; o.a = [-0.95 + s(t * 6 + p) * 0.12, 0.2, 0.05]; o.f = -0.75; o.A = [-0.95 - s(t * 5 + p) * 0.12, -0.2, -0.05]; o.F = -0.75 + s(t * 7) * 0.12; o.turn = s(t * 0.8 + p) * 0.4; break;
-        case 'pull': { const k = 0.5 + 0.5 * s(t * 5); o.lean = 0.1 + k * 0.18; o.a = [-1.35 + k * 0.5, 0.15, 0]; o.A = [-1.35 + k * 0.5, -0.15, 0]; o.f = o.F = -0.35 - k * 0.5; break; }
-        case 'check': o.a = [-1.35 + s(t * 1.2 + p) * 0.5, 0, 0.15]; o.f = -0.5; o.nod = s(t * 1.1) * 0.2; o.A = [-0.5, 0, -0.1]; o.F = -1.2; break;
-        case 'wave': o.A = [-2.7, 0, -0.35 + s(t * 9) * 0.35]; o.F = -0.35; break;
+        case 'walk': case 'carry': o.l = s(u) * 0.6; o.L = -o.l; o.tilt = s(u) * 0.06; o.bounce = Math.abs(Math.cos(u)) * 0.05; o.twist = 0; lift(s(u) * 0.35, -s(u) * 0.35); if (this.pose === 'carry') o.A = [0, 0.5, -0.5]; break;
+        case 'run': o.l = s(u) * 0.95; o.L = -o.l; o.lean = 0.12; o.tilt = s(u) * 0.05; o.bounce = Math.abs(Math.cos(u)) * 0.14; o.twist = 0; lift(0.3 + s(u) * 0.5, 0.3 - s(u) * 0.5); break;
+        case 'type': sit(); o.lean = 0.07; o.a = [0, -0.75, s(t * 14 + p) * 0.35]; o.A = [0, 0.75, s(t * 12 + p + 1) * 0.35]; o.twist = s(t * 0.9 + p) * 0.06; break;
+        case 'watch': sit(); o.lean = 0.09; lift(-0.15, -0.15, 0.5); o.twist = s(t * 0.45 + p) * 0.2; break;
+        case 'relax': sit(); o.lean = -0.13; lift(0.95); o.twist = s(t * 0.4 + p) * 0.12; break;
+        case 'slump': sit(); o.lean = 0.2; o.squash = -0.07; o.eye = 0.5; lift(-0.75, -0.75, 0.3); o.twist = s(t * 1.4 + p) * 0.08; break;
+        case 'nap': sit(); o.lean = 0.16; o.squash = -0.06 + s(t * 1.3 + p) * 0.03; o.eye = 0.12; o.tilt = 0.1; o.twist = 0.15; lift(-0.6); break;
+        case 'sit': sit(); lift(-0.2); o.twist = s(t * 0.5 + p) * 0.3; break;
+        case 'sofa': sit(); o.lean = -0.1; o.a = [0, 0, 0.25]; o.A = [0, 0.8, -Math.max(0, s(t * 0.6 + p)) * 0.6]; o.twist = s(t * 0.4 + p) * 0.25; break;
+        case 'yeah': sit(); lift(1.1 + s(t * 9) * 0.25, 1.1 - s(t * 9) * 0.25); o.bounce = Math.abs(s(t * 6 + p)) * 0.07; o.tilt = s(t * 6 + p) * 0.06; break;
+        case 'cheer': lift(1.1 + s(t * 10) * 0.25, 1.1 - s(t * 10) * 0.25); o.bounce = Math.abs(s(t * 7 + p)) * 0.22; break;
+        case 'sad': o.lean = 0.12; o.eye = 0.5; o.squash = -0.06; lift(-0.8); break;
+        case 'talk': lift(0.2 + s(t * 3.1 + p) * 0.45, 0.1 + s(t * 2.3 + p) * 0.3, 0.4); o.squash = s(t * 6 + p) * 0.025; o.tilt = s(t * 1.7 + p) * 0.05; break;
+        case 'present': o.A = [0, 0.2, -0.75 - s(t * 0.9 + p) * 0.45]; o.a = [0, -0.4, s(t * 2.4) * 0.4]; o.twist = s(t * 0.7) * 0.35; o.squash = s(t * 6) * 0.025; break;
+        case 'listen': lift(-0.3, -0.3, 0.6); o.lean = -0.06; o.tilt = s(t * 0.8 + p) * 0.05; break;
+        case 'coffee': { const k = Math.max(0, s(t * 0.7 + p)); o.A = [0, 0.9, -0.1 - k * 0.65]; o.a = [0, 0, -0.25]; o.lean = -k * 0.06; break; }
+        case 'counter': o.lean = 0.07; o.a = [0, -0.7, s(t * 6 + p) * 0.4]; o.A = [0, 0.7, s(t * 5 + p) * 0.4]; o.twist = s(t * 0.8 + p) * 0.25; break;
+        case 'pull': { const k = 0.5 + 0.5 * s(t * 5); o.lean = 0.12 - k * 0.24; lift(0.5 - k * 0.5, 0.5 - k * 0.5, 1); break; }
+        case 'check': o.a = [0, -0.5, 0.5 + s(t * 1.2 + p) * 0.4]; o.A = [0, 0.5, 0.1]; o.lean = -0.05 + s(t * 1.1) * 0.05; break;
+        case 'wave': o.A = [0, 0, -0.95 + s(t * 9) * 0.35]; break;
       }
+      if (o.eye === 1 && (t * 0.31 + p) % 1 < 0.035) o.eye = 0.08;                // blinzeln
       return o;
     }
     update(dt, t, still) {
-      const k = still ? 1 : 1 - Math.exp(-dt * 11), n = this.now, o = this.want(still ? this.phase : t), mix = (a, b) => a + (b - a) * k;
-      for (const q in o) if (Array.isArray(o[q])) for (let i = 0; i < 3; i++) n[q][i] = mix(n[q][i], o[q][i]); else n[q] = mix(n[q], o[q]);
-      const b = this.bones, set = (i, x, y, z) => b[i].rotation.set(x, y, z);
-      b[HIPS].position.y = JOINT[0][1] + n.hip + n.bounce; set(BODY, n.lean, n.twist, 0); set(HEAD, n.nod - n.lean * 0.6, n.turn, n.tilt);
-      set(ARM, ...n.a); set(FORE, n.f, 0, 0); set(ARM_R, ...n.A); set(FORE_R, n.F, 0, 0); set(LEG, n.l, 0, 0); set(SHIN, n.s, 0, 0); set(LEG_R, n.L, 0, 0); set(SHIN_R, n.Z, 0, 0);
+      const k = still ? 1 : 1 - Math.exp(-dt * 11), n = this.now, o = this.want(still ? this.phase : t), mix = (a, b) => a + (b - a) * k; if (still && o.eye === 0.08) o.eye = 1;
+      for (const q in o) if (Array.isArray(o[q])) for (let i = 0; i < 3; i++) n[q][i] = mix(n[q][i], o[q][i]); else n[q] = q === 'eye' ? n[q] + (o[q] - n[q]) * Math.min(1, k * 2.5) : mix(n[q], o[q]);
+      const b = this.bones; b[HIPS].position.y = JOINT[HIPS][1] + n.hip + n.bounce; b[BODY].rotation.set(n.lean, n.twist, n.tilt); b[BODY].scale.set(1 - n.squash * 0.5, 1 + n.squash, 1 - n.squash * 0.5);
+      b[ARM].rotation.set(...n.a); b[ARM_R].rotation.set(...n.A); b[LEG].rotation.x = n.l; b[LEG_R].rotation.x = n.L; b[EYES].scale.y = n.eye; if (this.look.spin) b[SPIN].rotation.y = still ? 0.5 : t * this.look.spin;
       this.mesh.position.set(this.x, this.y, this.z); this.mesh.rotation.y = this.ry;
       this.cup.visible = this.pose === 'coffee' || this.pose === 'sofa'; this.slip.visible = this.pose === 'carry';
     }
@@ -922,7 +887,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   }
 
-  window.OfficePeople = { Figure, Walkways, LOOK, HEAD };
+  window.OfficePeople = { Figure, Walkways, LOOK };
 })();
 
 </script>
@@ -945,7 +910,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.by = Object.fromEntries(this.people.map(p => [p.key, p]));
       const body = new T.BoxGeometry(1, 1, 1), mat = () => new T.MeshBasicMaterial({ toneMapped: false });
       this.candle = new T.InstancedMesh(body, mat(), 45); this.candle.frustumCulled = false; S.scene.add(this.candle);
-      this.ring = new T.Mesh(new T.RingGeometry(0.46, 0.58, 40), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; S.scene.add(this.ring);
+      this.ring = new T.Mesh(new T.RingGeometry(0.8, 0.94, 44), new T.MeshBasicMaterial({ color: '#4f86c0', transparent: true, opacity: 0.95, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; S.scene.add(this.ring);
       this.hover = this.ring.clone(); this.hover.material = this.ring.material.clone(); this.hover.material.opacity = 0.5; S.scene.add(this.hover);
       this.starts = M.starts; this.quarters = this.starts.filter((h, i) => i % 3 === 0);
       this.lever = 0;
@@ -1045,7 +1010,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (const p of this.people) if (p.worker) {
         const o = M.orders(p.worker, a, b); if (!o.length) continue; let top = o[0]; for (const x of o) if (Math.abs(x.usd) > Math.abs(top.usd)) top = x; this.busy = this.time;
         this.on.order?.(p, top, o.length);
-        const free = this.S.spots.order.findIndex((_, i) => !this.taken.get('order' + i));
+        const free = this.S.spots.order.findIndex((_, i) => !this.taken.get('order' + i) && !this.people.some(q => q.task?.wish.kind === 'order' && q.task.wish.i === i));
         if (m.walk && !phase && !p.task && !p.path && free >= 0 && p.at === 'desk' && this.time - p.order > (this.mode === 'watch' ? 16 : 7)) { p.order = this.time; p.task = { wish: { kind: 'order', i: free, pose: 'talk', text: `Bringt Emil ${o.length === 1 ? 'einen Auftrag' : o.length + ' Aufträge'}.` }, until: this.time + 14, stay: 1.4 }; }
       }
       for (const [h, from, to] of M.D.ruth.brake) if (h > a && h <= b) { this.on.brake?.(h, from, to); const r = this.by.ruth; if (m.walk) r.task = { wish: { kind: 'lever', pose: 'pull', text: to < from ? 'Zieht die Bremse an.' : 'Löst die Bremse.' }, until: this.time + 9, stay: 2.2 }; }
@@ -1056,15 +1021,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     /** Kerze über dem Kopf: Tagesgewinn als Körper, Tief und Hoch des Tages als Docht. */
     candles(h) {
-      const m = this._m ||= new T.Matrix4(), c = this._c ||= { up: new T.Color('#2fd07c'), down: new T.Color('#ff4d2e'), upQuiet: new T.Color('#a7cbb4'), downQuiet: new T.Color('#d3a698'), line: new T.Color('#ffffff'), wick: new T.Color('#fff8e6') };
+      const m = this._m ||= new T.Matrix4(), c = this._c ||= { up: new T.Color('#2f9e5f'), down: new T.Color('#c8262f'), upQuiet: new T.Color('#8fb89d'), downQuiet: new T.Color('#c99a9a'), line: new T.Color(), wick: new T.Color(), day: new T.Color('#3d3d3a'), night: new T.Color('#faf9f5') };
+      c.wick.copy(c.line.lerpColors(c.day, c.night, this.S.night > 0.4 ? 1 : 0));
       // Die Kerzen schauen immer in die Kamera, sonst sieht man von oben nur ihren Deckel
       const cam = this.S.camera, up = this._up ||= new T.Vector3(); up.set(0, 1, 0).applyQuaternion(cam.quaternion); let n = 0;
       const put = (p, base, y, w, t, color, deep) => { m.compose(this._at ||= new T.Vector3(), cam.quaternion, this._s ||= new T.Vector3()); this._at.set(p.x + up.x * y, base + up.y * y, p.z + up.z * y); this._s.set(w, Math.max(t, 0.001), deep); m.compose(this._at, cam.quaternion, this._s); this.candle.setMatrixAt(n, m); this.candle.setColorAt(n++, color); };
       for (const p of this.people) if (p.worker) {
-        const d = this.M.today(p.worker, h), k = x => Math.max(-1.1, Math.min(1.1, x / d.usual * 0.6)), base = p.y + (p.now.hip + p.now.bounce + 2.0) * p.size + (p.key === 'neulinge' || p.key === 'wetten' ? 0.62 : 0.5) - (p.pose === 'nap' || p.pose === 'slump' ? 0.25 : 0), b = k(d.now), lo = k(d.low), hi = k(d.high);
-        p.top = base + Math.max(0.05, hi); p.head = base - 0.5; p.day = d; put(p, base, (lo + hi) / 2, 0.04, hi - lo, c.wick, 0.02); put(p, base, 0, 0.34, 0.03, c.line, 0.06);
+        const d = this.M.today(p.worker, h), k = x => Math.max(-1.1, Math.min(1.1, x / d.usual * 0.6)), base = p.y + (p.now.hip + p.now.bounce + p.tall) * p.size + 0.42, b = k(d.now), lo = k(d.low), hi = k(d.high);
+        p.top = base + Math.max(0.05, hi); p.head = base - 0.42; p.day = d; put(p, base, (lo + hi) / 2, 0.04, hi - lo, c.wick, 0.02); put(p, base, 0, 0.34, 0.03, c.line, 0.06);
         if (Math.abs(b) > 0.012) put(p, base, b / 2, 0.2, Math.abs(b), b > 0 ? (d.practice ? c.upQuiet : c.up) : d.practice ? c.downQuiet : c.down, 0.04);
-      } else p.head = p.top = p.y + (p.now.hip + p.now.bounce + 2.0) * p.size;
+      } else p.head = p.top = p.y + (p.now.hip + p.now.bounce + p.tall) * p.size;
       this.candle.count = n; this.candle.instanceMatrix.needsUpdate = true; if (this.candle.instanceColor) this.candle.instanceColor.needsUpdate = true;
     }
     mark(ring, p) { ring.visible = !!p; if (p) ring.position.set(p.x, 0.045 + p.y, p.z); }
@@ -1078,12 +1044,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 /* Alles, was im Büro leuchtet: Großbildschirm, Monitore, Server. Gezeigt werden dieselben Zahlen wie in den Akten. */
 (function () {
   'use strict';
-  const T = THREE, FONT = '"Sofia Sans Condensed", "Arial Narrow", sans-serif';
-  const INK = '#0b2022', TEXT = '#f4efe2', SOFT = '#8fb0ab', UP = '#4fd992', DOWN = '#ff7d5c', LINE = '#f4efe2', GOLD = '#efb53c';
+  const T = THREE, FONT = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+  const INK = '#1f1e1d', TEXT = '#faf9f5', SOFT = '#b0aea5', UP = '#7fcf95', DOWN = '#ff7f7f', GOLD = '#e08a6a';
 
   window.OfficeScreens = function (S, M, sim) {
     const { usd, gain, pct, pctGain, num } = M.fmt, mats = [];
-    const text = (x, s, px, py, size, color, align = 'left', weight = 700) => { x.fillStyle = color; x.font = `${weight} ${size}px ${FONT}`; x.textAlign = align; x.fillText(s, px, py); return x.measureText(s).width; };
+    const text = (x, s, px, py, size, color, align = 'left', weight = 700) => { x.fillStyle = color; x.font = `${weight} ${size * 0.8}px ${FONT}`; x.textAlign = align; x.fillText(s, px, py); return x.measureText(s).width; };
     const curve = (x, f, n, X, Y, W, H, color, width, lo, hi, fill) => {
       x.beginPath(); for (let i = 0; i < n; i++) { const px = X + W * i / Math.max(1, n - 1), py = Y + H - H * (f(i) - lo) / (hi - lo || 1); i ? x.lineTo(px, py) : x.moveTo(px, py); }
       x.strokeStyle = color; x.lineWidth = width; x.lineJoin = 'round'; x.stroke(); if (fill) { x.lineTo(X + W, Y + H); x.lineTo(X, Y + H); x.closePath(); x.fillStyle = fill; x.fill(); }
@@ -1101,10 +1067,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       text(x, `${gain(day)} heute`, 44, 204, 40, day >= 0 ? UP : DOWN); text(x, `${pctGain(e / M.cap - 1)} seit Januar 2026`, 44, 252, 34, TEXT);
       const L = 500, R = W - 40, top = 40, bot = 300, end = Math.max(24 * 7, h), at = i => M.equity(end * i / (n - 1)) / M.cap, bt = i => M.bitcoin(end * i / (n - 1)), [lo, hi] = range([at, bt, () => 1], n), Y = v => bot - (bot - top) * (v - lo) / (hi - lo);
       x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 2; x.setLineDash([6, 8]); x.beginPath(); x.moveTo(L, Y(1)); x.lineTo(R - 150, Y(1)); x.stroke(); x.setLineDash([]);
-      const shownTo = n; curve(x, bt, shownTo, L, top, R - 150 - L, bot - top, '#6f918d', 4, lo, hi); curve(x, at, shownTo, L, top, R - 150 - L, bot - top, GOLD, 6, lo, hi);
+      const shownTo = n; curve(x, bt, shownTo, L, top, R - 150 - L, bot - top, '#8a8880', 4, lo, hi); curve(x, at, shownTo, L, top, R - 150 - L, bot - top, GOLD, 6, lo, hi);
       let ya = Y(at(n - 1)), yb = Y(bt(n - 1)); if (Math.abs(ya - yb) < 34) { const m = (ya + yb) / 2, s = ya <= yb ? 17 : -17; ya = m - s; yb = m + s; }
       text(x, 'Team', R - 138, ya + 11, 32, GOLD); text(x, 'Bitcoin', R - 138, yb + 11, 32, SOFT);
-      x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 326, W, 106); text(x, live || M.long(h) + ', ' + M.time(h), 44, 394, 40, TEXT, 'left', 700); wall.t.needsUpdate = true;
+      x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 326, W, 106); text(x, '>', 44, 394, 40, GOLD, 'left', 800); text(x, live || M.long(h) + ', ' + M.time(h), 84, 394, 40, TEXT, 'left', 700); wall.t.needsUpdate = true;
     }
 
     // ---------- Monitore: ein gemeinsames Bild mit 24 Feldern ----------
@@ -1116,11 +1082,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const draw = {
       worker(x, w, h) {
         const bench = M.benched(w, h) && w.practiceTotal, s = bench ? w.practiceTotal : w.total, d = M.today(w, h), n = 60, from = Math.max(0, h - 24 * 30), f = i => { const q = Math.floor(from + (h - from) * i / (n - 1)); return q < 1 ? 0 : s[Math.min(q, M.T) - 1]; }, [lo, hi] = range([f], n);
-        curve(x, f, n, 14, 74, 228, 66, d.now >= 0 ? UP : DOWN, 4, lo, hi, d.now >= 0 ? 'rgba(79,217,146,.16)' : 'rgba(255,125,92,.16)');
+        curve(x, f, n, 14, 74, 228, 66, d.now >= 0 ? UP : DOWN, 4, lo, hi, d.now >= 0 ? 'rgba(127,207,149,.16)' : 'rgba(255,127,127,.16)');
         const o = M.open(w, h)[0]; text(x, bench ? 'Übung' : o ? o.t.name : 'Pause', 14, 34, 28, TEXT, 'left', 800); text(x, gain(d.now), 242, 34, 28, d.now >= 0 ? UP : DOWN, 'right', 800);
         if (o && !bench) text(x, o.t.w.pair ? 'Zinsgeschäft' : o.t.side > 0 ? 'setzt auf steigend' : 'setzt auf fallend', 14, 60, 20, SOFT);
       },
-      henrik(x, h) { text(x, 'Budgets', 14, 32, 26, TEXT, 'left', 800); const b = M.workers.map(w => M.alloc(w, h)), top = Math.max(...b, 0.01); b.forEach((v, i) => { x.fillStyle = v ? GOLD : '#35585a'; const q = Math.max(3, 96 * v / top); x.fillRect(14 + i * 15.4, 146 - q, 11, q); }); },
+      henrik(x, h) { text(x, 'Budgets', 14, 32, 26, TEXT, 'left', 800); const b = M.workers.map(w => M.alloc(w, h)), top = Math.max(...b, 0.01); b.forEach((v, i) => { x.fillStyle = v ? GOLD : '#4a4945'; const q = Math.max(3, 96 * v / top); x.fillRect(14 + i * 15.4, 146 - q, 11, q); }); },
       ruth(x, h) { const b = M.brake(h); text(x, 'Bremse', 14, 32, 26, TEXT, 'left', 800); text(x, pct(b, 0), 128, 112, 70, b >= 0.95 ? UP : b >= 0.6 ? GOLD : DOWN, 'center', 800); text(x, 'der normalen Größe', 128, 142, 21, SOFT, 'center'); },
       ruth2(x, h) { const n = 70, f = i => M.drawdown(h * i / (n - 1)); text(x, 'Rückgang', 14, 32, 26, TEXT, 'left', 800); text(x, pct(M.drawdown(h)), 242, 32, 26, DOWN, 'right', 800); curve(x, f, n, 14, 46, 228, 100, DOWN, 4, Math.min(-0.03, range([f], n)[0]), 0); },
       emil(x) { text(x, 'Aufträge', 14, 32, 26, TEXT, 'left', 800); last.slice(-4).forEach((o, i) => { text(x, o.t.name, 14, 62 + i * 27, 22, TEXT); text(x, gain(o.usd), 242, 62 + i * 27, 22, o.usd > 0 ? UP : DOWN, 'right'); }); },
@@ -1130,12 +1096,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       sami(x, h) { const stop = h >= M.sami.stop, n = 60, e = Math.min(h, M.sami.end), f = i => M.sami.equity(e * i / (n - 1)); text(x, stop ? 'Gestoppt' : 'Scalper', 14, 34, 28, stop ? DOWN : TEXT, 'left', 800); text(x, usd(M.sami.equity(h)), 242, 34, 26, TEXT, 'right', 800); const [lo, hi] = range([f], n); curve(x, f, n, 14, 56, 228, 88, stop ? DOWN : GOLD, 4, lo, hi); },
     };
     function drawMonitor(i, h) {
-      const { key } = S.monitors[i], x = atlas.x; x.save(); x.beginPath(); x.rect(i % COL * CW, Math.floor(i / COL) * CH, CW, CH); x.clip(); x.translate(i % COL * CW, Math.floor(i / COL) * CH); x.fillStyle = '#0e282b'; x.fillRect(0, 0, CW, CH);
+      const { key } = S.monitors[i], x = atlas.x; x.save(); x.beginPath(); x.rect(i % COL * CW, Math.floor(i / COL) * CH, CW, CH); x.clip(); x.translate(i % COL * CW, Math.floor(i / COL) * CH); x.fillStyle = '#262624'; x.fillRect(0, 0, CW, CH);
       const w = M.byKey[key]; w ? draw.worker(x, w, h) : draw[key]?.(x, h); x.restore();
     }
 
     // ---------- Server ----------
-    const lamps = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ toneMapped: false }), S.racks.length * 48); let li = 0; const m4 = new T.Matrix4(), cols = ['#4fd992', '#efb53c', '#1d3a3a', '#1d3a3a', '#f4efe2', '#4fd992'].map(c => new T.Color(c));
+    const lamps = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ toneMapped: false }), S.racks.length * 48); let li = 0; const m4 = new T.Matrix4(), cols = ['#7fcf95', '#e08a6a', '#3d3d3a', '#3d3d3a', '#faf9f5', '#7fcf95'].map(c => new T.Color(c));
     for (const rx of S.racks) for (let r = 0; r < 12; r++) for (let c = 0; c < 4; c++) { m4.makeScale(c === 0 ? 0.3 : 0.05, 0.035, 0.02); m4.setPosition(rx - 0.2 + (c ? 0.2 + c * 0.1 : 0), 0.3 + r * 0.155, -10.14); lamps.setMatrixAt(li, m4); lamps.setColorAt(li++, cols[c ? (r + c) % 6 : 2]); }
     S.scene.add(lamps); let blink = 0, turn = 0, wait = 0, soon = 0;
     return {
@@ -1361,9 +1327,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const $ = id => document.getElementById(id), { h, el } = OfficeCharts, { usd, gain, pct, pctGain } = OfficeModel.fmt;
   const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, hot = window.claude?.hot;
   const ROOMS = [
-    { name: 'Trend', color: '#d2472a', ink: '#ffffff', who: ['trend', 'ausbruch', 'momentum', 'rotation'] }, { name: 'Gegenseite', color: '#e9ab34', ink: '#14302f', who: ['absturz', 'masse', 'wetten', 'umkehr'] },
-    { name: 'Zinsen und Stimmung', color: '#2c7a74', ink: '#ffffff', who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', color: '#dccba8', ink: '#14302f', who: ['ki', 'neulinge', 'uhrzeit'] },
-    { name: 'Belegschaft', color: '#2f4750', ink: '#ffffff', who: ['henrik', 'ruth', 'emil', 'deniz', 'gina', 'sami'] },
+    { name: 'Trend', color: '#bcd1ca', ink: '#1f1e1d', who: ['trend', 'ausbruch', 'momentum', 'rotation'] }, { name: 'Gegenseite', color: '#ebdbbc', ink: '#1f1e1d', who: ['absturz', 'masse', 'wetten', 'umkehr'] },
+    { name: 'Zinsen und Stimmung', color: '#b9cde3', ink: '#1f1e1d', who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', color: '#cbcadb', ink: '#1f1e1d', who: ['ki', 'neulinge', 'uhrzeit'] },
+    { name: 'Belegschaft', color: '#3d3d3a', ink: '#faf9f5', who: ['henrik', 'ruth', 'emil', 'deniz', 'gina', 'sami'] },
   ];
   const SPEEDS = [['watch', 'Zuschauen'], ['fast', 'Schnell'], ['lapse', 'Zeitraffer']];
   const PLACES = [[-13.6, 1.7, -1, 'ruth'], [-13.6, 1.2, -3.4, 'ruth'], [-6.55, 2.75, 2.6, 'emil'], [8.6, 1.3, -10.3, 'deniz'], [10.3, 1.3, -10.3, 'deniz'], [12, 1.3, -10.3, 'deniz'], [-2.4, 1, 9.2, 'gina']];
@@ -1399,10 +1365,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; fit(m) ? hi = m : lo = m; } fit(hi); g.d = hi; S.cam.shiftGoal = [S.w / 2 - (r.x0 + r.x1) / 2 + (box[0] + box[1]) / 2, S.h / 2 - (r.y0 + r.y1) / 2 + (box[2] + box[3]) / 2]; S.cam.far = hi; if (now) S.moveCamera(0, true);
   }
   const nearest = (a, b) => a + Math.round((b - a) / (2 * Math.PI)) * 2 * Math.PI;
-  function focus() {
+  function focus(face) {                                                    // face: Kamera nach vorn drehen, damit man das Gesicht sieht
     if (!S) return; stage(); const r = free(), g = S.cam.goal; S.cam.shiftGoal = [S.w / 2 - (r.x0 + r.x1) / 2, S.h / 2 - (r.y0 + r.y1) / 2 - 10];
     if (state.who === 'team') { follow = false; Object.assign(g, { x: 0.3, z: -8.5, az: nearest(0.18, g.az), el: 0.4, d: Math.max(17, 9.6 * (S.w / (r.x1 - r.x0)) / Math.tan(0.2094) / S.camera.aspect * 0.55) }); }
-    else if (state.who) { follow = true; g.el = 0.62; g.d = Math.max(13, Math.min(24, (small() ? 4.7 : 6.4) * S.h / (r.y1 - r.y0) / 2 / Math.tan(0.2094))); }
+    else if (state.who) { follow = true; const p = sim.by[state.who]; if (face && p) g.az = nearest(p.ry + 0.5, g.az); g.el = 0.62; g.d = Math.max(13, Math.min(24, (small() ? 4.7 : 6.4) * S.h / (r.y1 - r.y0) / 2 / Math.tan(0.2094))); }
   }
 
   // ---------- Auswahl und Akte ----------
@@ -1411,10 +1377,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const back = !key ? state.who : null; state.who = key || null; state.trade = null; state.more = false; state.count = 30; state.sort = 'new';
     $('file').hidden = !key; document.body.classList.toggle('open', !!key); for (const b of document.querySelectorAll('.person')) b.setAttribute('aria-pressed', b.dataset.key === key);
     if (!key) { overview(); try { history.replaceState(null, '', location.pathname + location.search); } catch { /* im Rahmen gesperrt */ } const b = back && document.querySelector(`.person[data-key="${back}"]`); (b || $('account')).focus({ preventScroll: true }); dirty = true; return; }
-    const tabs = panel.tabs(key); state.tab = tabs.some(t => t[0] === tab) ? tab : tabs[0][0]; const room = ROOMS.find(r => r.who.includes(key)) || { color: '#14302f', ink: '#ffffff' };
+    const tabs = panel.tabs(key); state.tab = tabs.some(t => t[0] === tab) ? tab : tabs[0][0]; const room = ROOMS.find(r => r.who.includes(key)) || { color: '#3d3d3a', ink: '#faf9f5' };
     $('file').style.setProperty('--cover', room.color); $('file').style.setProperty('--cover-ink', room.ink); $('who').textContent = panel.name(key); $('job').textContent = panel.job(key);
-    const f = $('face'), x = f.getContext('2d'); x.clearRect(0, 0, 320, 320); f.hidden = !faces[key]; if (faces[key]) x.drawImage(faces[key], 50, 26, 220, 220, 0, 0, 320, 320); $('cover').style.paddingLeft = faces[key] ? '' : '18px';
-    drawTabs(); focus(); redraw(true); $('page').scrollTop = 0; document.querySelector(`.person[data-key="${key}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: quiet ? 'auto' : 'smooth' });
+    const f = $('face'), x = f.getContext('2d'); x.clearRect(0, 0, 320, 320); f.hidden = !faces[key]; if (faces[key]) x.drawImage(faces[key], 0, 0); $('cover').style.paddingLeft = faces[key] ? '' : '18px';
+    drawTabs(); focus(true); redraw(true); $('page').scrollTop = 0; document.querySelector(`.person[data-key="${key}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: quiet ? 'auto' : 'smooth' });
     try { history.replaceState(null, '', '#' + panel.name(key).toLowerCase()); } catch { /* im Rahmen gesperrt */ }
   }
   function drawTabs() {
@@ -1431,13 +1397,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // ---------- Leiste ----------
   const faces = {};
   function portraits() {
-    const T = THREE, cam = new T.PerspectiveCamera(23, 1, 0.1, 40), sc = new T.Scene(); sc.add(new T.HemisphereLight('#fff8ea', '#c09468', 1.7)); const sun = new T.DirectionalLight('#fff0d6', 2.4); sun.position.set(-3, 6, 7); sc.add(sun);
+    const T = THREE, cam = new T.PerspectiveCamera(24.5, 1, 0.1, 40), sc = new T.Scene(); sc.add(new T.HemisphereLight('#fffcf6', '#cdb89e', 1.9)); const sun = new T.DirectionalLight('#fff6ea', 2.2); sun.position.set(-3, 6, 7); sc.add(sun);
     S.renderer.setPixelRatio(1); S.renderer.setSize(320, 320, false); S.renderer.shadowMap.autoUpdate = false;
-    for (const p of sim.people) { const room = ROOMS.find(r => r.who.includes(p.key)); sc.background = new T.Color(room.color); const old = [p.x, p.y, p.z, p.ry, p.pose]; p.x = p.y = p.z = 0; p.ry = 0.12; p.pose = 'stand'; p.update(1, 0, true); sc.add(p.mesh); cam.position.set(1.0, 1.9, 4.6); cam.lookAt(0, 1.44 * p.size / 1.1, 0); S.renderer.render(sc, cam); const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(S.renderer.domElement, 0, 0, 320, 320); faces[p.key] = c; [p.x, p.y, p.z, p.ry, p.pose] = old; S.scene.add(p.mesh); }
+    for (const p of sim.people) { const room = ROOMS.find(r => r.who.includes(p.key)); sc.background = new T.Color(room.color); const old = [p.x, p.y, p.z, p.ry, p.pose]; p.x = p.y = p.z = 0; p.ry = 0.12; p.pose = 'stand'; p.update(1, 0, true); sc.add(p.mesh); cam.position.set(0.9, 1.35, 4.1); cam.lookAt(0, 0.7, 0); S.renderer.render(sc, cam); const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(S.renderer.domElement, 0, 0, 320, 320); faces[p.key] = c; [p.x, p.y, p.z, p.ry, p.pose] = old; S.scene.add(p.mesh); }
     S.renderer.shadowMap.autoUpdate = true; S.w = 0;
   }
   function drawStaff() {
-    for (const r of ROOMS) { const row = h('div'); for (const key of r.who) { const c = h('canvas'); c.width = c.height = 84; if (faces[key]) c.getContext('2d').drawImage(faces[key], 82, 32, 156, 156, 0, 0, 84, 84); else c.style.background = r.color; const b = h('button', 'person', c, h('b', '', panel.name(key)), h('span')); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', false); b.title = panel.job(key); b.onclick = () => state.who === key ? select(null) : select(key); row.append(b); } $('staff').append(h('section', '', h('h2', '', r.name), row)); }
+    for (const r of ROOMS) { const row = h('div'); for (const key of r.who) { const c = h('canvas'); c.width = c.height = 84; if (faces[key]) c.getContext('2d').drawImage(faces[key], 0, 0, 84, 84); else c.style.background = r.color; const b = h('button', 'person', c, h('b', '', panel.name(key)), h('span')); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', false); b.title = panel.job(key); b.onclick = () => state.who === key ? select(null) : select(key); row.append(b); } $('staff').append(h('section', '', h('h2', '', r.name), row)); }
   }
   function drawTrack() {
     const T = M.T, n = Math.floor(T / 24), v = [...Array(n + 1)].map((_, i) => M.equity(i * 24)), lo = Math.min(...v, M.equity(T)), hi = Math.max(...v, M.equity(T)), X = i => 1000 * i * 24 / T, Y = q => 40 - 36 * (q - lo) / (hi - lo), d = v.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join('') + (T % 24 ? `L1000 ${Y(M.equity(T)).toFixed(1)}` : ''), svg = $('curve'); svg.setAttribute('viewBox', '0 0 1000 42');
@@ -1474,7 +1440,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // ---------- Zeigen und Klicken ----------
   let hovered = null; const canvas = $('world'), fingers = new Map();
   function pick(x, y, reach) {
-    let best = null, d = reach; for (const p of sim.people) { const a = spot(p.x, p.y + 0.1, p.z), b = spot(p.x, p.head ?? 2, p.z), len = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / len)), q = Math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) - Math.sqrt(len) * 0.16; if (q < d) { d = q; best = p; } } if (best) return best.key;
+    let best = null, d = reach; for (const p of sim.people) { const a = spot(p.x, p.y + 0.1, p.z), b = spot(p.x, p.head ?? 2, p.z), len = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / len)), q = Math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) - Math.sqrt(len) * 0.45; if (q < d) { d = q; best = p; } } if (best) return best.key;
     const c = new THREE.Vector2(x / S.w * 2 - 1, 1 - y / S.h * 2), ray = pick.ray ||= new THREE.Raycaster(); ray.setFromCamera(c, S.camera); if (ray.intersectObject(S.wallMesh).length) return 'team';
     for (const [px, py, pz, key] of PLACES) { const a = spot(px, py, pz), b = spot(px, py + 0.8, pz); if (Math.hypot(x - a[0], y - a[1]) < Math.max(14, Math.abs(a[1] - b[1]))) return key; } return null;
   }
@@ -1517,7 +1483,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     requestAnimationFrame(frame); const raw = (ts - last) / 1000 || 0.016, dt = Math.min(0.1, raw); last = ts;
     if (state.playing) { state.h += dt * OfficeSim.MODES[state.mode].speed; dirty = true; if (state.h >= M.T) go(latest()); }
     if (S) {
-      if (state.playing || jump) { sim.step(state.playing ? dt : 0.016, state.h, jump, quiet || (jump && !state.playing)); }
+      if (state.playing || jump) { sim.step(state.playing ? dt : 0.016, state.h, jump, quiet || (jump && !state.playing)); } else sim.candles(state.h);        // auch in der Pause zur Kamera drehen
       if (follow && state.who && sim.by[state.who]) { const p = sim.by[state.who]; S.cam.goal.x = p.x; S.cam.goal.z = p.z; }
       S.setHour(M.local(state.h).hour); S.moveCamera(dt, quiet); screens.update(dt, state.h, jump); sim.mark(sim.ring, sim.by[state.who]); sim.mark(sim.hover, hovered && hovered.key !== state.who ? hovered : null); S.renderer.render(S.scene, S.camera); labels(state.playing ? dt : 0);
       if (state.playing && raw < 0.5) { slow = slow * 0.96 + raw * 0.04; if (slow > 0.034 && dpr > 1 && ts > 6000) { dpr = Math.max(1, dpr - 0.35); slow = 0.02; stage(); } }
@@ -1528,7 +1494,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   async function start(saved = {}) {
     let D; try { D = await window.OFFICE; } catch (e) { $('load').textContent = 'Die Kursdaten ließen sich nicht laden. Prüfe die Verbindung und lade die Seite neu.'; return; }
-    await Promise.race([Promise.all(['800 40px "Sofia Sans Condensed"', '700 40px "Sofia Sans Condensed"', '400 16px "Sofia Sans"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+    await Promise.race([Promise.all(['600 40px "Source Serif 4"', '700 32px "JetBrains Mono"', '800 32px "JetBrains Mono"', '400 16px "Hanken Grotesk"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
     M = OfficeModel.load(D); state.h = quiet ? M.T : latest(); Object.assign(state, saved); window.OFFICE_MODEL = M;
     try { S = OfficeScene(canvas); } catch (e) { S = null; }
     const calls = {

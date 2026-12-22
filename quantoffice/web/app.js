@@ -4,9 +4,9 @@
   const $ = id => document.getElementById(id), { h, el } = OfficeCharts, { usd, gain, pct, pctGain } = OfficeModel.fmt;
   const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, hot = window.claude?.hot;
   const ROOMS = [
-    { name: 'Trend', color: '#d2472a', ink: '#ffffff', who: ['trend', 'ausbruch', 'momentum', 'rotation'] }, { name: 'Gegenseite', color: '#e9ab34', ink: '#14302f', who: ['absturz', 'masse', 'wetten', 'umkehr'] },
-    { name: 'Zinsen und Stimmung', color: '#2c7a74', ink: '#ffffff', who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', color: '#dccba8', ink: '#14302f', who: ['ki', 'neulinge', 'uhrzeit'] },
-    { name: 'Belegschaft', color: '#2f4750', ink: '#ffffff', who: ['henrik', 'ruth', 'emil', 'deniz', 'gina', 'sami'] },
+    { name: 'Trend', color: '#bcd1ca', ink: '#1f1e1d', who: ['trend', 'ausbruch', 'momentum', 'rotation'] }, { name: 'Gegenseite', color: '#ebdbbc', ink: '#1f1e1d', who: ['absturz', 'masse', 'wetten', 'umkehr'] },
+    { name: 'Zinsen und Stimmung', color: '#b9cde3', ink: '#1f1e1d', who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', color: '#cbcadb', ink: '#1f1e1d', who: ['ki', 'neulinge', 'uhrzeit'] },
+    { name: 'Belegschaft', color: '#3d3d3a', ink: '#faf9f5', who: ['henrik', 'ruth', 'emil', 'deniz', 'gina', 'sami'] },
   ];
   const SPEEDS = [['watch', 'Zuschauen'], ['fast', 'Schnell'], ['lapse', 'Zeitraffer']];
   const PLACES = [[-13.6, 1.7, -1, 'ruth'], [-13.6, 1.2, -3.4, 'ruth'], [-6.55, 2.75, 2.6, 'emil'], [8.6, 1.3, -10.3, 'deniz'], [10.3, 1.3, -10.3, 'deniz'], [12, 1.3, -10.3, 'deniz'], [-2.4, 1, 9.2, 'gina']];
@@ -42,10 +42,10 @@
     for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; fit(m) ? hi = m : lo = m; } fit(hi); g.d = hi; S.cam.shiftGoal = [S.w / 2 - (r.x0 + r.x1) / 2 + (box[0] + box[1]) / 2, S.h / 2 - (r.y0 + r.y1) / 2 + (box[2] + box[3]) / 2]; S.cam.far = hi; if (now) S.moveCamera(0, true);
   }
   const nearest = (a, b) => a + Math.round((b - a) / (2 * Math.PI)) * 2 * Math.PI;
-  function focus() {
+  function focus(face) {                                                    // face: Kamera nach vorn drehen, damit man das Gesicht sieht
     if (!S) return; stage(); const r = free(), g = S.cam.goal; S.cam.shiftGoal = [S.w / 2 - (r.x0 + r.x1) / 2, S.h / 2 - (r.y0 + r.y1) / 2 - 10];
     if (state.who === 'team') { follow = false; Object.assign(g, { x: 0.3, z: -8.5, az: nearest(0.18, g.az), el: 0.4, d: Math.max(17, 9.6 * (S.w / (r.x1 - r.x0)) / Math.tan(0.2094) / S.camera.aspect * 0.55) }); }
-    else if (state.who) { follow = true; g.el = 0.62; g.d = Math.max(13, Math.min(24, (small() ? 4.7 : 6.4) * S.h / (r.y1 - r.y0) / 2 / Math.tan(0.2094))); }
+    else if (state.who) { follow = true; const p = sim.by[state.who]; if (face && p) g.az = nearest(p.ry + 0.5, g.az); g.el = 0.62; g.d = Math.max(13, Math.min(24, (small() ? 4.7 : 6.4) * S.h / (r.y1 - r.y0) / 2 / Math.tan(0.2094))); }
   }
 
   // ---------- Auswahl und Akte ----------
@@ -54,10 +54,10 @@
     const back = !key ? state.who : null; state.who = key || null; state.trade = null; state.more = false; state.count = 30; state.sort = 'new';
     $('file').hidden = !key; document.body.classList.toggle('open', !!key); for (const b of document.querySelectorAll('.person')) b.setAttribute('aria-pressed', b.dataset.key === key);
     if (!key) { overview(); try { history.replaceState(null, '', location.pathname + location.search); } catch { /* im Rahmen gesperrt */ } const b = back && document.querySelector(`.person[data-key="${back}"]`); (b || $('account')).focus({ preventScroll: true }); dirty = true; return; }
-    const tabs = panel.tabs(key); state.tab = tabs.some(t => t[0] === tab) ? tab : tabs[0][0]; const room = ROOMS.find(r => r.who.includes(key)) || { color: '#14302f', ink: '#ffffff' };
+    const tabs = panel.tabs(key); state.tab = tabs.some(t => t[0] === tab) ? tab : tabs[0][0]; const room = ROOMS.find(r => r.who.includes(key)) || { color: '#3d3d3a', ink: '#faf9f5' };
     $('file').style.setProperty('--cover', room.color); $('file').style.setProperty('--cover-ink', room.ink); $('who').textContent = panel.name(key); $('job').textContent = panel.job(key);
-    const f = $('face'), x = f.getContext('2d'); x.clearRect(0, 0, 320, 320); f.hidden = !faces[key]; if (faces[key]) x.drawImage(faces[key], 50, 26, 220, 220, 0, 0, 320, 320); $('cover').style.paddingLeft = faces[key] ? '' : '18px';
-    drawTabs(); focus(); redraw(true); $('page').scrollTop = 0; document.querySelector(`.person[data-key="${key}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: quiet ? 'auto' : 'smooth' });
+    const f = $('face'), x = f.getContext('2d'); x.clearRect(0, 0, 320, 320); f.hidden = !faces[key]; if (faces[key]) x.drawImage(faces[key], 0, 0); $('cover').style.paddingLeft = faces[key] ? '' : '18px';
+    drawTabs(); focus(true); redraw(true); $('page').scrollTop = 0; document.querySelector(`.person[data-key="${key}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: quiet ? 'auto' : 'smooth' });
     try { history.replaceState(null, '', '#' + panel.name(key).toLowerCase()); } catch { /* im Rahmen gesperrt */ }
   }
   function drawTabs() {
@@ -74,13 +74,13 @@
   // ---------- Leiste ----------
   const faces = {};
   function portraits() {
-    const T = THREE, cam = new T.PerspectiveCamera(23, 1, 0.1, 40), sc = new T.Scene(); sc.add(new T.HemisphereLight('#fff8ea', '#c09468', 1.7)); const sun = new T.DirectionalLight('#fff0d6', 2.4); sun.position.set(-3, 6, 7); sc.add(sun);
+    const T = THREE, cam = new T.PerspectiveCamera(24.5, 1, 0.1, 40), sc = new T.Scene(); sc.add(new T.HemisphereLight('#fffcf6', '#cdb89e', 1.9)); const sun = new T.DirectionalLight('#fff6ea', 2.2); sun.position.set(-3, 6, 7); sc.add(sun);
     S.renderer.setPixelRatio(1); S.renderer.setSize(320, 320, false); S.renderer.shadowMap.autoUpdate = false;
-    for (const p of sim.people) { const room = ROOMS.find(r => r.who.includes(p.key)); sc.background = new T.Color(room.color); const old = [p.x, p.y, p.z, p.ry, p.pose]; p.x = p.y = p.z = 0; p.ry = 0.12; p.pose = 'stand'; p.update(1, 0, true); sc.add(p.mesh); cam.position.set(1.0, 1.9, 4.6); cam.lookAt(0, 1.44 * p.size / 1.1, 0); S.renderer.render(sc, cam); const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(S.renderer.domElement, 0, 0, 320, 320); faces[p.key] = c; [p.x, p.y, p.z, p.ry, p.pose] = old; S.scene.add(p.mesh); }
+    for (const p of sim.people) { const room = ROOMS.find(r => r.who.includes(p.key)); sc.background = new T.Color(room.color); const old = [p.x, p.y, p.z, p.ry, p.pose]; p.x = p.y = p.z = 0; p.ry = 0.12; p.pose = 'stand'; p.update(1, 0, true); sc.add(p.mesh); cam.position.set(0.9, 1.35, 4.1); cam.lookAt(0, 0.7, 0); S.renderer.render(sc, cam); const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(S.renderer.domElement, 0, 0, 320, 320); faces[p.key] = c; [p.x, p.y, p.z, p.ry, p.pose] = old; S.scene.add(p.mesh); }
     S.renderer.shadowMap.autoUpdate = true; S.w = 0;
   }
   function drawStaff() {
-    for (const r of ROOMS) { const row = h('div'); for (const key of r.who) { const c = h('canvas'); c.width = c.height = 84; if (faces[key]) c.getContext('2d').drawImage(faces[key], 82, 32, 156, 156, 0, 0, 84, 84); else c.style.background = r.color; const b = h('button', 'person', c, h('b', '', panel.name(key)), h('span')); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', false); b.title = panel.job(key); b.onclick = () => state.who === key ? select(null) : select(key); row.append(b); } $('staff').append(h('section', '', h('h2', '', r.name), row)); }
+    for (const r of ROOMS) { const row = h('div'); for (const key of r.who) { const c = h('canvas'); c.width = c.height = 84; if (faces[key]) c.getContext('2d').drawImage(faces[key], 0, 0, 84, 84); else c.style.background = r.color; const b = h('button', 'person', c, h('b', '', panel.name(key)), h('span')); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', false); b.title = panel.job(key); b.onclick = () => state.who === key ? select(null) : select(key); row.append(b); } $('staff').append(h('section', '', h('h2', '', r.name), row)); }
   }
   function drawTrack() {
     const T = M.T, n = Math.floor(T / 24), v = [...Array(n + 1)].map((_, i) => M.equity(i * 24)), lo = Math.min(...v, M.equity(T)), hi = Math.max(...v, M.equity(T)), X = i => 1000 * i * 24 / T, Y = q => 40 - 36 * (q - lo) / (hi - lo), d = v.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join('') + (T % 24 ? `L1000 ${Y(M.equity(T)).toFixed(1)}` : ''), svg = $('curve'); svg.setAttribute('viewBox', '0 0 1000 42');
@@ -117,7 +117,7 @@
   // ---------- Zeigen und Klicken ----------
   let hovered = null; const canvas = $('world'), fingers = new Map();
   function pick(x, y, reach) {
-    let best = null, d = reach; for (const p of sim.people) { const a = spot(p.x, p.y + 0.1, p.z), b = spot(p.x, p.head ?? 2, p.z), len = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / len)), q = Math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) - Math.sqrt(len) * 0.16; if (q < d) { d = q; best = p; } } if (best) return best.key;
+    let best = null, d = reach; for (const p of sim.people) { const a = spot(p.x, p.y + 0.1, p.z), b = spot(p.x, p.head ?? 2, p.z), len = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / len)), q = Math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) - Math.sqrt(len) * 0.45; if (q < d) { d = q; best = p; } } if (best) return best.key;
     const c = new THREE.Vector2(x / S.w * 2 - 1, 1 - y / S.h * 2), ray = pick.ray ||= new THREE.Raycaster(); ray.setFromCamera(c, S.camera); if (ray.intersectObject(S.wallMesh).length) return 'team';
     for (const [px, py, pz, key] of PLACES) { const a = spot(px, py, pz), b = spot(px, py + 0.8, pz); if (Math.hypot(x - a[0], y - a[1]) < Math.max(14, Math.abs(a[1] - b[1]))) return key; } return null;
   }
@@ -160,7 +160,7 @@
     requestAnimationFrame(frame); const raw = (ts - last) / 1000 || 0.016, dt = Math.min(0.1, raw); last = ts;
     if (state.playing) { state.h += dt * OfficeSim.MODES[state.mode].speed; dirty = true; if (state.h >= M.T) go(latest()); }
     if (S) {
-      if (state.playing || jump) { sim.step(state.playing ? dt : 0.016, state.h, jump, quiet || (jump && !state.playing)); }
+      if (state.playing || jump) { sim.step(state.playing ? dt : 0.016, state.h, jump, quiet || (jump && !state.playing)); } else sim.candles(state.h);        // auch in der Pause zur Kamera drehen
       if (follow && state.who && sim.by[state.who]) { const p = sim.by[state.who]; S.cam.goal.x = p.x; S.cam.goal.z = p.z; }
       S.setHour(M.local(state.h).hour); S.moveCamera(dt, quiet); screens.update(dt, state.h, jump); sim.mark(sim.ring, sim.by[state.who]); sim.mark(sim.hover, hovered && hovered.key !== state.who ? hovered : null); S.renderer.render(S.scene, S.camera); labels(state.playing ? dt : 0);
       if (state.playing && raw < 0.5) { slow = slow * 0.96 + raw * 0.04; if (slow > 0.034 && dpr > 1 && ts > 6000) { dpr = Math.max(1, dpr - 0.35); slow = 0.02; stage(); } }
@@ -171,7 +171,7 @@
 
   async function start(saved = {}) {
     let D; try { D = await window.OFFICE; } catch (e) { $('load').textContent = 'Die Kursdaten ließen sich nicht laden. Prüfe die Verbindung und lade die Seite neu.'; return; }
-    await Promise.race([Promise.all(['800 40px "Sofia Sans Condensed"', '700 40px "Sofia Sans Condensed"', '400 16px "Sofia Sans"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+    await Promise.race([Promise.all(['600 40px "Source Serif 4"', '700 32px "JetBrains Mono"', '800 32px "JetBrains Mono"', '400 16px "Hanken Grotesk"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
     M = OfficeModel.load(D); state.h = quiet ? M.T : latest(); Object.assign(state, saved); window.OFFICE_MODEL = M;
     try { S = OfficeScene(canvas); } catch (e) { S = null; }
     const calls = {

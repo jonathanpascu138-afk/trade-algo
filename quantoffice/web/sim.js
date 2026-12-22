@@ -16,7 +16,7 @@
       this.by = Object.fromEntries(this.people.map(p => [p.key, p]));
       const body = new T.BoxGeometry(1, 1, 1), mat = () => new T.MeshBasicMaterial({ toneMapped: false });
       this.candle = new T.InstancedMesh(body, mat(), 45); this.candle.frustumCulled = false; S.scene.add(this.candle);
-      this.ring = new T.Mesh(new T.RingGeometry(0.46, 0.58, 40), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; S.scene.add(this.ring);
+      this.ring = new T.Mesh(new T.RingGeometry(0.8, 0.94, 44), new T.MeshBasicMaterial({ color: '#4f86c0', transparent: true, opacity: 0.95, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; S.scene.add(this.ring);
       this.hover = this.ring.clone(); this.hover.material = this.ring.material.clone(); this.hover.material.opacity = 0.5; S.scene.add(this.hover);
       this.starts = M.starts; this.quarters = this.starts.filter((h, i) => i % 3 === 0);
       this.lever = 0;
@@ -116,7 +116,7 @@
       for (const p of this.people) if (p.worker) {
         const o = M.orders(p.worker, a, b); if (!o.length) continue; let top = o[0]; for (const x of o) if (Math.abs(x.usd) > Math.abs(top.usd)) top = x; this.busy = this.time;
         this.on.order?.(p, top, o.length);
-        const free = this.S.spots.order.findIndex((_, i) => !this.taken.get('order' + i));
+        const free = this.S.spots.order.findIndex((_, i) => !this.taken.get('order' + i) && !this.people.some(q => q.task?.wish.kind === 'order' && q.task.wish.i === i));
         if (m.walk && !phase && !p.task && !p.path && free >= 0 && p.at === 'desk' && this.time - p.order > (this.mode === 'watch' ? 16 : 7)) { p.order = this.time; p.task = { wish: { kind: 'order', i: free, pose: 'talk', text: `Bringt Emil ${o.length === 1 ? 'einen Auftrag' : o.length + ' Aufträge'}.` }, until: this.time + 14, stay: 1.4 }; }
       }
       for (const [h, from, to] of M.D.ruth.brake) if (h > a && h <= b) { this.on.brake?.(h, from, to); const r = this.by.ruth; if (m.walk) r.task = { wish: { kind: 'lever', pose: 'pull', text: to < from ? 'Zieht die Bremse an.' : 'Löst die Bremse.' }, until: this.time + 9, stay: 2.2 }; }
@@ -127,15 +127,16 @@
     }
     /** Kerze über dem Kopf: Tagesgewinn als Körper, Tief und Hoch des Tages als Docht. */
     candles(h) {
-      const m = this._m ||= new T.Matrix4(), c = this._c ||= { up: new T.Color('#2fd07c'), down: new T.Color('#ff4d2e'), upQuiet: new T.Color('#a7cbb4'), downQuiet: new T.Color('#d3a698'), line: new T.Color('#ffffff'), wick: new T.Color('#fff8e6') };
+      const m = this._m ||= new T.Matrix4(), c = this._c ||= { up: new T.Color('#2f9e5f'), down: new T.Color('#c8262f'), upQuiet: new T.Color('#8fb89d'), downQuiet: new T.Color('#c99a9a'), line: new T.Color(), wick: new T.Color(), day: new T.Color('#3d3d3a'), night: new T.Color('#faf9f5') };
+      c.wick.copy(c.line.lerpColors(c.day, c.night, this.S.night > 0.4 ? 1 : 0));
       // Die Kerzen schauen immer in die Kamera, sonst sieht man von oben nur ihren Deckel
       const cam = this.S.camera, up = this._up ||= new T.Vector3(); up.set(0, 1, 0).applyQuaternion(cam.quaternion); let n = 0;
       const put = (p, base, y, w, t, color, deep) => { m.compose(this._at ||= new T.Vector3(), cam.quaternion, this._s ||= new T.Vector3()); this._at.set(p.x + up.x * y, base + up.y * y, p.z + up.z * y); this._s.set(w, Math.max(t, 0.001), deep); m.compose(this._at, cam.quaternion, this._s); this.candle.setMatrixAt(n, m); this.candle.setColorAt(n++, color); };
       for (const p of this.people) if (p.worker) {
-        const d = this.M.today(p.worker, h), k = x => Math.max(-1.1, Math.min(1.1, x / d.usual * 0.6)), base = p.y + (p.now.hip + p.now.bounce + 2.0) * p.size + (p.key === 'neulinge' || p.key === 'wetten' ? 0.62 : 0.5) - (p.pose === 'nap' || p.pose === 'slump' ? 0.25 : 0), b = k(d.now), lo = k(d.low), hi = k(d.high);
-        p.top = base + Math.max(0.05, hi); p.head = base - 0.5; p.day = d; put(p, base, (lo + hi) / 2, 0.04, hi - lo, c.wick, 0.02); put(p, base, 0, 0.34, 0.03, c.line, 0.06);
+        const d = this.M.today(p.worker, h), k = x => Math.max(-1.1, Math.min(1.1, x / d.usual * 0.6)), base = p.y + (p.now.hip + p.now.bounce + p.tall) * p.size + 0.42, b = k(d.now), lo = k(d.low), hi = k(d.high);
+        p.top = base + Math.max(0.05, hi); p.head = base - 0.42; p.day = d; put(p, base, (lo + hi) / 2, 0.04, hi - lo, c.wick, 0.02); put(p, base, 0, 0.34, 0.03, c.line, 0.06);
         if (Math.abs(b) > 0.012) put(p, base, b / 2, 0.2, Math.abs(b), b > 0 ? (d.practice ? c.upQuiet : c.up) : d.practice ? c.downQuiet : c.down, 0.04);
-      } else p.head = p.top = p.y + (p.now.hip + p.now.bounce + 2.0) * p.size;
+      } else p.head = p.top = p.y + (p.now.hip + p.now.bounce + p.tall) * p.size;
       this.candle.count = n; this.candle.instanceMatrix.needsUpdate = true; if (this.candle.instanceColor) this.candle.instanceColor.needsUpdate = true;
     }
     mark(ring, p) { ring.visible = !!p; if (p) ring.position.set(p.x, 0.045 + p.y, p.z); }
