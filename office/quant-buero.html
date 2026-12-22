@@ -1116,6 +1116,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 326, W, 106); text(x, '>', 44, 394, 40, GOLD, 'left', 800); text(x, live || M.long(h) + ', ' + M.time(h), 84, 394, 40, TEXT, 'left', 700); wall.t.needsUpdate = true;
     }
 
+    // ---------- Tafel über dem Orderdesk: das Demo-Konto bei Capital.com ----------
+    if (M.D.demo) {
+      const d = M.D.demo, w = 960, H2 = 480, c = S.canvasTexture(w, H2), x = c.x, cash = (v, sign) => (sign && v > 0 ? '+' : '') + new Intl.NumberFormat('de-DE', { style: 'currency', currency: d.currency }).format(v).replace('-', '−');
+      const drawBoard = () => {
+        x.fillStyle = INK; x.fillRect(0, 0, w, H2); text(x, 'Demo-Konto', 36, 62, 42, GOLD, 'left', 800); text(x, new Date(d.at).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }), w - 36, 62, 36, SOFT, 'right');
+        text(x, cash(d.balance), 36, 146, 82, TEXT, 'left', 800); text(x, cash(d.profit, true), w - 36, 146, 50, d.profit < 0 ? DOWN : UP, 'right', 800);
+        const all = [...d.positions].sort((a, b) => Math.abs(b[1] * b[3]) - Math.abs(a[1] * a[3])), rest = all.length - 10; x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(36, 172, w - 72, 2);
+        all.slice(0, 10).forEach(([e, n, , , g], i) => { const X = 36 + (i % 2) * 460, Y = 218 + Math.floor(i / 2) * 46; text(x, n > 0 ? '▲' : '▼', X, Y, 28, n > 0 ? UP : DOWN); text(x, e.replace(/USD$/, ''), X + 38, Y, 36, TEXT); text(x, cash(g, true), X + 428, Y, 34, g < 0 ? DOWN : g > 0 ? UP : SOFT, 'right'); });
+        text(x, all.length ? rest > 0 ? `und ${rest} weitere. Zum Ansehen anklicken` : 'Zum Ansehen anklicken' : 'Keine offene Position', 36, 456, 28, SOFT); c.t.needsUpdate = true;
+      };
+      drawBoard(); document.fonts?.ready.then(drawBoard); const mat = new T.MeshBasicMaterial({ map: c.t, toneMapped: false }); mats.push(mat);
+      const g = new T.Group(), frame = new T.Mesh(new T.BoxGeometry(0.1, 1.72, 3.32), new T.MeshLambertMaterial({ color: '#3d3d3a' })); g.add(frame);
+      for (const s of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(3.2, 1.6), mat); m.position.x = s * 0.055; m.rotation.y = s * Math.PI / 2; g.add(m); }
+      const stem = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.3), frame.material); stem.position.y = -0.95; g.add(stem); g.position.set(-6.55, 4.05, 2.6); S.scene.add(g); S.demoBoard = g;
+    }
+
     // ---------- Monitore: ein gemeinsames Bild mit einem Feld je Schlüssel ----------
     const small = Math.min(innerWidth, innerHeight) < 600, k = small ? 0.5 : 1, CW = 256, CH = 160, COL = 8, cells = [...new Set(S.monitors.map(m => m.key))], atlas = S.canvasTexture(COL * CW * k, Math.ceil(cells.length / COL) * CH * k); atlas.x.scale(k, k);
     { const pos = [], uv = [], v = new T.Vector3(), rows = Math.ceil(cells.length / COL);
@@ -1150,6 +1166,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return {
       news(t) { news.push(t); }, order(o) { last.push(o); if (last.length > 8) last.shift(); },
       update(dt, h, all) {
+        if (S.demoBoard) S.demoBoard.rotation.y = S.cam.az - Math.PI / 2;            // immer zur Kamera
         blink += dt; if (blink > 0.12) { blink = 0; for (let j = 0; j < 9; j++) { const i = Math.floor(Math.random() * li); if (i % 4) lamps.setColorAt(i, cols[Math.floor(Math.random() * 6)]); } lamps.instanceColor.needsUpdate = true; }
         soon -= dt; const now = Math.floor(h * 2); if (all || (now !== shown && soon <= 0)) { shown = now; soon = 0.3; drawWall(h); }
         if (all) { for (let i = 0; i < cells.length; i++) drawMonitor(i, h); atlas.t.needsUpdate = true; return; }
@@ -1315,6 +1332,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       emil: {
         tabs: [['now', 'Jetzt', t => [['status', app.status('emil'), () => app.status('emil') ? p(app.status('emil')) : null], ['facts', Math.floor(t / 24) + (t >= T - 1 ? 'heute' : ''), () => { const e = D.emil, d = Math.min(e.cost.length, Math.floor(t / 24)), all = t >= T - 1 ? e.cost.length : d, v = e.volume.slice(0, all).reduce((a, b) => a + b, 0), c = e.cost.slice(0, all).reduce((a, b) => a + b, 0); return facts([['Gestern gehandelt', usd(d ? e.volume[d - 1] : 0)], ['Gestern Gebühren', usd(d ? e.cost[d - 1] : 0)], ['Seit Januar 2026 gehandelt', usd(v)], ['Seit Januar 2026 Gebühren', usd(c)]]); }],
           ['log', Math.floor(t), () => { const a = M.workers.flatMap(w => M.orders(w, t - 96, t + 1e-9)).sort((x, y) => y.h - x.h || Math.abs(y.usd) - Math.abs(x.usd)).slice(0, 12), ul = h('ul', 'log'); for (const o of a) ul.append(h('li', '', h('time', '', when(o.h)), h('span', '', h('b', '', o.t.w.name + ' '), verb(o).replace(/^./, c => c.toLowerCase())))); return a.length ? wrap(title('Auf dem Tisch'), ul) : null; }]]],
+          ...(D.demo ? [['demo', 'Demo-Konto', () => [['demo', 0, demo]]]] : []),
           ['check', 'Bilanz', () => [['check', 0, () => wrap(p(`${num(D.emil.orders)} Aufträge haben die Figuren seit Januar 2026 bei Emil abgegeben.`), list([['Durch Verrechnen gespart', usd(D.emil.saved)], ['Durch Geduld gespart', usd(D.emil.patience)], ['Bezahlte Gebühren', usd(D.emil.cost.reduce((a, b) => a + b, 0))]]), p('Verrechnen: Will Mira Bitcoin kaufen und Romy verkaufen, tauschen die beiden intern. Zur Börse geht nur der Rest. Geduld: Wer nicht sofort handeln muss, stellt einen wartenden Auftrag ein. Der ist billiger als ein Kauf zum Marktpreis.')) ]]],
           ['rules', 'Regeln', () => rules('Emil fasst die Aufträge aller Figuren zusammen, bevor sie an die Börse gehen.', ['Jede Stunde sammelt er ein, was sich ändern soll.', 'Gegenläufige Wünsche verrechnet er. Das spart Gebühren.', 'Weicht eine Position weniger als 10 % vom Ziel ab, lässt er sie in Ruhe. Das spart viele kleine Gebühren.', 'Für jeden Handel werden Börsengebühr und ein Aufschlag für den Preisunterschied abgezogen. Bei kleinen, selten gehandelten Coins ist der Aufschlag höher.'])]],
       },
@@ -1341,8 +1359,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const d = D.demo, cash = (x, sign) => (sign && x > 0 ? '+' : '') + new Intl.NumberFormat('de-DE', { style: 'currency', currency: d.currency }).format(x).replace('-', '−'), tint = x => h('span', 'num ' + (x > 0 ? 'up' : x < 0 ? 'down' : ''), cash(x, true));
       const date = s => new Date(s).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), coin = e => e.replace(/USD$/, ''), size = x => new Intl.NumberFormat('de-DE', { maximumSignificantDigits: 5 }).format(Math.abs(x));
       const move = ([e, a, b, , why]) => { const act = !b ? `${coin(e)} geschlossen` : !a || a * b < 0 ? `${coin(e)}: setzt auf ${b > 0 ? 'steigend' : 'fallend'}, ${size(b)} Stück` : `${coin(e)} ${Math.abs(b) > Math.abs(a) ? 'vergrößert' : 'verkleinert'} auf ${size(b)} Stück`; if (why === 'abgelehnt: LONG_ONLY') why = 'dort nur kaufen möglich'; return why ? `${act}. Nicht ausgeführt (${why})` : act; };
+      const plain = c => c.replace(/USDT$/, '').replace(/^1000+/, ''), who = (e, n) => M.workers.filter(w => !w.pair && M.open(w, T).some(o => plain(o.t.name) === coin(e) && o.t.side * n > 0)).map(w => w.name);
       const s = wrap(p(`Hier handelt das Team mit Spielgeld auf deinem Demo-Konto bei Capital.com. Stand: ${date(d.at)} Uhr.`), facts([['Kontostand', cash(d.balance)], ['Offener Gewinn', tint(d.profit)], ['Offene Positionen', num(d.positions.length)], ['Orders beim letzten Mal', num(d.orders.filter(o => !o[4]).length)]]));
-      s.append(title('Offene Positionen')); s.append(d.positions.length ? table(['Coin', 'Einstieg', 'Jetzt', 'Gewinn'], [...d.positions].sort((a, b) => Math.abs(b[1] * b[3]) - Math.abs(a[1] * a[3])).map(([e, n, from, to, g]) => [wrap(h('div', '', coin(e)), small(n > 0 ? 'auf steigend' : 'auf fallend')), price(from), price(to), tint(g)])) : p('Gerade keine.'));
+      s.append(title('Offene Positionen')); s.append(d.positions.length ? table(['Coin', 'Einstieg', 'Jetzt', 'Gewinn'], [...d.positions].sort((a, b) => Math.abs(b[1] * b[3]) - Math.abs(a[1] * a[3])).map(([e, n, from, to, g]) => [wrap(h('div', '', coin(e)), small(n > 0 ? 'auf steigend' : 'auf fallend'), who(e, n).length ? small(`Idee von ${who(e, n).join(', ')}`) : null), price(from), price(to), tint(g)])) : p('Gerade keine.'));
       s.append(title('Letzter Durchgang')); const ul = h('ul', 'plain'); for (const o of d.orders) ul.append(h('li', '', move(o))); s.append(d.orders.length ? ul : p('Nichts zu ändern, alles passte noch.'));
       if (d.log.length) { const l = h('ul', 'log'); for (const [at, e, n, level] of d.log.slice(0, app.state.more ? 200 : 15)) l.append(h('li', '', h('time', '', date(at)), h('span', '', `${n > 0 ? 'Gekauft' : 'Verkauft'}: ${size(n)} ${coin(e)}${level ? ` zu ${price(level)}` : ''}`))); s.append(title('Alle Orders der letzten 7 Tage'), l); }
       s.append(small('Das Demo-Konto setzt halb so viel ein wie das Büro, weil Capital.com mehr Sicherheit verlangt. Nicht jeden Coin gibt es dort, bei manchen darf man nur kaufen, und die Gebühren sind andere. Darum weicht das Ergebnis vom Büro ab.')); return s;
@@ -1428,7 +1447,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const nearest = (a, b) => a + Math.round((b - a) / (2 * Math.PI)) * 2 * Math.PI;
   function focus(face) {                                                    // face: Kamera nach vorn drehen, damit man das Gesicht sieht
     if (!S) return; stage(); const r = free(), g = S.cam.goal; S.cam.shiftGoal = [S.w / 2 - (r.x0 + r.x1) / 2, S.h / 2 - (r.y0 + r.y1) / 2 - 10];
-    if (state.who === 'team') { follow = false; Object.assign(g, { x: 0.3, z: -8.5, az: nearest(0.18, g.az), el: 0.4, d: Math.max(17, 9.6 * (S.w / (r.x1 - r.x0)) / Math.tan(0.2094) / S.camera.aspect * 0.55) }); }
+    if (state.who === 'team' && state.tab === 'demo' && S.demoBoard) { follow = false; Object.assign(g, { x: -8.3, z: -1, az: nearest(0.45, g.az), el: 0.42, d: Math.max(17, 5.4 * (S.w / (r.x1 - r.x0)) / Math.tan(0.2094) / S.camera.aspect * 0.55) }); }
+    else if (state.who === 'team') { follow = false; Object.assign(g, { x: 0.3, z: -8.5, az: nearest(0.18, g.az), el: 0.4, d: Math.max(17, 9.6 * (S.w / (r.x1 - r.x0)) / Math.tan(0.2094) / S.camera.aspect * 0.55) }); }
     else if (state.who) { follow = true; const p = sim.by[state.who]; if (face && p) g.az = nearest(p.ry + 0.5, g.az); g.el = 0.62; g.d = Math.max(13, Math.min(24, (small() ? 4.7 : 6.4) * S.h / (r.y1 - r.y0) / 2 / Math.tan(0.2094))); }
   }
 
@@ -1445,7 +1465,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     try { history.replaceState(null, '', '#' + panel.name(key).toLowerCase()); } catch { /* im Rahmen gesperrt */ }
   }
   function drawTabs() {
-    const box = $('tabs'); box.replaceChildren(...panel.tabs(state.who).map(([id, name]) => { const b = h('button', '', name); b.type = 'button'; b.id = 'tab-' + id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'page'); b.setAttribute('aria-selected', id === state.tab); b.tabIndex = id === state.tab ? 0 : -1; b.onclick = () => { state.tab = id; state.trade = null; drawTabs(); redraw(true); $('page').scrollTop = 0; $('tab-' + id).focus({ preventScroll: true }); }; return b; })); $('page').setAttribute('aria-labelledby', 'tab-' + state.tab);
+    const box = $('tabs'); box.replaceChildren(...panel.tabs(state.who).map(([id, name]) => { const b = h('button', '', name); b.type = 'button'; b.id = 'tab-' + id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'page'); b.setAttribute('aria-selected', id === state.tab); b.tabIndex = id === state.tab ? 0 : -1; b.onclick = () => { state.tab = id; if (state.who === 'team') focus(); state.trade = null; drawTabs(); redraw(true); $('page').scrollTop = 0; $('tab-' + id).focus({ preventScroll: true }); }; return b; })); $('page').setAttribute('aria-labelledby', 'tab-' + state.tab);
   }
   $('tabs').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const all = [...$('tabs').children], i = all.findIndex(b => b.getAttribute('aria-selected') === 'true'); all[(i + d + all.length) % all.length].click(); e.preventDefault(); });
   function redraw(force) {
@@ -1511,8 +1531,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // ---------- Zeigen und Klicken ----------
   let hovered = null; const canvas = $('world'), fingers = new Map();
   function pick(x, y, reach) {
+    const c = new THREE.Vector2(x / S.w * 2 - 1, 1 - y / S.h * 2), ray = pick.ray ||= new THREE.Raycaster(); ray.setFromCamera(c, S.camera); if (S.demoBoard && ray.intersectObject(S.demoBoard, true).length) return 'demo';
     let best = null, d = reach; for (const p of sim.people) { const a = spot(p.x, p.y + 0.1, p.z), b = spot(p.x, p.head ?? 2, p.z), len = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / len)), q = Math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) - Math.sqrt(len) * 0.45; if (q < d) { d = q; best = p; } } if (best) return best.key;
-    const c = new THREE.Vector2(x / S.w * 2 - 1, 1 - y / S.h * 2), ray = pick.ray ||= new THREE.Raycaster(); ray.setFromCamera(c, S.camera); if (ray.intersectObject(S.wallMesh).length) return 'team';
+    if (ray.intersectObject(S.wallMesh).length) return 'team';
     let near = null, m = 1; for (const [px, py, pz, key] of PLACES) { const a = spot(px, py, pz), b = spot(px, py + 0.8, pz), q = Math.hypot(x - a[0], y - a[1]) / Math.max(14, Math.abs(a[1] - b[1])); if (q < m) { m = q; near = key; } } return near;
   }
   const at = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -1526,7 +1547,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       else if (drag && !drag.pinch) { drag.moved += Math.hypot(x - ox, y - oy); if (drag.moved > (drag.touch ? 9 : 5)) { canvas.classList.add('grab'); follow = false; if (drag.turn) { g.az -= (x - ox) * 0.007; g.el = Math.max(0.28, Math.min(1.35, g.el + (y - oy) * 0.005)); } else { const u = 2 * g.d * Math.tan(0.2094) / S.h, dx = (x - ox) * u, dy = (y - oy) * u / Math.max(0.35, Math.sin(g.el)); g.x = Math.max(-15, Math.min(15, g.x - Math.cos(g.az) * dx - Math.sin(g.az) * dy)); g.z = Math.max(-13, Math.min(13, g.z + Math.sin(g.az) * dx - Math.cos(g.az) * dy)); S.cam.x += (g.x - S.cam.x) * 0.6; S.cam.z += (g.z - S.cam.z) * 0.6; } } }
       fingers.set(e.pointerId, [x, y]);
     });
-    const up = e => { fingers.delete(e.pointerId); canvas.classList.remove('grab'); if (e.type === 'pointerup' && drag && !drag.pinch && drag.moved <= (drag.touch ? 9 : 5) && performance.now() - drag.t < 700) { const k = pick(...at(e), drag.touch ? 20 : 8); if (k) select(k); else if (state.who && !small()) select(null); } if (!fingers.size) drag = null; };
+    const up = e => { fingers.delete(e.pointerId); canvas.classList.remove('grab'); if (e.type === 'pointerup' && drag && !drag.pinch && drag.moved <= (drag.touch ? 9 : 5) && performance.now() - drag.t < 700) { const k = pick(...at(e), drag.touch ? 20 : 8); if (k === 'demo') select('team', 'demo'); else if (k) select(k); else if (state.who && !small()) select(null); } if (!fingers.size) drag = null; };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { hovered = null; });
     canvas.addEventListener('wheel', e => { e.preventDefault(); S.cam.goal.d = Math.max(9, Math.min(S.cam.far * 1.15, S.cam.goal.d * Math.exp(Math.sign(e.deltaY) * Math.min(0.22, Math.abs(e.deltaY) * 0.0016)))); }, { passive: false });
     canvas.addEventListener('keydown', e => { const g = S.cam.goal, k = { ArrowLeft: () => g.az -= 0.2, ArrowRight: () => g.az += 0.2, ArrowUp: () => g.el = Math.min(1.35, g.el + 0.1), ArrowDown: () => g.el = Math.max(0.28, g.el - 0.1), '+': () => g.d = Math.max(9, g.d * 0.85), '-': () => g.d = Math.min(S.cam.far * 1.15, g.d / 0.85) }[e.key]; if (k) { k(); e.preventDefault(); } });

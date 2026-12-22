@@ -44,7 +44,8 @@
   const nearest = (a, b) => a + Math.round((b - a) / (2 * Math.PI)) * 2 * Math.PI;
   function focus(face) {                                                    // face: Kamera nach vorn drehen, damit man das Gesicht sieht
     if (!S) return; stage(); const r = free(), g = S.cam.goal; S.cam.shiftGoal = [S.w / 2 - (r.x0 + r.x1) / 2, S.h / 2 - (r.y0 + r.y1) / 2 - 10];
-    if (state.who === 'team') { follow = false; Object.assign(g, { x: 0.3, z: -8.5, az: nearest(0.18, g.az), el: 0.4, d: Math.max(17, 9.6 * (S.w / (r.x1 - r.x0)) / Math.tan(0.2094) / S.camera.aspect * 0.55) }); }
+    if (state.who === 'team' && state.tab === 'demo' && S.demoBoard) { follow = false; Object.assign(g, { x: -8.3, z: -1, az: nearest(0.45, g.az), el: 0.42, d: Math.max(17, 5.4 * (S.w / (r.x1 - r.x0)) / Math.tan(0.2094) / S.camera.aspect * 0.55) }); }
+    else if (state.who === 'team') { follow = false; Object.assign(g, { x: 0.3, z: -8.5, az: nearest(0.18, g.az), el: 0.4, d: Math.max(17, 9.6 * (S.w / (r.x1 - r.x0)) / Math.tan(0.2094) / S.camera.aspect * 0.55) }); }
     else if (state.who) { follow = true; const p = sim.by[state.who]; if (face && p) g.az = nearest(p.ry + 0.5, g.az); g.el = 0.62; g.d = Math.max(13, Math.min(24, (small() ? 4.7 : 6.4) * S.h / (r.y1 - r.y0) / 2 / Math.tan(0.2094))); }
   }
 
@@ -61,7 +62,7 @@
     try { history.replaceState(null, '', '#' + panel.name(key).toLowerCase()); } catch { /* im Rahmen gesperrt */ }
   }
   function drawTabs() {
-    const box = $('tabs'); box.replaceChildren(...panel.tabs(state.who).map(([id, name]) => { const b = h('button', '', name); b.type = 'button'; b.id = 'tab-' + id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'page'); b.setAttribute('aria-selected', id === state.tab); b.tabIndex = id === state.tab ? 0 : -1; b.onclick = () => { state.tab = id; state.trade = null; drawTabs(); redraw(true); $('page').scrollTop = 0; $('tab-' + id).focus({ preventScroll: true }); }; return b; })); $('page').setAttribute('aria-labelledby', 'tab-' + state.tab);
+    const box = $('tabs'); box.replaceChildren(...panel.tabs(state.who).map(([id, name]) => { const b = h('button', '', name); b.type = 'button'; b.id = 'tab-' + id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'page'); b.setAttribute('aria-selected', id === state.tab); b.tabIndex = id === state.tab ? 0 : -1; b.onclick = () => { state.tab = id; if (state.who === 'team') focus(); state.trade = null; drawTabs(); redraw(true); $('page').scrollTop = 0; $('tab-' + id).focus({ preventScroll: true }); }; return b; })); $('page').setAttribute('aria-labelledby', 'tab-' + state.tab);
   }
   $('tabs').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const all = [...$('tabs').children], i = all.findIndex(b => b.getAttribute('aria-selected') === 'true'); all[(i + d + all.length) % all.length].click(); e.preventDefault(); });
   function redraw(force) {
@@ -127,8 +128,9 @@
   // ---------- Zeigen und Klicken ----------
   let hovered = null; const canvas = $('world'), fingers = new Map();
   function pick(x, y, reach) {
+    const c = new THREE.Vector2(x / S.w * 2 - 1, 1 - y / S.h * 2), ray = pick.ray ||= new THREE.Raycaster(); ray.setFromCamera(c, S.camera); if (S.demoBoard && ray.intersectObject(S.demoBoard, true).length) return 'demo';
     let best = null, d = reach; for (const p of sim.people) { const a = spot(p.x, p.y + 0.1, p.z), b = spot(p.x, p.head ?? 2, p.z), len = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / len)), q = Math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) - Math.sqrt(len) * 0.45; if (q < d) { d = q; best = p; } } if (best) return best.key;
-    const c = new THREE.Vector2(x / S.w * 2 - 1, 1 - y / S.h * 2), ray = pick.ray ||= new THREE.Raycaster(); ray.setFromCamera(c, S.camera); if (ray.intersectObject(S.wallMesh).length) return 'team';
+    if (ray.intersectObject(S.wallMesh).length) return 'team';
     let near = null, m = 1; for (const [px, py, pz, key] of PLACES) { const a = spot(px, py, pz), b = spot(px, py + 0.8, pz), q = Math.hypot(x - a[0], y - a[1]) / Math.max(14, Math.abs(a[1] - b[1])); if (q < m) { m = q; near = key; } } return near;
   }
   const at = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -142,7 +144,7 @@
       else if (drag && !drag.pinch) { drag.moved += Math.hypot(x - ox, y - oy); if (drag.moved > (drag.touch ? 9 : 5)) { canvas.classList.add('grab'); follow = false; if (drag.turn) { g.az -= (x - ox) * 0.007; g.el = Math.max(0.28, Math.min(1.35, g.el + (y - oy) * 0.005)); } else { const u = 2 * g.d * Math.tan(0.2094) / S.h, dx = (x - ox) * u, dy = (y - oy) * u / Math.max(0.35, Math.sin(g.el)); g.x = Math.max(-15, Math.min(15, g.x - Math.cos(g.az) * dx - Math.sin(g.az) * dy)); g.z = Math.max(-13, Math.min(13, g.z + Math.sin(g.az) * dx - Math.cos(g.az) * dy)); S.cam.x += (g.x - S.cam.x) * 0.6; S.cam.z += (g.z - S.cam.z) * 0.6; } } }
       fingers.set(e.pointerId, [x, y]);
     });
-    const up = e => { fingers.delete(e.pointerId); canvas.classList.remove('grab'); if (e.type === 'pointerup' && drag && !drag.pinch && drag.moved <= (drag.touch ? 9 : 5) && performance.now() - drag.t < 700) { const k = pick(...at(e), drag.touch ? 20 : 8); if (k) select(k); else if (state.who && !small()) select(null); } if (!fingers.size) drag = null; };
+    const up = e => { fingers.delete(e.pointerId); canvas.classList.remove('grab'); if (e.type === 'pointerup' && drag && !drag.pinch && drag.moved <= (drag.touch ? 9 : 5) && performance.now() - drag.t < 700) { const k = pick(...at(e), drag.touch ? 20 : 8); if (k === 'demo') select('team', 'demo'); else if (k) select(k); else if (state.who && !small()) select(null); } if (!fingers.size) drag = null; };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { hovered = null; });
     canvas.addEventListener('wheel', e => { e.preventDefault(); S.cam.goal.d = Math.max(9, Math.min(S.cam.far * 1.15, S.cam.goal.d * Math.exp(Math.sign(e.deltaY) * Math.min(0.22, Math.abs(e.deltaY) * 0.0016)))); }, { passive: false });
     canvas.addEventListener('keydown', e => { const g = S.cam.goal, k = { ArrowLeft: () => g.az -= 0.2, ArrowRight: () => g.az += 0.2, ArrowUp: () => g.el = Math.min(1.35, g.el + 0.1), ArrowDown: () => g.el = Math.max(0.28, g.el - 0.1), '+': () => g.d = Math.max(9, g.d * 0.85), '-': () => g.d = Math.min(S.cam.far * 1.15, g.d / 0.85) }[e.key]; if (k) { k(); e.preventDefault(); } });

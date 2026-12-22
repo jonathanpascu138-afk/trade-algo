@@ -30,6 +30,22 @@
       x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 326, W, 106); text(x, '>', 44, 394, 40, GOLD, 'left', 800); text(x, live || M.long(h) + ', ' + M.time(h), 84, 394, 40, TEXT, 'left', 700); wall.t.needsUpdate = true;
     }
 
+    // ---------- Tafel über dem Orderdesk: das Demo-Konto bei Capital.com ----------
+    if (M.D.demo) {
+      const d = M.D.demo, w = 960, H2 = 480, c = S.canvasTexture(w, H2), x = c.x, cash = (v, sign) => (sign && v > 0 ? '+' : '') + new Intl.NumberFormat('de-DE', { style: 'currency', currency: d.currency }).format(v).replace('-', '−');
+      const drawBoard = () => {
+        x.fillStyle = INK; x.fillRect(0, 0, w, H2); text(x, 'Demo-Konto', 36, 62, 42, GOLD, 'left', 800); text(x, new Date(d.at).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }), w - 36, 62, 36, SOFT, 'right');
+        text(x, cash(d.balance), 36, 146, 82, TEXT, 'left', 800); text(x, cash(d.profit, true), w - 36, 146, 50, d.profit < 0 ? DOWN : UP, 'right', 800);
+        const all = [...d.positions].sort((a, b) => Math.abs(b[1] * b[3]) - Math.abs(a[1] * a[3])), rest = all.length - 10; x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(36, 172, w - 72, 2);
+        all.slice(0, 10).forEach(([e, n, , , g], i) => { const X = 36 + (i % 2) * 460, Y = 218 + Math.floor(i / 2) * 46; text(x, n > 0 ? '▲' : '▼', X, Y, 28, n > 0 ? UP : DOWN); text(x, e.replace(/USD$/, ''), X + 38, Y, 36, TEXT); text(x, cash(g, true), X + 428, Y, 34, g < 0 ? DOWN : g > 0 ? UP : SOFT, 'right'); });
+        text(x, all.length ? rest > 0 ? `und ${rest} weitere. Zum Ansehen anklicken` : 'Zum Ansehen anklicken' : 'Keine offene Position', 36, 456, 28, SOFT); c.t.needsUpdate = true;
+      };
+      drawBoard(); document.fonts?.ready.then(drawBoard); const mat = new T.MeshBasicMaterial({ map: c.t, toneMapped: false }); mats.push(mat);
+      const g = new T.Group(), frame = new T.Mesh(new T.BoxGeometry(0.1, 1.72, 3.32), new T.MeshLambertMaterial({ color: '#3d3d3a' })); g.add(frame);
+      for (const s of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(3.2, 1.6), mat); m.position.x = s * 0.055; m.rotation.y = s * Math.PI / 2; g.add(m); }
+      const stem = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.3), frame.material); stem.position.y = -0.95; g.add(stem); g.position.set(-6.55, 4.05, 2.6); S.scene.add(g); S.demoBoard = g;
+    }
+
     // ---------- Monitore: ein gemeinsames Bild mit einem Feld je Schlüssel ----------
     const small = Math.min(innerWidth, innerHeight) < 600, k = small ? 0.5 : 1, CW = 256, CH = 160, COL = 8, cells = [...new Set(S.monitors.map(m => m.key))], atlas = S.canvasTexture(COL * CW * k, Math.ceil(cells.length / COL) * CH * k); atlas.x.scale(k, k);
     { const pos = [], uv = [], v = new T.Vector3(), rows = Math.ceil(cells.length / COL);
@@ -64,6 +80,7 @@
     return {
       news(t) { news.push(t); }, order(o) { last.push(o); if (last.length > 8) last.shift(); },
       update(dt, h, all) {
+        if (S.demoBoard) S.demoBoard.rotation.y = S.cam.az - Math.PI / 2;            // immer zur Kamera
         blink += dt; if (blink > 0.12) { blink = 0; for (let j = 0; j < 9; j++) { const i = Math.floor(Math.random() * li); if (i % 4) lamps.setColorAt(i, cols[Math.floor(Math.random() * 6)]); } lamps.instanceColor.needsUpdate = true; }
         soon -= dt; const now = Math.floor(h * 2); if (all || (now !== shown && soon <= 0)) { shown = now; soon = 0.3; drawWall(h); }
         if (all) { for (let i = 0; i < cells.length; i++) drawMonitor(i, h); atlas.t.needsUpdate = true; return; }
