@@ -1,0 +1,222 @@
+/* GP/Entrümpelung
+   Die Seite ist der Raum: oben Wand, unten Boden aus Soester Grünsandstein.
+   Rot ist nur, was zum Anruf führt. */
+
+@font-face {
+  font-family: "Ysabeau";
+  src: url("schrift/ysabeau.woff2") format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: only light;
+  --wand: #dfe1d8;
+  --stein: #abb1a1;
+  --fuge: #878d7c;
+  --linie: #b0b6a8;
+  --nacht: #26342b;
+  --tinte: #1a211c;
+  --rot: #b92c1b;
+  --rot-tief: #97210f;
+  --rand: clamp(1.25rem, 5vw, 6rem);
+  --luft: clamp(4.5rem, 9vw, 9rem);
+  --schraeg: 15.35deg;               /* Neigung des Schrägstrichs und des Besens */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--wand);
+  color: var(--tinte);
+  font: 500 clamp(1.1875rem, 1.1rem + .35vw, 1.4375rem)/1.45 "Ysabeau", "Gill Sans", "Gill Sans MT", Optima, Candara, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; }
+
+h1, h2, h3 { font-weight: 500; text-wrap: balance; overflow-wrap: break-word; hyphens: manual; }
+h2 { font-size: min(clamp(2.4rem, 1.5rem + 3.4vw, 5rem), 14.5vw); line-height: 1.04; letter-spacing: -.018em; }
+h3 { font-size: clamp(1.6rem, 1.35rem + 1vw, 2.35rem); line-height: 1.12; letter-spacing: -.01em; }
+p { text-wrap: pretty; }
+
+a { color: inherit; text-decoration-thickness: .06em; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .12em; }
+:focus-visible { outline: 3px solid var(--tinte); outline-offset: 4px; border-radius: 2px; }
+
+section, footer { padding: var(--luft) var(--rand); }
+
+.sprung {                             /* „Zum Inhalt“ für Tastatur und Vorleseprogramme */
+  position: absolute; left: var(--rand); top: -5rem; z-index: 3;
+  padding: .6rem 1rem; background: var(--tinte); color: var(--wand);
+}
+.sprung:focus { top: .75rem; }
+
+/* ---------- Schriftzug ---------- */
+.marke { position: relative; display: inline-flex; align-items: baseline; font-size: min(clamp(1.62rem, 1.45rem + .62vw, 2.05rem), 8.4vw); line-height: 1; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.marke b { font-weight: 800; }
+.marke svg { width: .4em; height: .92em; margin: 0 .02em 0 .05em; overflow: visible; }      /* steht auf der Grundlinie */
+.marke .strich { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- Kopf ---------- */
+.kopf {
+  position: absolute; inset: 0 0 auto; z-index: 2;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 2rem;
+  padding: clamp(1.1rem, 2.4vw, 2.1rem) var(--rand);
+}
+.kopf nav { display: none; }
+.kopf nav a { text-decoration: none; padding: .55rem 0; }
+.kopf nav a:hover { text-decoration: underline; }
+
+/* ---------- Anfang ---------- */
+.anfang { position: relative; padding: 0; overflow: clip; }
+.anfang .text { position: relative; z-index: 1; padding: 6.2rem var(--rand) 115vw; }
+.anfang h1 { max-width: 8.4em; font-size: min(clamp(2.75rem, 1.15rem + 7vw, 3.6rem), 15.5vw); line-height: 1.01; letter-spacing: -.024em; }
+.anfang p { max-width: 21em; margin-top: 1.3rem; text-wrap: balance; }
+.anfang img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; color: transparent; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
+.anfang::after { content: ""; position: absolute; inset: auto 0 0; height: 14vw; background: linear-gradient(transparent, var(--stein)); }
+
+.anrufen {
+  display: inline-block; max-width: 100%; margin-top: 1.6rem; padding: .82em min(1.35em, 7vw) .86em;
+  background: var(--rot); color: #fff; font-weight: 700; line-height: 1.1; text-decoration: none;
+  border-radius: 3px;
+}
+.anrufen:hover { background: var(--rot-tief); }
+
+/* ---------- Was wir räumen: Platten mit Fugen ---------- */
+.leistungen { background: var(--stein); padding-inline: 0; padding-bottom: 0; }
+.leistungen h2, .leistungen li, .leistungen .abbau { padding-inline: var(--rand); }
+.leistungen ul { margin-top: clamp(2.2rem, 4vw, 4rem); }
+.leistungen li, .leistungen .abbau { border-top: 1px solid var(--fuge); padding-block: clamp(1.6rem, 3.2vw, 3.2rem); }
+.leistungen li p { max-width: 27em; margin-top: .45em; }
+.leistungen .abbau { font-size: clamp(1.35rem, 1.15rem + .9vw, 2rem); line-height: 1.28; }
+.leistungen .abbau span { display: block; max-width: 30em; }
+
+/* ---------- Abends und am Wochenende ---------- */
+.abends { background: var(--nacht); color: #e9ece4; }
+.abends p { max-width: 24em; margin-top: 1.4rem; font-size: clamp(1.35rem, 1.15rem + .9vw, 1.9rem); line-height: 1.34; }
+
+/* ---------- Ablauf ---------- */
+.ablauf ol { margin-top: clamp(2.2rem, 4vw, 4rem); display: grid; gap: 2.4rem; }
+.ablauf li { position: relative; padding-left: 2.1rem; }
+.ablauf li::before { content: ""; position: absolute; left: .62rem; top: .25rem; height: 2.7rem; width: 2px; background: var(--tinte); transform: skewX(calc(-1 * var(--schraeg))); }
+.ablauf li p { margin-top: .4em; max-width: 24em; }
+
+/* ---------- Soest und Umland ---------- */
+.umland { padding-top: 0; }
+.umland > p { max-width: 26em; margin-top: 1.4rem; }
+.umland dl { margin-top: clamp(2rem, 3.5vw, 3.5rem); }
+.umland dl > div { border-top: 1px solid var(--linie); padding-block: 1.3rem 1.4rem; }
+.umland dt { font-weight: 700; }
+.umland dd { margin-top: .2em; text-wrap: pretty; font-size: clamp(1.35rem, 1.15rem + .9vw, 1.9rem); line-height: 1.34; }
+.ganz { white-space: nowrap; }
+
+/* ---------- Kontakt ---------- */
+.kontakt { padding-top: 0; }
+.kontakt .nummer { display: inline-block; margin: .22em 0 .28em -.03em; font-size: min(14.6vw, 13rem); font-weight: 500; line-height: 1; letter-spacing: -.035em; white-space: nowrap; color: var(--rot); text-decoration: none; }
+.kontakt .nummer:hover { color: var(--rot-tief); text-decoration: underline; }
+.kontakt h3 { margin-top: 3rem; }
+.kontakt ul { margin-top: 1.1rem; }
+.kontakt li { border-top: 1px solid var(--linie); padding-block: .6rem .7rem; }
+
+/* ---------- Fuß: wieder Boden, darüber die Sockelleiste ---------- */
+footer { background: var(--stein); border-top: 14px solid #eef0ea; padding-block: 2.6rem 3rem; display: flex; flex-wrap: wrap; gap: 1.2rem 3rem; align-items: baseline; justify-content: space-between; }
+footer ul { display: flex; flex-wrap: wrap; gap: .4rem 2rem; }
+footer li a { display: inline-block; padding: .5rem 0; }
+
+/* ---------- Impressum und Datenschutz ---------- */
+.recht main { padding: 8.5rem var(--rand) var(--luft); }
+.recht h1 { font-size: min(clamp(2.6rem, 1.6rem + 4vw, 5rem), 14.5vw); line-height: 1.04; letter-spacing: -.02em; }
+.recht h2 { font-size: clamp(1.5rem, 1.35rem + .6vw, 1.95rem); line-height: 1.15; letter-spacing: -.008em; margin-top: 2.6rem; }
+.recht p, .recht ul { max-width: 34em; margin-top: .7rem; }
+.recht main ul { list-style: disc; padding-left: 1.2em; }
+.offen { display: inline-block; background: #f3e3a0; padding: 0 .18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* ---------- stark vergrößerte Schrift am Handy ---------- */
+@media (max-width: 17em) {
+  :root { --rand: 5vw; }
+  body, h1, h2, h3 { hyphens: auto; overflow-wrap: break-word; }
+  .ganz { white-space: normal; }
+  .anrufen { padding-inline: 5vw; font-size: min(1em, 11vw); }
+}
+
+/* ---------- ab 640 px (40em): das Bild füllt den ersten Bildschirm ---------- */
+@media (min-width: 40em) {
+  .anfang { min-height: max(100vh, 45rem, 46vw); min-height: max(100svh, 45rem, 46vw); }
+  .anfang .text { padding: clamp(6.6rem, 16vh, 11rem) 0 0 var(--rand); width: fit-content; }
+  .anfang h1 { max-width: 8.6em; font-size: clamp(3rem, .9rem + 5.2vw, 6.75rem); }
+  .anfang p { max-width: 15.5em; margin-top: clamp(1.3rem, 2.4vw, 2.2rem); }
+  .anfang img { inset: 0; height: 100%; object-fit: cover; object-position: 100% 100%; -webkit-mask-image: none; mask-image: none; }
+  .anfang::after { height: 9%; }
+  .ablauf ol { grid-template-columns: 1fr 1fr; gap: 2.6rem 3rem; }
+  .umland dl > div { display: grid; grid-template-columns: 7.5em 1fr; align-items: baseline; }
+  .umland dd { margin: 0; }
+}
+
+/* ---------- Handy quer gehalten ---------- */
+@media (min-width: 40em) and (max-height: 30em) {
+  .anfang { min-height: 27rem; }
+  .anfang .text { padding-top: 4.6rem; }
+  .anfang h1 { font-size: 2.6rem; }
+  .anfang p { margin-top: .9rem; }
+  .anrufen { margin-top: 1.1rem; }
+  header.kopf nav { display: none; }        /* sonst berührt die Nummer den Besen */
+}
+
+/* ---------- ab 900 px (56.25em) ---------- */
+@media (min-width: 56.25em) {
+  .kopf nav { display: flex; gap: clamp(1.4rem, 2.6vw, 2.8rem); align-items: baseline; }
+  .anfang p { max-width: 19em; }
+
+  .leistungen ul { display: grid; grid-template-columns: 46fr 10fr 44fr; }
+  .leistungen li:nth-child(1) { grid-column: 1; }
+  .leistungen li:nth-child(2) { grid-column: 2 / 4; }
+  .leistungen li:nth-child(3) { grid-column: 1 / 3; }
+  .leistungen li:nth-child(4) { grid-column: 3; }
+  .leistungen li:nth-child(even) { border-left: 1px solid var(--fuge); padding-left: clamp(1.8rem, 3vw, 3.4rem); }
+  .leistungen li { min-height: clamp(11.5rem, 16vw, 17rem); }
+
+  .abends { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: end; }
+  .abends h2 { max-width: 7em; }
+  .abends p { margin: 0; }
+
+  .kontakt .rest { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; margin-top: 2.6rem; }
+  .kontakt h3 { margin-top: 0; }
+}
+
+/* ---------- ab 1120 px (70em): die Schrägstriche teilen den Ablauf ---------- */
+@media (min-width: 70em) {
+  .ablauf ol { grid-template-columns: 1fr 1.45fr 1.1fr 1.15fr; gap: 0; }
+  .ablauf li { padding: .3rem 2.2rem .3rem 0; }
+  .ablauf li + li { padding-left: 2.6rem; }
+  .ablauf li::before { display: none; }
+  .ablauf li + li::before { display: block; left: 0; top: 0; height: 100%; width: 1.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+@media print {
+  :root { --rand: 0px; --luft: 1.5rem; font-size: 9pt; }
+  body { background: #fff; font-size: 11pt; }
+  h1, .recht h1, .anfang h1 { font-size: 26pt; }
+  h2 { font-size: 17pt; }
+  h3, .umland dd, .abends p, .leistungen .abbau { font-size: 12pt; }
+  .kopf { position: static; }
+  .kopf nav, .anrufen, .anfang picture, .anfang::after, .ablauf li::before { display: none; }
+  .anfang { min-height: 0; }
+  .anfang .text { padding: 1rem 0 0; }
+  .leistungen, .abends, footer { background: none; color: #000; }
+  .leistungen li, .leistungen .abbau { min-height: 0; padding-block: .6rem; }
+  .ablauf ol { gap: .8rem; }
+  .ablauf li { padding: 0; }
+  .kontakt .nummer { font-size: 34pt; }
+  .recht main { padding-top: 1.5rem; }
+  li, .umland dl > div { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  footer { border-top: 1px solid #000; }
+}
