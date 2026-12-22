@@ -21,7 +21,7 @@
       const x = wall.x, e = M.equity(h), a = M.dayStart(Math.max(0, h - 1e-6)), day = e - M.equity(a), n = 120;
       x.fillStyle = INK; x.fillRect(0, 0, W, H);
       text(x, 'Teamkonto', 44, 64, 34, SOFT); text(x, usd(e), 40, 150, 96, TEXT, 'left', 800);
-      text(x, `${gain(day)} heute`, 44, 204, 40, day >= 0 ? UP : DOWN); text(x, `${pctGain(e / M.cap - 1)} seit 1. Januar`, 44, 252, 34, TEXT);
+      text(x, `${gain(day)} heute`, 44, 204, 40, day >= 0 ? UP : DOWN); text(x, `${pctGain(e / M.cap - 1)} seit Januar 2026`, 44, 252, 34, TEXT);
       const L = 500, R = W - 40, top = 40, bot = 300, end = Math.max(24 * 7, h), at = i => M.equity(end * i / (n - 1)) / M.cap, bt = i => M.bitcoin(end * i / (n - 1)), [lo, hi] = range([at, bt, () => 1], n), Y = v => bot - (bot - top) * (v - lo) / (hi - lo);
       x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 2; x.setLineDash([6, 8]); x.beginPath(); x.moveTo(L, Y(1)); x.lineTo(R - 150, Y(1)); x.stroke(); x.setLineDash([]);
       const shownTo = n; curve(x, bt, shownTo, L, top, R - 150 - L, bot - top, '#6f918d', 4, lo, hi); curve(x, at, shownTo, L, top, R - 150 - L, bot - top, GOLD, 6, lo, hi);

@@ -22,6 +22,7 @@ from .universe import ROOT
 from .workers import by_key, learn, features
 
 OUT = Path("office/data.json")
+LIVE = "2026-12-01"            # ab hier kennt niemand die Kurse vorher: Die Regeln standen am 22.12.2026 fest
 CAPITAL = 100_000              # Spielgeld zu Beginn der Prüfung
 ENTER, LEAVE = 200.0, 60.0     # ab 200 $ zählt eine Position als Trade, unter 60 $ als geschlossen
 BEFORE = 21 * 24               # so viele Stunden Kursverlauf vor der Prüfung für die Diagramme
@@ -213,7 +214,7 @@ def sami_part() -> dict:
     from scalper.backtest import run_backtest
     from scalper.config import Config
     from scalper.data import download
-    df = download("BTCUSDT", [f"2026-{m:02d}" for m in range(1, 12)])
+    df = download("BTCUSDT", ["2026-01", "2026-02"])
     cfg = Config()
     ts, curve, guard = run_backtest(df, cfg)
     t0 = df.index[0]
@@ -222,6 +223,18 @@ def sami_part() -> dict:
     return {"capital": cfg.risk.equity, "equity": deltas(hourly[: minutes(ts.exit_time.iloc[-1]) // 60 + 2]), "halted": guard.reasons,
             "trades": [[minutes(t.entry_time), minutes(t.exit_time), int(t.side), round(t.entry, 1), round(t.exit, 1), round(t.pnl, 2), t.reason]
                        for t in ts.itertuples()]}
+
+
+def live_part(o: Office, acc) -> dict:
+    """Der saubere Test: nur Tage, deren Kurse beim Entwickeln niemand gesehen hat."""
+    net = to_daily(acc.net, 24)
+    days = o.days[-len(net):]
+    fresh = days >= np.datetime64(LIVE)
+    if not fresh.any():
+        return {}
+    btc, h = o.panel.syms.index("BTCUSDT"), o.hours(LIVE)[0]
+    return {"from": LIVE, "days": int(fresh.sum()), "total": round(float(np.prod(1 + net[fresh]) - 1), 4),
+            "bitcoin": round(float(o.panel.close[-1, btc] / o.panel.open[h, btc] - 1), 4)}
 
 
 def build(o: Office) -> dict:
@@ -246,7 +259,7 @@ def build(o: Office) -> dict:
                  "trial_years": by_year(trial_days, r_trial),
                  "trial_curve": {"from": str(trial_days[0]), "every": 7, "v": deltas(1000 * np.cumprod(1 + r_trial)[::7])},
                  "bitcoin": round(float(o.panel.close[b - 1, btc] / o.panel.open[a, btc] - 1), 4), "bitcoin_daily": deltas(btc_days),
-                 "halts": halts(panel, coins, bs)},
+                 "halts": halts(panel, coins, bs), "live": live_part(o, acc)},
         "workers": workers, "coins": prices(o, workers, a, b),
         "boss": boss_part(o), "ruth": ruth_part(o, acc), "emil": emil_part(o, acc, bs, desks, coins, a, b),
         "deniz": data_part(o), "ada": ada_part(o), "sami": sami_part(),

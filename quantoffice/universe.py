@@ -65,7 +65,8 @@ def monthly_universe(n: int = N_UNIVERSE, until: str | None = None) -> dict[str,
     """{'2022-05': ['BTCUSDT', ...]} – Rangliste nach Median-Umsatz der 30 Tage vor dem Monat."""
     days, syms, _, qvol = load_daily(until)
     out = {}
-    for m in np.unique(days.astype("datetime64[M]")):
+    # auch der Monat direkt nach den Daten: Seine Rangliste steht am Vorabend fest
+    for m in np.unique(np.append(days, days[-1] + np.timedelta64(1, "D")).astype("datetime64[M]")):
         k = int(np.searchsorted(days, m.astype("datetime64[D]")))
         if k < MIN_HISTORY_DAYS:
             continue

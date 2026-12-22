@@ -50,7 +50,7 @@ class Panel:
 
     def until(self, day: str) -> "Panel":
         """Alles nach diesem Tag abschneiden. So bleibt das Prüfungsjahr beim Training unsichtbar."""
-        return self.rows(0, int(np.searchsorted(self.hours, np.datetime64(day, "D") + 1)))
+        return self.rows(0, int(np.searchsorted(self.hours, np.datetime64(day, "D") + np.timedelta64(1, "D"))))
 
 
 def _ffill(a: np.ndarray) -> np.ndarray:
@@ -142,8 +142,10 @@ def build(until: str | None = None) -> None:
     syms = ever_in_universe()
     raw = {s: np.load(ROOT / "1h" / f"{s}.npz") for s in syms}
     fund = {s: np.load(ROOT / "funding" / f"{s}.npz") for s in syms if (ROOT / "funding" / f"{s}.npz").exists()}
-    # Bis zum letzten vollen Monat, für den es auch Funding gibt
-    end = min(max(int(z["ts"][-1]) for z in raw.values()), max(int(z["ts"][-1]) for z in fund.values()) + 8 * 3_600_000)
+    # Bis zum letzten vollen Tag, für den es auch Funding und eine Coin-Liste gibt
+    universe = monthly_universe()
+    known = (np.datetime64(max(universe), "M") + np.timedelta64(1, "M")).astype("datetime64[ms]").astype(int) - 3_600_000
+    end = min(max(int(z["ts"][-1]) for z in raw.values()), max(int(z["ts"][-1]) for z in fund.values()) + 8 * 3_600_000, int(known))
     h0 = int(np.datetime64("2020-01-01T00", "h").astype(int))
     T = end // 3_600_000 - h0 + 1
     T = T // 24 * 24
@@ -174,7 +176,7 @@ def build(until: str | None = None) -> None:
     member, large = np.zeros((T, N), dtype=bool), np.zeros((T, N), dtype=bool)
     months = hours.astype("datetime64[M]").astype(str)
     col = {s: j for j, s in enumerate(syms)}
-    for m, members in monthly_universe().items():              # sortiert nach Umsatz, größter zuerst
+    for m, members in universe.items():                         # sortiert nach Umsatz, größter zuerst
         rows = np.flatnonzero(months == m)
         if len(rows):
             member[np.ix_(rows, [col[s] for s in members])] = True

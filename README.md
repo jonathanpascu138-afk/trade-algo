@@ -7,7 +7,7 @@ Trade mit Begründung, das Training und die Regeln.
 
 **Öffnen:** `office/quant-buero.html` herunterladen und doppelklicken. Mehr braucht es nicht.
 
-Die Kurse sind echt (Binance-Perpetuals, stündlich, 2020 bis November 2026), das Geld ist Spielgeld. Es ist
+Die Kurse sind echt (Binance-Perpetuals, stündlich, ab 2020), das Geld ist Spielgeld. Es ist
 kein Konto angeschlossen.
 
 ## Ergebnis (Fassung 2)
@@ -23,7 +23,8 @@ Die Regeln wurden nur mit Kursen bis Ende 2025 entwickelt, eingecheckt (`f558278
 
 > **Kein Beweis für einen Vorteil.** An den Regeln wurde mit den Kursen bis 2025 gefeilt, darum sehen diese Jahre
 > zu schön aus. Auch 2026 ist keine unberührte Prüfung mehr: Welche Figuren neue Regeln brauchen, war aus dem
-> ersten Lauf bekannt. Sauber testen lässt sich Fassung 2 erst mit Kursen ab Dezember 2026.
+> ersten Lauf bekannt. Sauber testen lässt sich Fassung 2 erst mit Kursen ab Dezember 2026,
+> und dafür braucht es viele Monate.
 > Nicht mit echtem Geld nachhandeln.
 
 Neu in Fassung 2:
@@ -33,6 +34,14 @@ Neu in Fassung 2:
 - Märkte ohne Umsatz seit einem Tag werden nicht mehr gehandelt.
 
 Fassung 1 mit ihrer Prüfung liegt in der Versionsgeschichte (Methode `70ee07f`, Büro `f61a8a5`).
+
+## Läuft jeden Tag von allein
+`python -m quantoffice.daily` holt die neuen Kurse, lässt alle Varianten weiterüben und baut die Seite nach
+`office/live/`. An den Regeln ändert sich dabei nichts, deshalb sind alle Tage ab dem 1. Dezember 2026 ein sauberer
+Test. Die Seite zeigt ihn unter „Team“, „Ergebnis“. Die echten Funding-Zahlungen stehen erst nach Monatsende im
+Archiv, bis dahin werden sie nach Binances Formel ausgerechnet.
+
+Die Dateien `office/data.json` und `office/quant-buero.html` hier im Projekt sind der Stand vom 21. Dezember 2026.
 
 ## So lernt das Team
 1. Jeder Händler hat 8 bis 108 Varianten seiner Regeln, zusammen 849.
@@ -53,12 +62,13 @@ Coins, die in den 30 Tagen vor Monatsbeginn am meisten gehandelt wurden, auch so
 | `quantoffice/engine.py` | Simulation mit Kosten, ohne Blick in die Zukunft |
 | `quantoffice/training.py`, `boss.py`, `account.py` | Training, Budgets, gemeinsames Konto mit Bremse |
 | `quantoffice/ledger.py`, `texts.py`, `export.py` | Trades mit Begründung, Ausgabe nach `office/data.json` |
+| `quantoffice/daily.py` | der tägliche Lauf |
 | `quantoffice/web/`, `page.py` | das 3D-Büro und der Bau der Einzeldatei |
 
 ## Neu berechnen
 ```bash
 pip install -r requirements.txt
-python -m quantoffice.data      # rund 1,5 GB laden, etwa 25 Minuten
+python -m quantoffice.data      # auch der laufende Monat, Tag für Tag; rund 1,5 GB laden, etwa 25 Minuten
 python -m quantoffice.panel
 python -m quantoffice.export    # Training und Prüfung, ein paar Minuten
 python -m quantoffice.page      # baut office/quant-buero.html

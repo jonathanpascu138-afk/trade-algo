@@ -1,7 +1,7 @@
 /* Rechenkern der Seite. Entpackt data.json und beantwortet Fragen wie
    "Was hält Kenji am 3. Mai um 9 Uhr?". Kein HTML, kein 3D, deshalb einzeln testbar
    (tests/test_office_page.py vergleicht die Antworten mit den Zahlen aus Python).
-   Zeit = Stunden seit Beginn der Prüfung, UTC. Angezeigt wird immer deutsche Zeit. */
+   Zeit = Stunden seit Beginn des Jahres 2026, UTC. Angezeigt wird immer deutsche Zeit. */
 (function (root) {
   'use strict';
 
@@ -30,17 +30,20 @@
     const clamp = (h, hi = T) => Math.max(0, Math.min(hi, h));
 
     // ---------- Uhr ----------
-    const summer = [Date.UTC(2026, 2, 29, 1), Date.UTC(2026, 9, 25, 1)].map(x => (x - t0) / 36e5);
-    M.zone = h => h >= summer[0] && h < summer[1] ? 2 : 1;                     // Stunden vor UTC
+    const sunday = (y, m) => { const d = new Date(Date.UTC(y, m + 1, 0, 1)); return (d - d.getUTCDay() * 864e5 - t0) / 36e5; };   // letzter Sonntag im Monat, 1 Uhr UTC
+    const summer = {}; for (let y = 2026, z = new Date(t0 + T * 36e5).getUTCFullYear() + 1; y <= z; y++) summer[y] = [sunday(y, 2), sunday(y, 9)];
+    M.zone = h => { const s = summer[new Date(t0 + h * 36e5).getUTCFullYear()] || [1 / 0, 1 / 0]; return h >= s[0] && h < s[1] ? 2 : 1; };   // Stunden vor UTC
     M.local = h => {
       const d = new Date(t0 + (h + M.zone(h)) * 36e5);
       return { hour: d.getUTCHours() + d.getUTCMinutes() / 60, day: d.getUTCDate(), month: d.getUTCMonth(), year: d.getUTCFullYear(), week: d.getUTCDay() };
     };
     const two = x => String(x).padStart(2, '0');
     M.time = h => { const l = M.local(h); return `${two(Math.floor(l.hour))}:${two(Math.round((l.hour % 1) * 60) % 60)}`; };
-    M.day = h => { const l = M.local(h); return `${l.day}. ${MONTHS[l.month]}`; };
-    M.shortDay = h => { const l = M.local(h); return `${two(l.day)}.${two(l.month + 1)}.`; };
-    M.long = h => `${DAYS[M.local(h).week]}, ${M.day(h)} ${M.local(h).year}`;
+    const thisYear = M.local(T - 2).year;                                      // andere Jahre werden dazugeschrieben
+    M.day = h => { const l = M.local(h); return `${l.day}. ${MONTHS[l.month]}` + (l.year < thisYear ? ` ${l.year}` : ''); };
+    M.shortDay = h => { const l = M.local(h); return `${two(l.day)}.${two(l.month + 1)}.` + (l.year < thisYear ? String(l.year).slice(2) : ''); };
+    M.long = h => { const l = M.local(h); return `${DAYS[l.week]}, ${l.day}. ${MONTHS[l.month]} ${l.year}`; };
+    M.last = M.day(T - 2);                                                     // letzter Tag mit Kursen
     M.dayStart = h => Math.floor(h / 24) * 24;
     M.utc = h => new Date(t0 + h * 36e5);
     M.hourOf = (iso) => (Date.parse(iso + 'T00:00:00Z') - t0) / 36e5;

@@ -43,7 +43,7 @@ class Office:
 
     def hours(self, start: str, end: str | None = None):
         a = int(np.searchsorted(self.panel.hours, np.datetime64(start)))
-        b = len(self.panel.hours) if end is None else int(np.searchsorted(self.panel.hours, np.datetime64(end) + 1))
+        b = len(self.panel.hours) if end is None else int(np.searchsorted(self.panel.hours, np.datetime64(end) + np.timedelta64(1, "D")))
         return a, b
 
     def team_account(self, start: str, end: str | None = None, **kw) -> Account:

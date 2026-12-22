@@ -17,13 +17,13 @@
   // ---------- Ereignisse des Jahres ----------
   function findEvents() {
     const D = M.D, out = [], T = M.T, add = (hh, who, title, text, tab) => out.push({ h: hh, who, title, text, tab });
-    M.starts.filter((_, i) => i % 3 === 0).forEach((q, i) => add(q + 2, null, 'Training', `Alle suchen die besten Einstellungen für das ${i + 1}. Quartal.`));
+    M.starts.filter((_, i) => i % 3 === 0).forEach((q, i) => add(q + 2, null, 'Training', `Alle suchen die besten Einstellungen für das ${i % 4 + 1}. Quartal.`));
     add(M.sami.stop, 'sami', 'Sami wird gestoppt', 'Sein Konto liegt 6 % unter dem Höchststand. Die Notbremse greift.');
     let from = null, low = 1; for (const [hh, a, b] of [...D.ruth.brake, [T, 0, 1]]) { if (a === 1) { from = hh; low = 1; } low = Math.min(low, b); if (b === 1 && from !== null) { if (low < 0.9) add(from, 'ruth', 'Ruth zieht die Bremse', `Das Konto liegt ${pct(-M.drawdown(from))} unter dem Höchststand.`); from = null; } }
     for (const w of M.workers) for (let i = 1; i < M.starts.length; i++) { const now = M.benched(w, M.starts[i] + 1), was = M.benched(w, M.starts[i] - 1); if (now !== was) add(M.starts[i] + 6, w.key, now ? `${w.name} muss auf die Ersatzbank` : `${w.name} darf mitspielen`, now ? 'Der Schnitt aller Varianten ist ins Minus gerutscht.' : `Die Note ist wieder über null. Budget: ${pct(M.budget(w, M.starts[i] + 1), 0)}.`); }
-    const all = M.workers.flatMap(w => w.trades.filter(t => !t.open)).sort((a, b) => b.pnl - a.pnl); for (const t of [...all.slice(0, 5), ...all.slice(-4)]) add(t.end - 0.4, t.w.key, `${t.w.name}: ${gain(t.pnl)} mit ${t.name}`, t.pnl > 0 ? 'Einer der größten Gewinne des Jahres.' : 'Einer der größten Verluste des Jahres.', 'trades');
-    const days = []; for (let d = 24; d <= T; d += 24) days.push([M.equity(d) - M.equity(d - 24), d]); days.sort((a, b) => b[0] - a[0]); add(days[0][1] - 1, 'team', 'Bester Tag des Jahres', `${gain(days[0][0])} für das Team.`); add(days[days.length - 1][1] - 1, 'team', 'Schlechtester Tag des Jahres', `${gain(days[days.length - 1][0])} für das Team.`);
-    add(T, 'team', 'Ende des Jahres', `Aus 100.000 $ wurden ${usd(M.equity(T))}.`, 'exam'); return out.sort((a, b) => a.h - b.h);
+    const all = M.workers.flatMap(w => w.trades.filter(t => !t.open)).sort((a, b) => b.pnl - a.pnl); for (const t of [...all.slice(0, 5), ...all.slice(-4)]) add(t.end - 0.4, t.w.key, `${t.w.name}: ${gain(t.pnl)} mit ${t.name}`, t.pnl > 0 ? 'Einer der größten Gewinne bisher.' : 'Einer der größten Verluste bisher.', 'trades');
+    const days = []; for (let d = 24; d <= T; d += 24) days.push([M.equity(d) - M.equity(d - 24), d]); days.sort((a, b) => b[0] - a[0]); add(days[0][1] - 1, 'team', 'Bester Tag bisher', `${gain(days[0][0])} für das Team.`); add(days[days.length - 1][1] - 1, 'team', 'Schlechtester Tag bisher', `${gain(days[days.length - 1][0])} für das Team.`);
+    add(T, 'team', 'Neuester Stand', `Aus 100.000 $ wurden ${usd(M.equity(T))}.`, 'exam'); return out.sort((a, b) => a.h - b.h);
   }
 
   // ---------- Kamera ----------
@@ -85,13 +85,14 @@
   function drawTrack() {
     const T = M.T, n = Math.floor(T / 24), v = [...Array(n + 1)].map((_, i) => M.equity(i * 24)), lo = Math.min(...v), hi = Math.max(...v), X = i => 1000 * i * 24 / T, Y = q => 40 - 36 * (q - lo) / (hi - lo), d = v.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join(''), svg = $('curve'); svg.setAttribute('viewBox', '0 0 1000 42');
     const clip = el('clipPath', { id: 'gone' }, el('rect', { id: 'goneBox', x: 0, y: -4, width: 0, height: 50 })), base = Y(M.cap), fill = d + `L1000 ${base}L0 ${base}Z`; svg.append(el('defs', {}, clip), el('line', { x1: 0, x2: 1000, y1: base, y2: base, class: 'zero' }), el('path', { d: fill, class: 'later' }), el('path', { d, class: 'edge2' }), el('path', { d: fill, class: 'past', 'clip-path': 'url(#gone)' }), el('path', { d, class: 'edge', 'clip-path': 'url(#gone)' }));
-    M.D.boss.months.forEach(m => { const x = M.hourOf(m + '-01'); if (x < 0) return; const s = h('span', '', innerWidth < 760 ? M.months[+m.slice(5) - 1].slice(0, 1) : M.months[+m.slice(5) - 1].slice(0, 3)); s.style.left = 100 * x / T + '%'; $('months').append(s); });
+    const shown = M.D.boss.months.filter(m => M.hourOf(m + '-01') >= 0), every = Math.ceil(shown.length / 13); shown.filter((_, i) => i % every === 0).forEach(m => { const x = M.hourOf(m + '-01'); const s = h('span', '', innerWidth < 760 ? M.months[+m.slice(5) - 1].slice(0, 1) : M.months[+m.slice(5) - 1].slice(0, 3)); s.style.left = 100 * x / T + '%'; $('months').append(s); });
     for (const e of events) { const f = h('i'); f.style.left = 100 * e.h / T + '%'; $('flags').append(f); } $('scrub').max = T;
   }
   const ICON = { play: 'M8 5.500v13l10.500-6.500z', pause: 'M8 5.500v13M16 5.500v13' };
   function drawPlay() { const s = el('svg', { viewBox: '0 0 24 24' }, el('path', { d: ICON[state.playing ? 'pause' : 'play'].replace(/\.500/g, '.5'), 'stroke-width': state.playing ? 4 : 1.5 })); $('play').replaceChildren(s); $('play').setAttribute('aria-label', state.playing ? 'Pause' : 'Abspielen'); }
   function go(hh) { state.h = Math.max(0, Math.min(M.T, hh)); jump = true; dirty = true; hush(); says.splice(0).forEach(s => s.node.remove()); }
-  function play(on) { if (on && state.h >= M.T) go(5); state.playing = on; drawPlay(); }
+  const week = () => Math.max(5, M.T - 7 * 24 + 7);                               // die neuesten sieben Tage laufen in Schleife
+  function play(on) { if (on && state.h >= M.T) go(week()); state.playing = on; drawPlay(); }
   function skip() { const e = events.find(e => e.h > state.h + 0.5) || events[0]; go(e.h); if (e.who) select(e.who, e.tab); else if (state.who) select(null); banner(e.title, `${M.day(e.h)}. ${e.text}`, 9, true); play(e.h < M.T && !quiet); }
   let bannerTime = 0, pinned = false;                                        // angeheftet: der Hinweis zu einem Ereignis bleibt stehen, bis er abläuft
   function banner(title, text, sec = 6, pin = false) { $('banner').replaceChildren(h('b', '', title), h('span', '', text)); $('banner').hidden = false; bannerTime = sec; pinned = pin; }
@@ -157,7 +158,7 @@
   }
   function frame(ts) {
     requestAnimationFrame(frame); const raw = (ts - last) / 1000 || 0.016, dt = Math.min(0.1, raw); last = ts;
-    if (state.playing) { state.h += dt * OfficeSim.MODES[state.mode].speed; dirty = true; if (state.h >= M.T) { state.h = M.T; play(false); } }
+    if (state.playing) { state.h += dt * OfficeSim.MODES[state.mode].speed; dirty = true; if (state.h >= M.T) go(week()); }
     if (S) {
       if (state.playing || jump) { sim.step(state.playing ? dt : 0.016, state.h, jump, quiet || (jump && !state.playing)); }
       if (follow && state.who && sim.by[state.who]) { const p = sim.by[state.who]; S.cam.goal.x = p.x; S.cam.goal.z = p.z; }
@@ -171,7 +172,7 @@
   async function start(saved = {}) {
     let D; try { D = await window.OFFICE; } catch (e) { $('load').textContent = 'Die Kursdaten ließen sich nicht laden. Prüfe die Verbindung und lade die Seite neu.'; return; }
     await Promise.race([Promise.all(['800 40px "Sofia Sans Condensed"', '700 40px "Sofia Sans Condensed"', '400 16px "Sofia Sans"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
-    M = OfficeModel.load(D); Object.assign(state, saved); window.OFFICE_MODEL = M;
+    M = OfficeModel.load(D); state.h = quiet ? M.T : week(); Object.assign(state, saved); window.OFFICE_MODEL = M;
     try { S = OfficeScene(canvas); } catch (e) { S = null; }
     const calls = {
       order: (p, o, n) => { screens.order(o); if (state.mode !== 'lapse') say(p, panel.verb(o), o.kind === 'entry' ? o.t.reason : n > 1 ? `und ${n - 1} ${n === 2 ? 'weiterer Auftrag' : 'weitere Aufträge'}` : ''); },
@@ -185,7 +186,7 @@
     if (S) { sim.step(0.016, state.h, true, true); screens.update(0, state.h, true); overview(true); }
     const wanted = () => [...ROOMS.flatMap(r => r.who), 'team'].find(k => '#' + panel.name(k).toLowerCase() === location.hash); if (wanted() || saved.who) select(wanted() || saved.who, saved.tab);
     addEventListener('hashchange', () => { const k = wanted(); if ((k || null) !== state.who) select(k); });
-    $('boot').remove(); header(); if (S && !saved.h) banner('Training', 'Alle suchen die besten Einstellungen fürs neue Quartal. Danach verteilt der Chef das Geld.', 8); requestAnimationFrame(frame); window.OFFICE_READY = true;
+    $('boot').remove(); header(); if (S && !saved.h) banner('Die letzten sieben Tage', `Alle arbeiten und lernen von allein weiter. Kurse bis ${M.last}, jeden Tag kommt ein neuer dazu.`, 9); requestAnimationFrame(frame); window.OFFICE_READY = true;
   }
   hot?.snapshot?.(() => ({ h: state.h, playing: state.playing, mode: state.mode, who: state.who, tab: state.tab }));
   hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
