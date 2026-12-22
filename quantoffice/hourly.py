@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import data, export, live, pack, page, panel
+from . import broker, data, export, live, pack, page, panel
 from .pipeline import run
 
 SITE = Path("office/live")
@@ -50,10 +50,13 @@ def main() -> None:
     panel.build()
     got = live.append()
     print(f"Live: {got['hours']} Stunden, {got['coins']} von {got['coins'] + len(got['missing'])} Coins; ohne Live-Kurs: {', '.join(got['missing']) or 'keiner'}", flush=True)
-    d = export.build(run())
+    broker.TARGETS.unlink(missing_ok=True)
+    office = run()
+    d = export.build(office)
     d["meta"]["no_live"] = got["missing"]
     check(d)
     site(d)
+    broker.TARGETS.write_text(json.dumps(broker.targets(office)), encoding="utf-8")       # erst nach der Prüfung: für das Demo-Konto
     test, money = d["team"]["live"], sum(d["team"]["equity"])
     until = np.datetime64(d["meta"]["from"], "h") + np.timedelta64(d["meta"]["hours"], "h")
     best = sorted(((sum(w["pnl"][-24:]), w["name"]) for w in d["workers"]), reverse=True)
