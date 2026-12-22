@@ -10,28 +10,32 @@ Trade mit Begründung, das Training und die Regeln.
 Die Kurse sind echt (Binance-Perpetuals, stündlich, 2020 bis November 2026), das Geld ist Spielgeld. Es ist
 kein Konto angeschlossen.
 
-## Ergebnis
-Die Regeln wurden nur mit Kursen bis Ende 2025 entwickelt. 2026 war die Prüfung und lief genau einmal.
+## Ergebnis (Fassung 2)
+Die Regeln wurden nur mit Kursen bis Ende 2025 entwickelt, eingecheckt (`f558278`) und dann einmal auf 2026 angewendet.
 
-| | 2022 bis 2025 (Probezeit) | Januar bis November 2026 (Prüfung) |
+| | 2022 bis 2025 | Januar bis November 2026 |
 |---|---|---|
-| Gewinn | +33,9 % pro Jahr | **+5,5 %** (Bitcoin: −32,0 %) |
-| Sharpe | 1,59 | 0,39 |
-| Größter Rückgang | −20,2 % | −14,1 % |
+| Gewinn | +42,3 % pro Jahr | **+17,8 %** (Fassung 1: +5,5 %, Bitcoin: −32,0 %) |
+| Sharpe | 1,86 | 1,05 |
+| Größter Rückgang | −18,3 % | −11,0 % |
 
-> **Kein Beweis für einen Vorteil.** An den Regeln wurde mit den Kursen bis 2025 gefeilt, darum sehen diese
-> Jahre zu schön aus. Eine Sharpe-Zahl von 0,39 über elf Monate lässt sich nicht von Glück unterscheiden, und
-> der Gewinn hängt an wenigen Coins. Nicht mit echtem Geld nachhandeln.
+Über 2022 bis November 2026 ist jede der 15 Figuren für sich im Plus, nach Gebühren. Im Jahr 2026 allein sind es acht.
 
-Zwei Schwächen sind erst nach der Prüfung aufgefallen. Sie bleiben für 2026 stehen, sonst wäre es keine
-Prüfung mehr:
-- Fehlen unter den 40 Coins frisch gelistete, füllt Noahs Regel seine Verkaufsseite mit alten Coins auf, der
-  Reihe nach im Alphabet.
-- Steht ein Markt an der Börse still, rechnet die Simulation dort weiter. 2026 macht das +77 $ aus, in den
-  Jahren davor höchstens 0,8 % des Kontos.
+> **Kein Beweis für einen Vorteil.** An den Regeln wurde mit den Kursen bis 2025 gefeilt, darum sehen diese Jahre
+> zu schön aus. Auch 2026 ist keine unberührte Prüfung mehr: Welche Figuren neue Regeln brauchen, war aus dem
+> ersten Lauf bekannt. Sauber testen lässt sich Fassung 2 erst mit Kursen ab Dezember 2026.
+> Nicht mit echtem Geld nachhandeln.
+
+Neu in Fassung 2:
+- Olga folgt den eiligen Käufern, statt gegen starke Bewegungen zu wetten.
+- Nils zählt nur die amerikanische Handelszeit und entscheidet einmal am Tag statt jede Stunde.
+- Carla misst das Eigenleben der Coins, Noah handelt erst ab fünf Neulingen, Theo wartet auf stärkere Abstürze.
+- Märkte ohne Umsatz seit einem Tag werden nicht mehr gehandelt.
+
+Fassung 1 mit ihrer Prüfung liegt in der Versionsgeschichte (Methode `70ee07f`, Büro `f61a8a5`).
 
 ## So lernt das Team
-1. Jeder Händler hat 9 bis 144 Varianten seiner Regeln, zusammen 943.
+1. Jeder Händler hat 8 bis 108 Varianten seiner Regeln, zusammen 849.
 2. Alle drei Monate handelt die Hälfte weiter, die im letzten Jahr besser war. Die andere übt.
 3. Am Monatsersten bekommt Budget, wessen Varianten im Schnitt seit dem ersten Übungstag Geld verdient haben.
    Alle anderen sitzen auf der Ersatzbank.

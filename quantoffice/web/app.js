@@ -23,7 +23,7 @@
     for (const w of M.workers) for (let i = 1; i < M.starts.length; i++) { const now = M.benched(w, M.starts[i] + 1), was = M.benched(w, M.starts[i] - 1); if (now !== was) add(M.starts[i] + 6, w.key, now ? `${w.name} muss auf die Ersatzbank` : `${w.name} darf mitspielen`, now ? 'Der Schnitt aller Varianten ist ins Minus gerutscht.' : `Die Note ist wieder über null. Budget: ${pct(M.budget(w, M.starts[i] + 1), 0)}.`); }
     const all = M.workers.flatMap(w => w.trades.filter(t => !t.open)).sort((a, b) => b.pnl - a.pnl); for (const t of [...all.slice(0, 5), ...all.slice(-4)]) add(t.end - 0.4, t.w.key, `${t.w.name}: ${gain(t.pnl)} mit ${t.name}`, t.pnl > 0 ? 'Einer der größten Gewinne des Jahres.' : 'Einer der größten Verluste des Jahres.', 'trades');
     const days = []; for (let d = 24; d <= T; d += 24) days.push([M.equity(d) - M.equity(d - 24), d]); days.sort((a, b) => b[0] - a[0]); add(days[0][1] - 1, 'team', 'Bester Tag des Jahres', `${gain(days[0][0])} für das Team.`); add(days[days.length - 1][1] - 1, 'team', 'Schlechtester Tag des Jahres', `${gain(days[days.length - 1][0])} für das Team.`);
-    add(T, 'team', 'Ende der Prüfung', `Aus 100.000 $ wurden ${usd(M.equity(T))}.`, 'exam'); return out.sort((a, b) => a.h - b.h);
+    add(T, 'team', 'Ende des Jahres', `Aus 100.000 $ wurden ${usd(M.equity(T))}.`, 'exam'); return out.sort((a, b) => a.h - b.h);
   }
 
   // ---------- Kamera ----------
