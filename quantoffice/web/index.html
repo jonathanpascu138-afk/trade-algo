@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Quant-Büro</title>
-<meta name="claude:search" content="Ein 3D-Büro mit 21 kleinen Figuren, die mit Spielgeld an der Kryptobörse handeln. 15 Händler mit eigenen Strategien, dazu Chef, Risikomanagerin und Orderdesk. Ein Klick auf eine Figur zeigt Positionen, Trades mit Begründung, Training und Regeln. Grundlage sind echte Kurse; gezeigt wird die Zeit ab Januar 2026.">
+<meta name="claude:search" content="Ein 3D-Büro mit 21 kleinen Figuren, die auf einem Demo-Konto bei Capital.com mit Spielgeld Krypto handeln. Zu sehen sind Kontostand, offene Positionen, Orders und wer hinter jeder Wette steht.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,13 +17,13 @@
 
   <header id="head" hidden>
     <div class="sign"><svg class="pixel" viewBox="0 0 16 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 0h12v4h2v2h-2v2H2V6H0V4h2z"/><path class="l1" d="M3 8h1v2H3zM10 8h1v2h-1z"/><path class="l2" d="M5 8h1v2H5zM12 8h1v2h-1z"/><path class="eye" d="M4 2h1v2H4zM11 2h1v2h-1z"/></svg><h1>Quant-Büro</h1><p id="clock"></p></div>
-    <button id="account" type="button"><span>Teamkonto, Spielgeld</span><b id="equity"></b><i id="gain"></i></button>
-    <button id="demo" type="button" hidden><span>Demo-Konto</span><b id="cash"></b></button>
+    <button id="account" type="button"><span id="stand">Demo-Konto</span><b id="equity"></b><i id="gain"></i></button>
   </header>
 
   <div id="banner" role="status" hidden></div>
 
   <div id="view" role="group" aria-label="Kamera" hidden>
+    <button type="button" id="play" aria-label="Pause"></button>
     <button type="button" id="home" aria-label="Ganzes Büro zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button type="button" id="turn" aria-label="Büro drehen"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3.5V8h-4.5"/></svg></button>
     <button type="button" id="near" aria-label="Näher heran"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -32,12 +32,6 @@
 
   <footer id="dock" hidden>
     <div id="staff"></div>
-    <div id="deck">
-      <button type="button" id="play" aria-label="Pause"></button>
-      <div id="speed" class="seg" role="group" aria-label="Tempo"></div>
-      <button type="button" id="skip" aria-label="Zum nächsten Ereignis springen"><span>Nächstes Ereignis</span><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></svg></button>
-      <div id="track"><svg id="curve" preserveAspectRatio="none" aria-hidden="true"></svg><div id="months" aria-hidden="true"></div><div id="flags" aria-hidden="true"></div><div id="needle" aria-hidden="true"></div><input type="range" id="scrub" min="0" step="1" aria-label="Zeitpunkt"></div>
-    </div>
   </footer>
 
   <aside id="file" aria-labelledby="who" hidden>
@@ -50,9 +44,9 @@
   <section id="boot">
     <svg class="pixel" viewBox="0 0 16 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 0h12v4h2v2h-2v2H2V6H0V4h2z"/><path class="l1" d="M3 8h1v2H3zM10 8h1v2h-1z"/><path class="l2" d="M5 8h1v2H5zM12 8h1v2h-1z"/><path class="eye" d="M4 2h1v2H4zM11 2h1v2h-1z"/></svg>
     <h1>Quant-Büro</h1>
-    <p>21 Figuren arbeiten rund um die Uhr mit 100.000 $ Spielgeld. Die Kurse sind echt, jeder Trade ist nachgerechnet.</p>
+    <p>21 Figuren handeln rund um die Uhr auf deinem Demo-Konto. Alles mit Spielgeld.</p>
     <div id="bar"><i></i></div>
-    <p id="load" role="status">Lade Kurse und Trades …</p>
+    <p id="load" role="status">Lade das Demo-Konto …</p>
   </section>
 </div>
 <script>
@@ -60,8 +54,8 @@
 window.OFFICE = window.OFFICE || (async () => {
   const box = document.getElementById('data'); if (box) return JSON.parse(box.textContent);
   const r = await fetch('data.json'); if (!r.ok) throw new Error('data.json: ' + r.status);
-  const size = /*BYTES*/2808959, read = r.body.getReader(), parts = []; let got = 0;
-  for (;;) { const { done, value } = await read.read(); if (done) break; parts.push(value); got += value.length; const q = Math.min(1, got / size); document.querySelector('#bar i').style.transform = `scaleX(${q})`; document.getElementById('load').textContent = `Lade Kurse und Trades: ${Math.round(q * 100)} %`; }
+  const size = /*BYTES*/49130, read = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await read.read(); if (done) break; parts.push(value); got += value.length; const q = Math.min(1, got / size); document.querySelector('#bar i').style.transform = `scaleX(${q})`; document.getElementById('load').textContent = `Lade das Demo-Konto: ${Math.round(q * 100)} %`; }
   document.getElementById('load').textContent = 'Räume das Büro ein …'; return JSON.parse(await new Blob(parts).text());
 })();
 window.OFFICE.catch(() => {});

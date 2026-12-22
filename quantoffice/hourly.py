@@ -55,7 +55,7 @@ def main() -> None:
     d = export.build(office)
     d["meta"]["no_live"] = got["missing"]
     check(d)
-    site(d)
+    site(export.now(d))
     broker.TARGETS.write_text(json.dumps(broker.targets(office)), encoding="utf-8")       # erst nach der Prüfung: für das Demo-Konto
     test, money = d["team"]["live"], sum(d["team"]["equity"])
     until = np.datetime64(d["meta"]["from"], "h") + np.timedelta64(d["meta"]["hours"], "h")

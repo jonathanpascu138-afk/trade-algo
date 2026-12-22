@@ -275,6 +275,21 @@ def build(o: Office) -> dict:
     }
 
 
+def now(d: dict) -> dict:
+    """Was die Seite zeigt: nur der heutige Stand. Rechenkonto, Rückblick und Trainingsnoten bleiben draußen."""
+    names = {c["id"]: c["name"] for c in d["coins"]}
+    alloc, budget = d["boss"]["alloc"][-1], d["boss"]["budget"][-1]
+    workers = []
+    for i, w in enumerate(d["workers"]):
+        held = sorted((t for t in w["trades"] if t[4]), key=lambda t: -t[8]) if alloc[i] and not w["pair"] else []
+        workers.append({**{k: w[k] for k in ("key", "name", "job", "idea", "source", "rules", "step", "offset", "urgent", "pair")},
+                        "budget": budget[i], "active": alloc[i] > 0, "used": len(w["mix"][-1][1]), "variants": len(w["variants"]),
+                        "holds": [[names[t[0]], t[1], t[9]] for t in held]})
+    brake = d["ruth"]["brake"]
+    return {"meta": {"to": d["meta"]["to"], "month": d["boss"]["months"][-1]}, "workers": workers,
+            "brake": brake[-1][2] if brake else 1.0, "deniz": d["deniz"]}
+
+
 def main() -> None:
     data = build(run())
     OUT.parent.mkdir(exist_ok=True)

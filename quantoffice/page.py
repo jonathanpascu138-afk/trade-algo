@@ -1,13 +1,16 @@
 """Das Büro als eine einzige Datei: office/quant-buero.html. Doppelklick genügt, kein Server nötig.
 
   python -m quantoffice.page          # braucht office/data.json aus quantoffice.export
+
+Das Demo-Konto steht nur in der Seite, die hourly.py und broker.py bauen, nicht in dieser Datei.
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
-from .export import OUT as DATA
+from .export import OUT as DATA, now
 
 WEB = Path(__file__).parent / "web"
 OUT = Path("office/quant-buero.html")
@@ -34,7 +37,8 @@ def build(data: str) -> str:
 
 
 def main() -> None:
-    OUT.write_text(build(DATA.read_text(encoding="utf-8")), encoding="utf-8")
+    small = now(json.loads(DATA.read_text(encoding="utf-8")))
+    OUT.write_text(build(json.dumps(small, ensure_ascii=False, separators=(",", ":"))), encoding="utf-8")
     print(f"{OUT}: {OUT.stat().st_size / 1e6:.1f} MB. Doppelklick öffnet das Büro.")
 
 

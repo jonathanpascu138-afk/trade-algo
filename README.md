@@ -2,13 +2,12 @@
 
 Ein 3D-Büro mit 21 kleinen Figuren, die an der Kryptobörse handeln. 15 davon sind Händler mit eigener
 Strategie, dazu kommen Chef, Risikomanagerin, Orderdesk, Datenpfleger, der BTC-Scalper als Praktikant und
-eine Azubi, die noch auf Optionsdaten wartet. Ein Klick auf eine Figur zeigt ihre offenen Positionen, jeden
-Trade mit Begründung, das Training und die Regeln.
+eine Azubi, die noch auf Optionsdaten wartet. Die Seite zeigt nur das
+Demo-Konto: Kontostand, Positionen, Orders und wer hinter jeder Wette steht. Ein Klick auf eine Figur zeigt ihre Wetten
+mit Begründung und ihre Regeln.
 
-**Öffnen:** `office/quant-buero.html` herunterladen und doppelklicken. Mehr braucht es nicht.
-
-Die Kurse sind echt (Binance-Perpetuals, stündlich, ab 2020), das Geld ist Spielgeld. Es ist
-kein Konto angeschlossen.
+Die Kurse sind echt (Binance-Perpetuals, stündlich, ab 2020), das Geld ist Spielgeld. Gehandelt wird
+auf einem Demo-Konto bei Capital.com (`quantoffice/broker.py`). Die Datei `office/quant-buero.html` zeigt das Büro ohne dessen Kontostand.
 
 ## Ergebnis (Fassung 3)
 Am 22. Dezember 2026 bekamen die acht Händler neue Regeln, die 2026 im Minus lagen. Zwei davon blieben im Minus und wurden ersetzt.
@@ -45,7 +44,7 @@ Fassung 2 (Methode `f558278`) und Fassung 1 (Methode `70ee07f`, Büro `f61a8a5`)
 `python -m quantoffice.hourly` holt die neuen Kurse, lässt alle Varianten weiterüben und baut die Seite nach
 `office/live/`. Das dauert drei bis vier Minuten, auch auf einem frischen Rechner: Die Historie bis November 2026 liegt
 gepackt in `quantoffice/history/`. An den Regeln ändert sich nichts, deshalb sind alle Tage ab dem 1. Dezember 2026
-ein sauberer Test. Die Seite zeigt ihn unter „Team“, „Ergebnis“.
+ein sauberer Test. Er steht in der Zeile „FERTIG“ des Laufs. Die Seite zeigt ihn nicht, nur das Demo-Konto.
 
 Das Paket ist eingefroren, damit jeder Lauf dieselbe Vergangenheit trifft. Binance schreibt sein Archiv nämlich nachträglich
 um, im Dezember 2026 zum Beispiel die Daten zur Positionierung. An den Tagen nach dem Paket kann so eine Korrektur den
