@@ -4,8 +4,8 @@
   const $ = id => document.getElementById(id), { h, el } = OfficeCharts, { usd, gain, pct, pctGain } = OfficeModel.fmt;
   const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, hot = window.claude?.hot;
   const ROOMS = [
-    { name: 'Trend', color: '#bcd1ca', ink: '#1f1e1d', who: ['trend', 'ausbruch', 'momentum', 'rotation'] }, { name: 'Gegenseite', color: '#ebdbbc', ink: '#1f1e1d', who: ['absturz', 'masse', 'wetten', 'umkehr'] },
-    { name: 'Zinsen und Stimmung', color: '#b9cde3', ink: '#1f1e1d', who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', color: '#cbcadb', ink: '#1f1e1d', who: ['ki', 'neulinge', 'uhrzeit'] },
+    { name: 'Trend', color: '#bcd1ca', ink: '#1f1e1d', who: ['trend', 'ausbruch', 'momentum', 'rotation'] }, { name: 'Gegenseite', color: '#ebdbbc', ink: '#1f1e1d', who: ['schnaeppchen', 'masse', 'wetten', 'umkehr'] },
+    { name: 'Zinsen und Stimmung', color: '#b9cde3', ink: '#1f1e1d', who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', color: '#cbcadb', ink: '#1f1e1d', who: ['ki', 'doppel', 'uhrzeit'] },
     { name: 'Belegschaft', color: '#3d3d3a', ink: '#faf9f5', who: ['henrik', 'ruth', 'emil', 'deniz', 'gina', 'sami'] },
   ];
   const SPEEDS = [['watch', 'Zuschauen'], ['fast', 'Schnell'], ['lapse', 'Zeitraffer']];

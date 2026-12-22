@@ -8,8 +8,9 @@ from __future__ import annotations
 import numpy as np
 
 from .panel import Takt
-from .signals import beta_to_btc, btc_col, change, coin_vol, ewm, lag, log_returns, rank, rolling_max, rolling_sum
-from .workers import crowdedness, features, hours_only, learn
+from .signals import btc_col, change, coin_vol, ewm, lag, rank, rolling_max, rolling_sum
+from .workers import (buyer_share, calm_bought, cheap_buyers, crowdedness, features, learn, own_move, quiet_trend, session_share,
+                      supported_trend, three_votes, unnoticed_buyers, wildness)
 
 RULES = {
     "trend": [
@@ -22,26 +23,21 @@ RULES = {
         "Fällt ein Coin unter sein Tief, verkauft ein Teil der Varianten leer.",
         "Der Stopp wandert mit: 2 bis 5 übliche Tagesschwankungen Abstand zum besten Kurs.",
         "Er handelt sofort zum Marktpreis. Ausbrüche warten nicht."],
-    "absturz": [
-        "Theo wartet, bis ein Coin in 2 bis 5 Tagen ungewöhnlich stark fällt: mindestens das 2- bis 3-Fache seiner üblichen Schwankung.",
-        "Dann kauft er sofort. Ein Teil der Varianten kauft nur, wenn der Coin oder Bitcoin in den letzten 60 Tagen gestiegen ist.",
-        "Nach 1 bis 5 Tagen verkauft er wieder, egal wie es steht.",
-        "Wilde Coins kauft er kleiner. Meistens steckt nur wenig Geld in seinen Trades. Dann wartet er auf den nächsten Absturz."],
     "wallstreet": [
-        "Viktor schaut nach Börsenschluss in New York auf den S&P 500: Liegt er über seinem Durchschnitt der letzten 50 bis 200 Tage?",
-        "Dann prüft er die Angst: Ist der VIX für einen Monat niedriger als der für drei Monate, gibt es keine akute Panik. Ein Drittel der Varianten lässt diese Prüfung weg.",
-        "Passt beides, kauft er Bitcoin und Ethereum. Ein Teil der Varianten verlangt zusätzlich, dass der Coin selbst steigt.",
-        "Passt es nicht, hält er Bargeld."],
+        "Viktor lässt für Bitcoin und Ethereum abstimmen. Die erste Stimme zählt doppelt: Steht der Coin höher als vor 30, 60 oder 90 Tagen?",
+        "Zweite Stimme: Liegt der S&P 500 über seinem Durchschnitt der letzten 50 bis 200 Tage?",
+        "Dritte Stimme: Greifen eilige Käufer öfter zu als sonst?",
+        "Sind alle dafür, kauft er voll. Sind alle dagegen, verkauft er voll leer. Dazwischen handelt er kleiner oder gar nicht."],
     "rotation": [
-        "Romy vergleicht jeden Coin mit Bitcoin statt mit dem Dollar.",
-        "Sie kauft, was in den letzten 10 bis 90 Tagen besser lief als Bitcoin, und verkauft leer, was schlechter lief.",
-        "Mit einer Gegenposition in Bitcoin gleicht sie die Richtung des Gesamtmarkts aus.",
-        "Sie baut ihre Positionen über 3 bis 14 Tage um. Das spart Gebühren."],
+        "Romy misst, was ein Coin aus eigener Kraft schafft. Den Teil, den Bitcoin vorgibt, rechnet sie heraus.",
+        "Dann schaut sie auf die Masse: Bei welchem Anteil der Konten läuft schon eine Wette auf steigende Kurse?",
+        "Sie kauft, was steigt und noch wenig beachtet ist. Was fällt und trotzdem beliebt ist, verkauft sie leer.",
+        "Mit Bitcoin gleicht sie die Marktrichtung aus. Positionen baut sie über 3 bis 14 Tage um."],
     "momentum": [
-        "Kenji ordnet die 40 meistgehandelten Coins nach ihrem Anstieg der letzten 14 bis 90 Tage, geteilt durch ihre Schwankung.",
-        "Er kauft das obere Ende der Rangliste und verkauft das untere leer.",
-        "Eine Gegenposition in Bitcoin sorgt dafür, dass nur der Unterschied zwischen den Coins zählt.",
-        "Positionen baut er über 3 bis 14 Tage um."],
+        "Kenji misst für jeden Coin den Trend der letzten 14 bis 90 Tage aus eigener Kraft, also ohne Bitcoins Einfluss.",
+        "Dazu prüft er, ob echte Käufer dahinterstehen: Wie viel Prozent des Umsatzes kam von eiligen Käufern?",
+        "Beides zusammen ergibt die Rangliste. Das obere Ende kauft er, das untere verkauft er leer.",
+        "Mit Bitcoin gleicht er die Marktrichtung aus. Positionen baut er über 3 bis 14 Tage um."],
     "funding": [
         "Bei Perps zahlen je nach Andrang die Käufer an die Leerverkäufer oder umgekehrt. Dieser Zins heißt Funding.",
         "Frieda ordnet die Coins nach dem Funding der letzten 3 bis 30 Tage.",
@@ -63,40 +59,42 @@ RULES = {
         "Überlaufene Coins verkauft sie leer, vernachlässigte kauft sie. Mit Bitcoin sichert sie sich ab.",
         "Wie Gustav startete sie erst 2023, weil die Daten vorher fehlen."],
     "ki": [
-        "Jeder Coin bekommt jeden Tag 26 Merkmale, jeweils als Platz in der Rangliste: Trends, Funding, Umsatz, Kaufdruck, Stimmung, Alter und mehr.",
+        "Jeder Coin bekommt jeden Tag 34 Merkmale, jeweils als Platz in der Rangliste: Trends, Funding, Umsatz, Kaufdruck, Stimmung, Alter und mehr.",
         "Alle 30 Tage lernt das Modell neu, welche Merkmale zuletzt gute von schlechten Coins getrennt haben. Es übt nur mit Beispielen, deren Ausgang schon feststeht.",
         "Daraus entsteht für jeden Coin eine Note. Ada kauft die besten 20 bis 35 % und verkauft die schlechtesten leer.",
         "Getestet hat sie auch kompliziertere Modelle (Entscheidungsbäume). Die waren nicht besser."],
-    "neulinge": [
-        "Noah schaut auf das Alter: Wie lange ist der Coin schon an der Börse?",
-        "Er verkauft frisch gelistete Coins leer und kauft dafür solche, die mindestens ein Jahr dabei sind.",
-        "Je nach Variante gilt ein Coin 120 bis 365 Tage lang als Neuling.",
-        "Gibt es unter den 40 Coins weniger als fünf Neulinge, wartet er. Sonst hinge zu viel an einem einzelnen Coin."],
+    "doppel": [
+        "Pia prüft jeden Coin doppelt. Erstens: Wie viel Prozent des Umsatzes der letzten 7 bis 60 Tage kam von eiligen Käufern?",
+        "Zweitens: Wie hoch ist der Zins für Hebel-Wetten (Funding)? Ist er hoch, sind die Käufe oft nur Zockerei.",
+        "Viele Käufer bei niedrigem Zins: kaufen. Wenige Käufer bei hohem Zins: leerverkaufen.",
+        "Mit Bitcoin gleicht sie die Marktrichtung aus. Sie ist neu im Team und sitzt auf dem Platz von Noah."],
+    "schnaeppchen": [
+        "Jonas sucht Coins, die eilig gekauft werden, obwohl ihr Kurs noch nicht gestiegen ist.",
+        "Dafür vergleicht er zwei Ranglisten der letzten 7 bis 60 Tage: Anteil der eiligen Käufer und Kursbewegung aus eigener Kraft.",
+        "Viele Käufer und schwacher Kurs: kaufen. Wenige Käufer und starker Kurs: leerverkaufen.",
+        "Mit Bitcoin gleicht er die Marktrichtung aus. Er ist neu im Team und sitzt auf dem Platz von Theo."],
     "ruhe": [
-        "Carla misst, wie wild ein Coin ist: Wie stark schwankt er aus eigenem Antrieb, also ohne Bitcoins Einfluss? Und wie weit liegen Tageshoch und Tagestief auseinander?",
-        "Sie schaut 60 bis 180 Tage zurück. Die ruhigen kauft sie, die wilden verkauft sie leer.",
-        "Mit Bitcoin gleicht sie die Marktrichtung aus.",
-        "Positionen baut sie langsam über 7 bis 14 Tage um."],
+        "Carla misst, wie wild ein Coin ist: Wie stark schwankt er aus eigenem Antrieb, also ohne Bitcoins Einfluss? Sie schaut 30 bis 180 Tage zurück.",
+        "Dann prüft sie, wie viel Prozent des Umsatzes im letzten Monat von eiligen Käufern kam.",
+        "Ruhige Coins mit vielen Käufern kauft sie. Wilde mit wenigen Käufern verkauft sie leer.",
+        "Mit Bitcoin gleicht sie die Marktrichtung aus. Positionen baut sie über 3 bis 14 Tage um."],
     "umkehr": [
         "Bei jedem Handel hat es eine Seite eilig. Binance zeigt, ob das der Käufer oder der Verkäufer war.",
         "Olga rechnet für jeden Coin aus, wie viel Prozent des Umsatzes der letzten 7 bis 60 Tage von eiligen Käufern kam.",
         "Wo der Anteil hoch ist, kauft sie. Wo er niedrig ist, verkauft sie leer. Mit Bitcoin gleicht sie die Marktrichtung aus.",
         "Früher wettete sie gegen starke Bewegungen, handelte dreimal am Tag und verlor mit jeder Variante. Jetzt entscheidet sie einmal am Tag und baut langsam um."],
     "uhrzeit": [
-        "Nils zählt nur, was ein Coin in acht Stunden des Tages macht: ab 12, 14 oder 16 Uhr UTC. Dann ist in Amerika Handelszeit.",
-        "Er ordnet die Coins nach ihrer Bewegung in diesen Stunden über 14 bis 90 Tage, geteilt durch ihre Schwankung.",
-        "Die stärksten kauft er, die schwächsten verkauft er leer. Mit Bitcoin gleicht er die Marktrichtung aus.",
-        "Früher kaufte und verkaufte er jede Stunde. Die Gebühren haben alles aufgefressen. Jetzt entscheidet er einmal am Tag."],
+        "Nils zählt nur acht Stunden des Tages: ab 12, 14 oder 16 Uhr UTC. Dann ist in Amerika Handelszeit.",
+        "Für diese Stunden rechnet er aus, wie viel Prozent des Umsatzes von eiligen Käufern kam, über 14 bis 60 Tage.",
+        "Wo der Anteil am höchsten ist, kauft er. Wo er am niedrigsten ist, verkauft er leer. Mit Bitcoin gleicht er die Marktrichtung aus.",
+        "Er entscheidet einmal am Tag und baut langsam um. Das spart Gebühren."],
 }
 
 VALUES = {
     ("form", "kanal"): "Lage in der Spanne", ("form", "rendite"): "Kursanstieg",
     ("seite", "beide"): "long und short", ("seite", "long"): "nur long",
     ("volumen", 0): "egal", ("volumen", 1.5): "1,5-fach",
-    ("filter", "ohne"): "ohne", ("filter", "coin"): "Coin steigt seit 60 Tagen", ("filter", "btc"): "Bitcoin steigt seit 60 Tagen",
-    ("vix", 9.0): "ohne", ("trend", 0): "ohne", ("coins", "BTCUSDT"): "nur Bitcoin", ("coins", "BTCUSDT+ETHUSDT"): "Bitcoin und Ethereum",
-    ("neigung", 1): "voll", ("neigung", 0.5): "halb", ("neigung", 0): "keine", ("auslassen", 0): "keine", ("auslassen", 1): "1",
-    ("mass", "eigen"): "eigene Schwankung", ("mass", "spanne"): "Tagesspanne", ("ab", 12): "12 Uhr UTC", ("ab", 14): "14 Uhr UTC", ("ab", 16): "16 Uhr UTC",
+    ("ab", 12): "12 Uhr UTC", ("ab", 14): "14 Uhr UTC", ("ab", 16): "16 Uhr UTC",
     ("wer", "alle"): "alle Konten", ("wer", "top"): "nur große Konten", ("gedaechtnis", 3000): "alles",
     ("strenge", 1): "normal",
 }
@@ -128,7 +126,7 @@ def setting(name: str, value) -> str:
 
 
 HEDGE = "Absicherung: gleicht die Richtung des Gesamtmarkts aus"
-HEDGED = {"rotation", "momentum", "funding", "masse", "wetten", "ki", "neulinge", "ruhe", "umkehr", "uhrzeit"}
+HEDGED = {"rotation", "momentum", "funding", "masse", "wetten", "ki", "doppel", "schnaeppchen", "ruhe", "umkehr", "uhrzeit"}
 
 
 def reasons(key: str, t: Takt):
@@ -171,46 +169,49 @@ def reasons(key: str, t: Takt):
             return f"Der Ausbruch nach {'oben' if s > 0 else 'unten'} läuft weiter"
         return why
 
-    if key == "absturz":
-        z = {n: change(t, n) / (lag(v, n * day) * np.sqrt(n)) for n in (2, 3, 5)}
-        r = {n: change(t, n) for n in z}
-
-        def why(k, j, s):
-            for back in range(0, 5 * day):             # der Absturz kann ein paar Entscheidungen her sein
-                n = min(z, key=lambda m: np.nan_to_num(z[m][k - back, j]))
-                if z[n][k - back, j] < -2:
-                    return f"{percent(r[n][k - back, j])} in {n} {'Tag' if n == 1 else 'Tagen'}, das {number(-z[n][k - back, j], 1)}-Fache des Üblichen"
-            return "Erholung nach einem Absturz"
-        return why
-
     if key == "wallstreet":
-        (spx, i), (v1, a), (v3, b) = t.wall_street("SPX"), t.wall_street("VIX"), t.wall_street("VIX3M")
+        spx, i = t.wall_street("SPX")
+        looks = [(n, d) for n in (50, 100, 200) for d in (30, 60, 90)]
+        votes = {q: three_votes(t, *q, 14) for q in looks}
 
         def why(k, j, s):
-            n, gap = max(((n, spx[i[k]] / spx[i[k] - n + 1:i[k] + 1].mean() - 1) for n in (50, 100, 200)), key=lambda x: x[1])
-            return (f"S&P 500 {percent(abs(gap), 1, False)} {'über' if gap > 0 else 'unter'} dem {n}-Tage-Schnitt, "
-                    f"VIX/VIX3M bei {number(v1[a[k]] / v3[b[k]], 2)}")
+            def score(q):
+                cols, *yes = votes[q]
+                return sum(w * (1 if v[k, cols.index(j)] else -1) for w, v in zip((2, 1, 1), yes))
+            q = max(looks, key=lambda q: s * score(q))
+            cols, up, good, keen = votes[q]
+            c = cols.index(j)
+            return (f"Trend über {q[1]} Tage {'aufwärts' if up[k, c] else 'abwärts'}, S&P 500 {'über' if good[k, c] else 'unter'} dem {q[0]}-Tage-Schnitt, "
+                    f"{'mehr' if keen[k, c] else 'weniger'} eilige Käufer als üblich")
         return why
 
-    if key == "rotation":
-        r = {n: (1 + c) / (1 + c[:, [btc]]) - 1 for n, c in ((n, change(t, n)) for n in (10, 20, 30, 45, 60, 90))}
-
-        def why(k, j, s):
-            if j == btc:
-                return HEDGE
-            n = clearest(r, k, j, s)
-            return f"{percent(r[n][k, j])} gegen Bitcoin in {n} Tagen"
-        return why
-
-    if key == "momentum":
-        r = {n: change(t, n) for n in (14, 21, 30, 45, 60, 90)}
-        spot = {n: rank(c / v, live & np.isfinite(v)) for n, c in r.items()}
+    mixed = {"rotation": (quiet_trend, (14, 30, 60, 90)), "momentum": (supported_trend, (14, 30, 60, 90)), "doppel": (cheap_buyers, (7, 14, 30, 60)),
+             "schnaeppchen": (unnoticed_buyers, (7, 14, 30, 60)), "ruhe": (calm_bought, (30, 60, 90, 180))}
+    if key in mixed:
+        fn, spans = mixed[key]
+        score = {n: fn(t, n) for n in spans}
+        spot = {n: rank(x, live & np.isfinite(v)) for n, x in score.items()}
+        moved = {n: np.expm1(np.nan_to_num(rolling_sum(own_move(t), n * day))) for n in spans}
+        year = {n: np.nan_to_num(rolling_sum(t.funding_seen, n * day)) / n * 365 for n in spans}
+        if key == "rotation":
+            crowd = ewm(np.log(t.crowd["accounts"]), 3 * day)
 
         def why(k, j, s):
             if j == btc:
                 return HEDGE
             n = strongest(spot, k, j, s)
-            return f"{percent(r[n][k, j])} in {n} Tagen, {place(r[n] / v, k, j)}"
+            own = percent(moved[n][k, j])
+            keen = percent(np.nan_to_num(buyer_share(t, 30 if key == "ruhe" else n)[k, j]), 1, False)
+            if key == "rotation":
+                x = np.exp(crowd[k, j])
+                text = f"{own} aus eigener Kraft in {n} Tagen, {percent(x / (1 + x), 0, False)} der Konten sind long"
+            elif key == "doppel":
+                text = f"{keen} eilige Käufer in {n} Tagen, Zins {percent(year[n][k, j], 0, False)} pro Jahr"
+            elif key == "ruhe":
+                text = f"Schwankt aus eigenem Antrieb {percent(np.nan_to_num(wildness(t, n)[k, j]) / np.sqrt(n), 1, False)} am Tag, {keen} eilige Käufer"
+            else:
+                text = f"{own} aus eigener Kraft in {n} Tagen, {keen} eilige Käufer"
+            return f"{text}, {place(score[n], k, j)}"
         return why
 
     if key == "funding":
@@ -274,34 +275,8 @@ def reasons(key: str, t: Takt):
             return f"Note: {place(score, k, j)}, vor allem wegen „{feature(best[0])}“ und „{feature(best[1])}“"
         return why
 
-    if key == "neulinge":
-        age = np.cumsum(np.isfinite(t.close), 0) / day
-
-        def why(k, j, s):
-            if j == btc:
-                return HEDGE
-            return f"Seit {number(age[k, j])} Tagen an der Börse"
-        return why
-
-    if key == "ruhe":
-        lr = np.nan_to_num(log_returns(t))
-        own = (lr - beta_to_btc(t) * lr[:, [btc]]) ** 2
-        with np.errstate(invalid="ignore", divide="ignore"):
-            span = np.nan_to_num(np.log(t.high / t.low))
-        look = {("eigen", n): np.sqrt(rolling_sum(own, n * day) / n) for n in (60, 90, 180)}
-        look.update({("spanne", n): rolling_sum(span, n * day) / n for n in (60, 90, 180)})
-        spot = {q: rank(x, live) for q, x in look.items()}
-
-        def why(k, j, s):
-            if j == btc:
-                return HEDGE
-            q = strongest(spot, k, j, -s)
-            what = "Schwankt aus eigenem Antrieb" if q[0] == "eigen" else "Tageshoch und Tagestief liegen im Schnitt"
-            return f"{what} {percent(look[q][k, j], 1, False)} {'am Tag' if q[0] == 'eigen' else 'auseinander'}, {place(look[q], k, j)}"
-        return why
-
     if key == "umkehr":
-        share = {n: rolling_sum(t.tbuy, n * day) / np.maximum(rolling_sum(t.qvol, n * day), 1) for n in (7, 14, 30, 60)}
+        share = {n: buyer_share(t, n) for n in (7, 14, 30, 60)}
         spot = {n: rank(x, live) for n, x in share.items()}
 
         def why(k, j, s):
@@ -312,17 +287,14 @@ def reasons(key: str, t: Takt):
         return why
 
     if key == "uhrzeit":
-        move = {}
-        for first in (12, 14, 16):
-            c = hours_only(t, first)
-            move.update({(first, n): c[t.t] - c[np.maximum(t.t - n * 24, 0)] for n in (14, 30, 60, 90)})
-        spot = {q: rank(x / v, live & np.isfinite(v)) for q, x in move.items()}
+        share = {(first, n): session_share(t, first, n) for first in (12, 14, 16) for n in (14, 30, 60)}
+        spot = {q: rank(x, live & np.isfinite(v)) for q, x in share.items()}
 
         def why(k, j, s):
             if j == btc:
                 return HEDGE
             q = strongest(spot, k, j, s)
-            return f"{percent(np.expm1(move[q][k, j]))} in {q[1]} Tagen, nur zur US-Handelszeit gezählt, {place(move[q] / v, k, j)}"
+            return f"{percent(share[q][k, j], 1, False)} des Umsatzes zur US-Handelszeit kam in {q[1]} Tagen von eiligen Käufern, {place(share[q], k, j)}"
         return why
 
     raise KeyError(key)

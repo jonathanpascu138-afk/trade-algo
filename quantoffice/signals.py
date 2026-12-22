@@ -1,6 +1,8 @@
 """Bausteine für die Strategien. Zeile k jeder Matrix = Wissen zum Entscheidungszeitpunkt T_k."""
 from __future__ import annotations
 
+from functools import wraps
+
 import numpy as np
 
 from .panel import Takt
@@ -12,12 +14,12 @@ BTC = "BTCUSDT"
 
 def once(fn):
     """Ergebnis pro Takt merken. Viele Varianten brauchen dieselben teuren Zwischenwerte."""
+    @wraps(fn)
     def wrapper(t, *args):
         key = (fn.__name__, args)
         if key not in t.cache:
             t.cache[key] = fn(t, *args)
         return t.cache[key]
-    wrapper.__doc__ = fn.__doc__
     return wrapper
 
 

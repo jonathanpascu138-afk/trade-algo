@@ -1,11 +1,13 @@
 """Strategien der Figuren: marktneutral wo versprochen, und nie ein Blick in die Zukunft."""
+import pickle
+
 import numpy as np
 import pytest
 
 from office_market import make_panel, scramble_after
 from quantoffice import signals as sg
 from quantoffice.panel import Takt
-from quantoffice.workers import TEAM, by_key, variants
+from quantoffice.workers import TEAM, by_key, three_votes, variants
 
 
 def quick_params(w):
@@ -49,10 +51,10 @@ def test_kanal_steigt_am_hoch_ein_und_an_der_mitte_aus():
 # ---------- jede Figur ----------
 @pytest.mark.parametrize("w", TEAM, ids=[w.key for w in TEAM])
 def test_keine_figur_kennt_die_zukunft(w):
-    before = {"ki": 420, "ruhe": 240, "neulinge": 420}.get(w.key, 160)       # so viele Tage Historie braucht die langsamste Variante
+    before = {"ki": 420, "ruhe": 240}.get(w.key, 160)       # so viele Tage Historie braucht die langsamste Variante
     days, cut = before + 40, before * 24
-    a = make_panel(days=days, n=12, seed=3, btc=True, crowd=True, young=5 * (w.key == "neulinge"))
-    b = scramble_after(make_panel(days=days, n=12, seed=3, btc=True, crowd=True, young=5 * (w.key == "neulinge")), cut, price_known=True)
+    a = make_panel(days=days, n=12, seed=3, btc=True, crowd=True)
+    b = scramble_after(make_panel(days=days, n=12, seed=3, btc=True, crowd=True), cut, price_known=True)
     ta, tb = Takt(a, w.step, w.offset), Takt(b, w.step, w.offset)
     k = int(np.searchsorted(ta.t, cut, side="right")) - 1
     for params in quick_params(w):
@@ -76,13 +78,14 @@ def test_nur_handelbare_coins(w):
         assert (W[~t.tradable] == 0).all()
 
 
-def test_noah_wartet_bis_es_genug_neulinge_gibt():
-    w = by_key("neulinge")
-    for young, active in ((4, False), (5, True)):
-        t = Takt(make_panel(days=460, n=12, seed=3, btc=True, young=young), w.step, w.offset)
-        W = w.targets(t, tage=180, glatt=5)
-        assert (np.abs(W).sum() > 0) == active
-    assert (W[-1, -5:] < 0).all() and (W[-1, 1:-5] > 0).all()
+def test_viktor_ist_voll_dabei_wenn_alle_stimmen_einig_sind():
+    w = by_key("wallstreet")
+    t = Takt(make_panel(days=200, n=12, seed=3, btc=True), w.step, w.offset)
+    cols, *yes = three_votes(t, 50, 30, 14)
+    s = (w.fn(t, schnitt=50, trend=30, tage=14) * sg.coin_vol(t))[120:, cols[0]] * 2
+    up, good, keen = (v[120:, 0] for v in yes)
+    assert np.allclose(s[up & good & keen], 1) and np.allclose(s[~up & ~good & ~keen], -1)
+    assert np.allclose(s[up & ~good & ~keen], 0) and len({round(x, 2) for x in s}) >= 4
 
 
 def test_stillstehender_markt_wird_nicht_gehandelt():
@@ -90,6 +93,11 @@ def test_stillstehender_markt_wird_nicht_gehandelt():
     p.qvol[50 * 24:, 4] = 0
     t = Takt(p, 24, 0)
     assert t.tradable[50, 4] and not t.tradable[51:, 4].any()
+
+
+@pytest.mark.parametrize("w", TEAM, ids=[w.key for w in TEAM])
+def test_figur_laesst_sich_an_andere_prozesse_schicken(w):
+    assert pickle.loads(pickle.dumps(w)).key == w.key          # pipeline.run trainiert in mehreren Prozessen
 
 
 def test_jede_figur_ist_vollstaendig_beschrieben():

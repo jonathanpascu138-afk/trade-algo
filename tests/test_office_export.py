@@ -67,8 +67,8 @@ def test_merkmalnamen():
 @pytest.mark.parametrize("w", TEAM, ids=[w.key for w in TEAM])
 def test_jede_position_hat_eine_begruendung(w):
     """Auch dort, wo eine Messung mal fehlt. Und die Begründung widerspricht der Richtung nicht."""
-    days = {"ki": 420, "neulinge": 420}.get(w.key, 220)
-    t = Takt(make_panel(days=days, n=12, seed=5, btc=True, crowd=True, young=5 * (w.key == "neulinge")), w.step, w.offset)
+    days = {"ki": 420}.get(w.key, 220)
+    t = Takt(make_panel(days=days, n=12, seed=5, btc=True, crowd=True), w.step, w.offset)
     why, seen = reasons(w.key, t), 0
     for params in (variants(w)[0], variants(w)[-1]):
         W = w.targets(t, **params)

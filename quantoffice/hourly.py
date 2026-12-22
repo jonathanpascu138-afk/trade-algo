@@ -20,7 +20,7 @@ from . import data, export, live, pack, page, panel
 from .pipeline import run
 
 SITE = Path("office/live")
-KNOWN = ("2026-11-30", 117_554)      # Kontostand, den jeder Lauf wieder treffen muss. Sonst stimmt etwas mit den Daten nicht
+KNOWN = ("2026-11-30", 143_298)      # Kontostand, den jeder Lauf wieder treffen muss. Sonst stimmt etwas mit den Daten nicht
 
 
 def check(d: dict) -> None:

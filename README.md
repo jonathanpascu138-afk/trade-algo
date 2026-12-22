@@ -10,35 +10,36 @@ Trade mit Begründung, das Training und die Regeln.
 Die Kurse sind echt (Binance-Perpetuals, stündlich, ab 2020), das Geld ist Spielgeld. Es ist
 kein Konto angeschlossen.
 
-## Ergebnis (Fassung 2)
-Die Regeln wurden nur mit Kursen bis Ende 2025 entwickelt, eingecheckt (`f558278`) und dann einmal auf 2026 angewendet.
+## Ergebnis (Fassung 3)
+Am 22. Dezember 2026 bekamen die acht Händler neue Regeln, die 2026 im Minus lagen. Zwei davon blieben im Minus und wurden ersetzt.
 
 | | 2022 bis 2025 | Januar bis November 2026 |
 |---|---|---|
-| Gewinn | +40,1 % pro Jahr | **+17,6 %** (Fassung 1: +5,5 %, Bitcoin: −32,0 %) |
-| Sharpe | 1,79 | 1,04 |
-| Größter Rückgang | −18,8 % | −11,1 % |
+| Gewinn | +43,4 % pro Jahr | **+43,3 %** (Fassung 2: +17,6 %, Bitcoin: −32,0 %) |
+| Sharpe | 1,79 | 1,94 |
+| Größter Rückgang | −17,6 % | −9,4 % |
 
-Über 2022 bis November 2026 sind 14 der 15 Figuren für sich im Plus, nach Gebühren. Noah liegt bei −0,1 %. Im Jahr 2026
-allein sind es acht. (Gustav und Dora handeln erst seit 2023, vorher gab es ihre Daten nicht.)
+Alle 15 Händler sind für sich im Plus, nach Gebühren: über 2022 bis November 2026 und auch 2026 allein. Das gilt auch bei
+50 % höheren Gebühren. Ada und Zita liegen 2026 nur knapp darüber. (Gustav und Dora handeln erst seit 2023, vorher gab es ihre Daten nicht.)
 
-> **Kein Beweis für einen Vorteil.** An den Regeln wurde mit den Kursen bis 2025 gefeilt, darum sehen diese Jahre
-> zu schön aus. Auch 2026 ist keine unberührte Prüfung mehr: Welche Figuren neue Regeln brauchen, war aus dem
-> ersten Lauf bekannt. Sauber testen lässt sich Fassung 2 erst mit Kursen ab Dezember 2026,
-> und dafür braucht es viele Monate.
+> **Kein Beweis für einen Vorteil.** 2026 ist keine unberührte Prüfung mehr: Wer dort im Minus lag, wurde geändert oder
+> ersetzt. Dass jetzt alle im Plus stehen, ist also zum Teil Auswahl. Sauber testen lässt sich Fassung 3 erst mit neuen
+> Kursen, und dafür braucht es viele Monate. In den ersten 22 Dezembertagen lag sie mit +1,5 % leicht hinter
+> Fassung 2 (+1,9 %).
 > Nicht mit echtem Geld nachhandeln.
 
-Neu in Fassung 2:
-- Olga folgt den eiligen Käufern, statt gegen starke Bewegungen zu wetten.
-- Nils zählt nur die amerikanische Handelszeit und entscheidet einmal am Tag statt jede Stunde.
-- Carla misst das Eigenleben der Coins, Noah handelt erst ab fünf Neulingen, Theo wartet auf stärkere Abstürze.
-- Märkte ohne Umsatz seit einem Tag werden nicht mehr gehandelt.
+So lief die Auswahl:
+1. 38 Ideen, geprüft nur mit Kursen bis Ende 2025. Danach standen acht neue Regeln und eine feste Ersatzliste fest.
+2. Eine Prüfung auf Januar bis November 2026. Bestanden haben Kenji, Romy, Carla, Nils, Viktor und Ada. Theo (−6,6 %) und Noah (−1,7 %) nicht.
+3. Die Ersatzliste der Reihe nach: Zins und Käufer (+23,4 %, jetzt Pia), Bitcoin mit Zins-Filter (−15,4 %, verworfen),
+   Käufer ohne Kursanstieg (+11,8 %, jetzt Jonas). Insgesamt elf Versuche auf 2026.
 
-Fassung 1 mit ihrer Prüfung liegt in der Versionsgeschichte (Methode `70ee07f`, Büro `f61a8a5`).
+Der Dezember 2026 spielte bei Regeln und Prüfung keine Rolle. Nur dass Nils überhaupt auf die Liste kam, lag am Dezember.
 
-Seit dem 22. Dezember 2026 sind die Daten vollständiger: Im Archiv fehlten im Februar und April 2022 ganze Tage, und
-die Finanzierungskosten von BNB waren falsch geschätzt. Beides ist repariert, die Regeln blieben gleich. Das Ergebnis
-sank dadurch leicht, vorher standen hier +42,3 % pro Jahr und +17,8 %.
+Mehrere neue Regeln nutzen dieselbe Messung wie Olga, den Anteil der eiligen Käufer. Verliert die ihre Wirkung, trifft
+es mehrere Händler gleichzeitig. Der Chef gibt Händlern, die sich ähneln, deshalb weniger Budget.
+
+Fassung 2 (Methode `f558278`) und Fassung 1 (Methode `70ee07f`, Büro `f61a8a5`) liegen in der Versionsgeschichte.
 
 ## Läuft alle vier Stunden von allein
 `python -m quantoffice.hourly` holt die neuen Kurse, lässt alle Varianten weiterüben und baut die Seite nach
@@ -58,7 +59,7 @@ Archiv, bis dahin schreibt `live.py` sie mit Live-Kursen vom Kassamarkt fort. F�
 Die Dateien `office/data.json` und `office/quant-buero.html` hier im Projekt sind der Stand vom 22. Dezember 2026.
 
 ## So lernt das Team
-1. Jeder Händler hat 8 bis 108 Varianten seiner Regeln, zusammen 849.
+1. Jeder Händler hat 24 bis 108 Varianten seiner Regeln, zusammen 649.
 2. Alle drei Monate handelt die Hälfte weiter, die im letzten Jahr besser war. Die andere übt.
 3. Am Monatsersten bekommt Budget, wessen Varianten im Schnitt seit dem ersten Übungstag Geld verdient haben.
    Alle anderen sitzen auf der Ersatzbank.

@@ -165,8 +165,8 @@
 
     // Böden
     const GROUPS = [
-      { name: 'Trend', x: -2.4, z: -2.9, color: C.cactus, who: ['trend', 'ausbruch', 'rotation', 'momentum'] }, { name: 'Gegenseite', x: 3.9, z: -2.9, color: '#ebdbbc', seat: C.kraft, who: ['absturz', 'masse', 'wetten', 'umkehr'] },
-      { name: 'Zinsen und Stimmung', x: -2.4, z: 3.3, color: '#b9cde3', seat: C.sky, who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', x: 3.9, z: 3.3, color: C.heather, who: ['ki', 'neulinge', 'uhrzeit', 'sami'] },
+      { name: 'Trend', x: -2.4, z: -2.9, color: C.cactus, who: ['trend', 'ausbruch', 'rotation', 'momentum'] }, { name: 'Gegenseite', x: 3.9, z: -2.9, color: '#ebdbbc', seat: C.kraft, who: ['schnaeppchen', 'masse', 'wetten', 'umkehr'] },
+      { name: 'Zinsen und Stimmung', x: -2.4, z: 3.3, color: '#b9cde3', seat: C.sky, who: ['funding', 'zins', 'wallstreet', 'ruhe'] }, { name: 'Forschung', x: 3.9, z: 3.3, color: C.heather, who: ['ki', 'doppel', 'uhrzeit', 'sami'] },
     ];
     floor(scene, -6.9, -7, 7.5, 7.2, 0.012, (x, w, d) => {
       x.fillStyle = '#e6ddcd'; x.fillRect(0, 0, w, d);
@@ -232,12 +232,12 @@
     const seats = S.spots.desk = {};
     const things = {                                                              // Persönliches auf dem Schreibtisch
       trend: b => b.add(new T.TorusGeometry(0.07, 0.02, 6, 14, 3.4), C.clay, 0.55, 0.83, 0.05), ausbruch: b => b.cyl(0.55, 0.75, 0.05, 0.035, 0.22, C.clay, 0.03).cyl(0.55, 0.97, 0.05, 0.03, 0.03, C.white),
-      absturz: b => b.add(new T.TorusGeometry(0.13, 0.045, 8, 18), C.clay, 0.56, 0.93, 0.02, 0, 0.3), wallstreet: b => b.box(0.55, 0.75, 0.05, 0.34, 0.02, 0.24, '#f3ead6', 0.004, 0.2).box(0.55, 0.77, 0.02, 0.26, 0.004, 0.05, C.ink, 0.001, 0.2),
+      schnaeppchen: b => b.box(0.56, 0.75, 0.05, 0.2, 0.2, 0.12, C.kraft, 0.02).add(new T.TorusGeometry(0.05, 0.012, 6, 14), C.walnut, 0.56, 0.97, 0.05), wallstreet: b => b.box(0.55, 0.75, 0.05, 0.34, 0.02, 0.24, '#f3ead6', 0.004, 0.2).box(0.55, 0.77, 0.02, 0.26, 0.004, 0.05, C.ink, 0.001, 0.2),
       rotation: b => b.ball(0.56, 0.9, 0.05, 0.11, C.sky).cyl(0.56, 0.75, 0.05, 0.06, 0.04, C.walnut), momentum: b => b.box(0.56, 0.75, 0.05, 0.2, 0.11, 0.12, C.kraft, 0.03).ball(0.5, 0.75, 0.12, 0.035, C.black).ball(0.62, 0.75, 0.12, 0.035, C.black),
       funding: b => { for (let i = 0; i < 6; i++) b.cyl(0.52 + (i > 3 ? 0.13 : 0), 0.75 + (i % 4) * 0.025, 0.05, 0.055, 0.022, C.kraft); }, zins: b => b.ball(0.56, 0.86, 0.05, 0.1, '#e8b4b4', 0.9, 1.2).ball(0.69, 0.87, 0.05, 0.035, '#d99a9a').cyl(0.5, 0.75, 0, 0.02, 0.05, '#d99a9a').cyl(0.62, 0.75, 0.1, 0.02, 0.05, '#d99a9a'),
       masse: b => b.add(new T.ConeGeometry(0.1, 0.2, 14, 1, true), C.clay, 0.56, 0.87, 0.05, 0, 0, 1.3).box(0.52, 0.75, 0.05, 0.04, 0.1, 0.04, C.dark, 0.01), wetten: b => b.box(0.56, 0.75, 0.05, 0.3, 0.02, 0.2, C.oak, 0.01).ball(0.48, 0.79, 0.05, 0.03, C.clay).ball(0.56, 0.79, 0.05, 0.03, C.kraft).ball(0.64, 0.79, 0.05, 0.03, C.olive),
       ki: b => b.box(0.56, 0.75, 0.05, 0.14, 0.13, 0.11, C.grey, 0.03).box(0.56, 0.89, 0.05, 0.18, 0.12, 0.13, C.white, 0.03).ball(0.52, 0.95, 0.12, 0.018, C.clay).ball(0.6, 0.95, 0.12, 0.018, C.clay).cyl(0.56, 1.01, 0.05, 0.006, 0.07, C.dark).ball(0.56, 1.09, 0.05, 0.02, C.kraft),
-      neulinge: b => b.cyl(0.56, 0.75, 0.05, 0.05, 0.09, C.brick, 0.065).ball(0.54, 0.9, 0.05, 0.04, '#8fb36a', 0.5, 1.4).ball(0.6, 0.93, 0.05, 0.04, '#8fb36a', 0.5, 1.4), ruhe: b => b.ball(0.56, 0.84, 0.05, 0.09, C.sky, 0.85).cyl(0.68, 0.82, 0.05, 0.014, 0.08, C.sky, 0.014, 8, 0, -0.9).cyl(0.4, 0.75, 0.1, 0.03, 0.05, C.white),
+      doppel: b => { for (const x of [0.5, 0.64]) b.add(new T.TorusGeometry(0.055, 0.014, 6, 16), C.clay, x, 0.86, 0.05).box(x, 0.75, 0.05, 0.022, 0.06, 0.022, C.dark, 0.004); }, ruhe: b => b.ball(0.56, 0.84, 0.05, 0.09, C.sky, 0.85).cyl(0.68, 0.82, 0.05, 0.014, 0.08, C.sky, 0.014, 8, 0, -0.9).cyl(0.4, 0.75, 0.1, 0.03, 0.05, C.white),
       umkehr: b => b.cyl(0.56, 0.78, 0.05, 0.02, 0.26, C.steel, 0.02, 10, 0, Math.PI / 2).ball(0.44, 0.91, 0.05, 0.055, C.dark).ball(0.69, 0.91, 0.05, 0.055, C.dark), uhrzeit: b => b.cyl(0.56, 0.8, 0.05, 0.085, 0.05, C.clay, 0.085, 20, Math.PI / 2).cyl(0.56, 0.8, 0.078, 0.07, 0.01, C.white, 0.07, 20, Math.PI / 2).ball(0.5, 0.92, 0.05, 0.03, C.kraft).ball(0.62, 0.92, 0.05, 0.03, C.kraft),
       sami: b => { for (let i = 0; i < 3; i++) b.cyl(0.46 + i * 0.1, 0.75, 0.05 + (i % 2) * 0.09, 0.03, 0.09, C.white, 0.038); },
     };
