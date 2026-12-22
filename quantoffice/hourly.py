@@ -1,4 +1,4 @@
-"""Der stündliche Lauf: neue Kurse holen, alle Figuren weiterlernen lassen, das Büro neu bauen.
+"""Der automatische Lauf, alle vier Stunden: neue Kurse holen, alle Figuren weiterlernen lassen, das Büro neu bauen.
 
   python -m quantoffice.hourly         # ein paar Minuten, auch auf einem frischen Rechner
 
@@ -20,7 +20,7 @@ from . import data, export, live, pack, page, panel
 from .pipeline import run
 
 SITE = Path("office/live")
-KNOWN = ("2026-11-30", 117_759)      # Kontostand, den jeder Lauf wieder treffen muss. Sonst stimmt etwas mit den Daten nicht
+KNOWN = ("2026-11-30", 117_554)      # Kontostand, den jeder Lauf wieder treffen muss. Sonst stimmt etwas mit den Daten nicht
 
 
 def check(d: dict) -> None:

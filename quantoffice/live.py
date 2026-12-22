@@ -8,16 +8,20 @@ Kassamarkt fortgeschrieben. Alles hier ist VORLÄUFIG und wird durch die echten 
   Coin ohne passenden Kassamarkt   Kurs bleibt stehen, bis das Archiv kommt
   Funding                          wie zur selben Stunde am Vortag
   Positionierung                   letzter bekannter Stand
+  Neuer Monat                      ab dem Monatsersten gilt die neue Coin-Liste, genau wie im Archiv
   Rest des laufenden Tages         wird aufgefüllt, damit die Rechnung ganze Tage hat, und beim Export abgeschnitten
 """
 from __future__ import annotations
 
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
+import requests
 
-from .data import _session
+from .data import SPOT_TOP, _session
 from .panel import CROWD, DIR, _ffill
+from .universe import monthly_universe
 
 API = "https://data-api.binance.vision/api/v3/"
 HOUR = 3_600_000
@@ -34,11 +38,17 @@ def spot_name(perp: str) -> str:
 
 
 def _json(path: str, **params):
-    r = _session().get(API + path, params=params, timeout=30)
-    if r.status_code == 400:                             # dieses Paar gibt es dort nicht
-        return None
-    r.raise_for_status()
-    return r.json()
+    for k in range(6):
+        try:
+            r = _session().get(API + path, params=params, timeout=30)
+            if r.status_code == 400:                     # dieses Paar gibt es dort nicht
+                return None
+            if r.status_code == 200:
+                return r.json()
+        except requests.RequestException:
+            pass
+        time.sleep(min(20, 1.5 ** k))
+    raise RuntimeError(f"Live-Kurse nicht erreichbar: {path}")
 
 
 def candles(sym: str, start: int, stop: int) -> np.ndarray | None:
@@ -97,7 +107,6 @@ def append(now: int | None = None, workers: int = 12) -> dict:
     more = total - T
     names = ("open", "high", "low", "close", "qvol", "tbuy")
     a = {f: arr(f) for f in names}
-    member = arr("member")
     active = np.flatnonzero(np.isfinite(a["close"][-1]))
     btc = syms.index("BTCUSDT")
 
@@ -127,9 +136,17 @@ def append(now: int | None = None, workers: int = 12) -> dict:
     paid = fund[-24:][np.arange(more) % 24]
     paid[fresh:] = 0
     np.save(DIR / "fund.npy", np.vstack([fund, paid]))
-    for f in ("member", "large"):
+    months = (hours[0] + np.arange(T, total).astype("timedelta64[h]")).astype("datetime64[M]")
+    lists = monthly_universe() if (months != hours[-1].astype("datetime64[M]")).any() else {}
+    for f, top in (("member", None), ("large", SPOT_TOP)):
         x = arr(f)
-        np.save(DIR / f"{f}.npy", np.vstack([x, np.repeat(x[-1:], more, 0)]))
+        rows = np.repeat(x[-1:], more, 0)
+        for m in np.unique(months[months != hours[-1].astype("datetime64[M]")]):
+            if str(m) in lists:
+                rows[months == m] = np.isin(syms, lists[str(m)][:top])
+        np.save(DIR / f"{f}.npy", np.vstack([x, rows]))
+        if f == "member":
+            now_in = rows[fresh - 1]
     for f in CROWD:
         x = arr(f"crowd_{f}")
         np.save(DIR / f"crowd_{f}.npy", np.vstack([x, np.repeat(_ffill(x[-48:])[-1:], more, 0)]))
@@ -141,7 +158,7 @@ def append(now: int | None = None, workers: int = 12) -> dict:
             add[:fresh, j] = np.where(np.isfinite(close), close, s[-1, j])
             add[fresh:, j] = add[fresh - 1, j]
     np.save(DIR / "spot.npy", np.vstack([s, add]))
-    np.save(DIR / "hours.npy", hours[0] + np.arange(total))
+    np.save(DIR / "hours.npy", hours[0] + np.arange(total).astype("timedelta64[h]"))
     np.save(DIR / "end.npy", np.array([T + fresh, T]))
-    traded = [j for j in active.tolist() if member[-1, j]]
+    traded = [j for j in active.tolist() if now_in[j]]
     return {"hours": fresh, "coins": len([j for j in traded if j in live]), "missing": [syms[j][:-4] for j in traded if j not in live]}

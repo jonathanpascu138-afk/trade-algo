@@ -73,6 +73,20 @@ def test_anhaengen_fuellt_den_tag_auf(matrix):
     assert (a["crowd_oi"][240:] == a["crowd_oi"][239]).all()
 
 
+def test_am_monatsersten_gilt_die_neue_coinliste(matrix, monkeypatch):
+    folder, first, _ = matrix
+    hours = np.datetime64("2026-12-22T00", "h") + np.arange(240)                  # Archiv endet am 31. Dezember
+    np.save(folder / "hours.npy", hours)
+    start = int(hours[0].astype(int))
+    monkeypatch.setattr(live, "candles", lambda s, a, b: market(b - a) if s == "BTCUSDT" else None)
+    monkeypatch.setattr(live, "SAME", 99)
+    monkeypatch.setattr(live, "monthly_universe", lambda: {"2026-12": ["BTCUSDT", "BUSDT"], "2027-01": ["BUSDT"]})
+    got = live.append(now=start + 245)
+    member, large = np.load(folder / "member.npy"), np.load(folder / "large.npy")
+    assert member[:240].all() and not member[240:, 0].any() and member[240:, 1].all() and (large == member).all()
+    assert got["missing"] == ["B"] and got["coins"] == 0
+
+
 def test_ohne_neue_stunde_passiert_nichts(matrix):
     folder, first, _ = matrix
     assert live.append(now=first + 240)["hours"] == 0
@@ -88,6 +102,21 @@ def test_nur_fertige_kerzen(monkeypatch):
     monkeypatch.setattr(live, "_json", answer)
     out = live.candles("X", 100, 103)
     assert asked["endTime"] == 103 * live.HOUR - 1 and out.tolist() == [[1, 2, 0.5, 1.5, 10, 6]] * 3
+
+
+def test_kurzer_aussetzer_wird_wiederholt(monkeypatch):
+    class Answer:
+        def __init__(self, code):
+            self.status_code = code
+
+        def json(self):
+            return {"serverTime": 7}
+    codes = [503, 429, 200]
+    monkeypatch.setattr(live, "_session", lambda: type("S", (), {"get": lambda self, *a, **k: Answer(codes.pop(0))})())
+    monkeypatch.setattr(live.time, "sleep", lambda s: None)
+    assert live._json("time") == {"serverTime": 7} and not codes
+    codes += [400]
+    assert live._json("klines") is None                          # dieses Paar gibt es nicht
 
 
 def test_historie_packen_und_entpacken(tmp_path, monkeypatch):

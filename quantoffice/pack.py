@@ -114,7 +114,7 @@ KINDS = ("1h", "1d", "funding", "spot", "metrics")
 
 def _cut(kind: str, z, until: int) -> dict:
     """Nur vollständige Monate: Die laufenden Tage lädt data.main() jedes Mal frisch, bis die Monatsdatei da ist."""
-    z = {k: z[k] for k in z.files}
+    z = {k: z[k] for k in z.files if k != "full"}
     ok = z["day"].astype("datetime64[D]").astype(np.int64) < until if kind == "metrics" else z["ts"] < until * 24 * HOUR
     return {k: v[ok] for k, v in z.items()}
 

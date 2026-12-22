@@ -29,15 +29,43 @@ import requests
 
 S3 = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 FILES = "https://data.binance.vision/"
+PERPS = "data/futures/um/daily"
+HOUR = 3_600_000
 CBOE = "https://cdn.cboe.com/api/global/us_indices/daily_prices/{}_History.csv"
 SPOT_TOP = 20             # Zins-Strategie: Kassamarkt-Kurse für die jeweils 20 größten Coins
 CBOE_INDICES = ("SPX", "VIX", "VIX9D", "VIX3M", "VIX6M", "VVIX", "SKEW")
 
 ROOT = Path("data/office")
 FIRST_MONTH = "2020-01"
-WORKERS = 12
+WORKERS = 12              # so viele Coins gleichzeitig ...
+FILES_AT_ONCE = 32        # ... und so viele Dateien
+SAMPLE_DAYS = 4           # Vorauswahl für die Rangliste, siehe fill_ranking(). An allen 72 Monaten seit 2021 geprüft:
+CANDIDATES = 100          # Die 40 meistgehandelten Coins waren immer darunter
 
 _local = threading.local()
+_lock = threading.Lock()
+_pool: ThreadPoolExecutor | None = None
+
+
+def today() -> np.datetime64:
+    """Heutiger Tag, UTC."""
+    return np.datetime64("now", "D")
+
+
+def _many(fn, items) -> list:
+    """Viele kleine Abrufe gleichzeitig. Der Pool bleibt bestehen, damit die Verbindungen offen bleiben."""
+    global _pool
+    with _lock:
+        _pool = _pool or ThreadPoolExecutor(FILES_AT_ONCE)
+    return list(_pool.map(fn, items))
+
+
+def _close() -> None:
+    """Vor dem Training alle Fäden beenden: Danach teilt sich das Programm in mehrere Prozesse."""
+    global _pool
+    if _pool:
+        _pool.shutdown()
+        _pool = None
 
 
 def _session() -> requests.Session:
@@ -97,43 +125,66 @@ def _fetch_zip(key: str) -> np.ndarray | None:
     return None if r.status_code == 404 else _csv_from_zip(r.content)
 
 
+def _fetch_all(keys: list) -> list[np.ndarray]:
+    """Mehrere Dateien auf einmal. Was es nicht gibt oder leer ist, fehlt im Ergebnis."""
+    return [a for a in _many(_fetch_zip, keys) if a is not None and a.size]
+
+
 def _month_of(key: str) -> str:
     return re.search(r"(\d{4}-\d{2})\.zip$", key).group(1)
 
 
-def _store(path: Path, new: dict[str, np.ndarray]):
-    """Neue Zeilen an die Datei anfügen, nach Zeit sortiert und ohne Doppelte."""
+def _store(path: Path, new: dict[str, np.ndarray], daily: bool = False):
+    """Neue Zeilen an die Datei anfügen, nach Zeit sortiert und ohne Doppelte.
+    daily: einzeln geladene Tage. Die Datei merkt sich, bis zu welchem Monat sie aus Monatsdateien besteht."""
+    full = _have_until(path) if daily else ""
     if path.exists():
         old = np.load(path)
         new = {k: np.concatenate([new[k], old[k]]) for k in new}      # bei Doppelten gilt die neue Zeile
     _, first = np.unique(new["ts"], return_index=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp.npz")
-    np.savez(tmp, **{k: v[first] for k, v in new.items()})
+    np.savez(tmp, **{k: v[first] for k, v in new.items()}, **({"full": np.array(full)} if daily else {}))
     tmp.replace(path)
 
 
 def _have_until(path: Path) -> str:
-    """Letzter vollständig gespeicherter Monat, z. B. '2026-10'. Ein angefangener Monat zählt nicht:
-    Sobald seine Monatsdatei da ist, ersetzt sie die einzeln geladenen Tage."""
+    """Letzter Monat aus einer Monatsdatei, z. B. '2026-10'. Einzeln geladene Tage zählen nicht:
+    Sobald ihre Monatsdatei da ist, ersetzt sie die Tage."""
     if not path.exists():
         return ""
-    ts = np.load(path)["ts"]
+    z = np.load(path)
+    if "full" in z.files:
+        return str(z["full"])
+    ts = z["ts"]
     return str((np.datetime64(int(ts[-1]), "ms") + np.timedelta64(1, "D")).astype("datetime64[M]") - np.timedelta64(1, "M")) if len(ts) else ""
+
+
+def _candles(parts: list) -> dict[str, np.ndarray]:
+    a = np.concatenate([p[:, :11] for p in parts])
+    num = a[:, [1, 2, 3, 4, 7, 10]].astype(float)
+    return dict(zip(("ts", "open", "high", "low", "close", "qvol", "tbuy"), (a[:, 0].astype(np.int64), *num.T)))
 
 
 def fetch_klines(sym: str, interval: str) -> int:
     path = ROOT / interval / f"{sym}.npz"
     have = _have_until(path)
-    keys = [k for k in _listing(f"data/futures/um/monthly/klines/{sym}/{interval}/", folders=False)
-            if _month_of(k) >= FIRST_MONTH and _month_of(k) > have]
-    parts = [a for a in (_fetch_zip(k) for k in keys) if a is not None and a.size]
-    if not parts:
-        return 0
-    a = np.concatenate([p[:, :11] for p in parts])
-    num = a[:, [1, 2, 3, 4, 7, 10]].astype(float)
-    _store(path, {"ts": a[:, 0].astype(np.int64), "open": num[:, 0], "high": num[:, 1], "low": num[:, 2],
-                  "close": num[:, 3], "qvol": num[:, 4], "tbuy": num[:, 5]})
+    parts = _fetch_all([k for k in _listing(f"data/futures/um/monthly/klines/{sym}/{interval}/", folders=False)
+                        if _month_of(k) >= FIRST_MONTH and _month_of(k) > have])
+    if parts:
+        _store(path, _candles(parts))
+    return len(parts) + (fill_gaps(sym, interval) if path.exists() else 0)
+
+
+def fill_gaps(sym: str, interval: str) -> int:
+    """In manchen Monatsdateien fehlen ganze Tage: Ende Februar und Anfang April 2022 bei rund 50 Coins, darunter Solana
+    und XRP. In den Tagesdateien stehen sie. Lücken über zehn Tage sind echt, dort war der Coin nicht handelbar."""
+    path = ROOT / interval / f"{sym}.npz"
+    days = np.unique(np.load(path)["ts"] // (24 * HOUR))
+    gaps = [d for a, b in zip(days[:-1], days[1:]) if 1 < b - a <= 11 for d in range(a + 1, b)]
+    parts = _fetch_all([f"{PERPS}/klines/{sym}/{interval}/{sym}-{interval}-{np.datetime64(d, 'D')}.zip" for d in gaps])
+    if parts:
+        _store(path, _candles(parts), daily=True)
     return len(parts)
 
 
@@ -142,7 +193,7 @@ def fetch_funding(sym: str) -> int:
     have = _have_until(path)
     keys = [k for k in _listing(f"data/futures/um/monthly/fundingRate/{sym}/", folders=False)
             if _month_of(k) >= FIRST_MONTH and _month_of(k) > have]
-    parts = [a for a in (_fetch_zip(k) for k in keys) if a is not None and a.size]
+    parts = _fetch_all(keys)
     if not parts:
         return 0
     a = np.concatenate(parts)
@@ -156,7 +207,7 @@ def fetch_spot(sym: str) -> int:
     have = _have_until(path)
     keys = [k for k in _listing(f"data/spot/monthly/klines/{sym}/1h/", folders=False)
             if _month_of(k) >= FIRST_MONTH and _month_of(k) > have]
-    parts = [a for a in (_fetch_zip(k) for k in keys) if a is not None and a.size]
+    parts = _fetch_all(keys)
     if not parts:
         return 0
     a = np.concatenate([p[:, :8] for p in parts])
@@ -187,11 +238,47 @@ def _metrics_day(sym: str, day: str) -> np.ndarray | None:
     return out
 
 
+def fill_ranking() -> None:
+    """Umsätze für die Coin-Liste des laufenden Monats. Sie braucht die Tage davor, und deren Monatsdateien kommen oft erst
+    Tage nach dem Monatsersten (im November 2026 am 11.). So lange helfen die Tagesdateien: Stichtage für alle Coins,
+    alle Tage nur für die Vorauswahl. Fehlt am Monatsersten noch der Vortag, ist die Liste vorläufig (universe.py)."""
+    from .universe import VOLUME_DAYS, is_crypto
+
+    day = np.timedelta64(1, "D")
+    start = today().astype("datetime64[M]").astype("datetime64[D]")
+    before = (start - day).astype("datetime64[M]").astype("datetime64[D]")
+    todo = {}                                          # Coin -> erster Tag, der fehlt
+    for f in sorted((ROOT / "1d").glob("*.npz")):
+        z = np.load(f)
+        if not is_crypto(f.stem) or not len(z["ts"]):
+            continue
+        last, single = np.datetime64(int(z["ts"][-1]), "ms").astype("datetime64[D]"), "full" in z.files
+        if f.stem == "BTCUSDT" and single and last >= start - day:
+            return                                     # schon erledigt
+        if before - 32 * day <= last < start - day and (last < before or single):
+            todo[f.stem] = last + day
+    if not todo:
+        return
+
+    def load(tasks):
+        return dict(zip(tasks, _many(_fetch_zip, [f"{PERPS}/klines/{s}/1d/{s}-1d-{d}.zip" for s, d in tasks])))
+
+    def volume(s, d):
+        a = got.get((s, d))
+        return 0.0 if a is None or not a.size else float(a[0, 7])
+    days = np.arange(min(todo.values()), start)
+    recent = days[-VOLUME_DAYS:]
+    sample = recent[np.linspace(0, max(len(recent) - 2, 0), SAMPLE_DAYS + 1).astype(int)[1:]]      # ohne den letzten Tag, der fehlt vielleicht noch
+    got = load([(s, d) for s in todo for d in np.unique(sample)])
+    size = {s: np.median([volume(s, d) for d in sample]) for s in todo}
+    chosen = sorted((s for s in todo if size[s] > 0), key=lambda s: -size[s])[:CANDIDATES]
+    got |= load([(s, d) for s in chosen for d in days if d >= todo[s] and (s, d) not in got])
+    for s in chosen:
+        _store(ROOT / "1d" / f"{s}.npz", _candles([got[s, d] for d in days if got.get((s, d)) is not None and got[s, d].size]), daily=True)
+    print(f"Rangliste für {str(start)[:7]} aus Tagesdateien: {len(chosen)} von {len(todo)} Coins, {len(got)} Dateien", flush=True)
+
+
 # ---------- Tag für Tag: der laufende Monat, für den es noch keine Monatsdatei gibt ----------
-
-PERPS = "data/futures/um/daily"
-HOUR = 3_600_000
-
 
 def _exists(key: str) -> bool:
     for k in range(5):
@@ -206,15 +293,19 @@ def _exists(key: str) -> bool:
 
 
 def newest_day(universe: dict) -> str:
-    """Letzter Tag, an dem die Kurse fast aller Coins im Archiv liegen. Einzelne dürfen fehlen: Sie wurden eingestellt."""
+    """Letzter Tag, an dem die Kurse aller Coins im Archiv liegen. Das Archiv füllt sich Coin für Coin, darum zählt ein Tag
+    erst, wenn keiner mehr aussteht. Wer schon am Tag davor fehlt, wurde eingestellt."""
     last = (np.datetime64(max(universe), "M") + np.timedelta64(1, "M")).astype("datetime64[D]") - np.timedelta64(1, "D")
-    day = min(np.datetime64("now", "D") - np.timedelta64(1, "D"), last)
-    for d in (str(day - np.timedelta64(i, "D")) for i in range(10)):
-        members = universe[d[:7]]
-        keys = [f"{PERPS}/{kind}/{s}/{step}/{s}-{step}-{d}.zip" for s in members for kind, step in (("klines", "1h"), ("premiumIndexKlines", "1m"))]
-        with ThreadPoolExecutor(WORKERS) as ex:
-            if sum(ex.map(_exists, keys)) >= 0.95 * len(keys):
-                return d
+    day = min(today() - np.timedelta64(1, "D"), last)
+
+    def missing(d, pairs):
+        there = _many(_exists, [f"{PERPS}/{kind}/{s}/{step}/{s}-{step}-{d}.zip" for s, kind, step in pairs])
+        return [p for p, ok in zip(pairs, there) if not ok]
+    for d in (day - np.timedelta64(i, "D") for i in range(10)):
+        pairs = [(s, *kind) for s in universe[str(d)[:7]] for kind in (("klines", "1h"), ("premiumIndexKlines", "1m"))]
+        late = missing(d, pairs)
+        if len(late) < len(pairs) / 2 and len(missing(d - np.timedelta64(1, "D"), late)) == len(late):
+            return str(d)
     raise RuntimeError("Seit zehn Tagen keine vollständigen Tagesdateien")
 
 
@@ -231,27 +322,26 @@ def _open_days(path: Path, newest: str, lead: int = 0) -> list[str]:
 
 def daily_klines(sym: str, newest: str) -> int:
     path = ROOT / "1h" / f"{sym}.npz"
-    parts = [_fetch_zip(f"{PERPS}/klines/{sym}/1h/{sym}-1h-{d}.zip") for d in _open_days(path, newest)]
-    parts = [p for p in parts if p is not None and p.size]
+    parts = _fetch_all([f"{PERPS}/klines/{sym}/1h/{sym}-1h-{d}.zip" for d in _open_days(path, newest)])
     if parts:
-        a = np.concatenate([p[:, :11] for p in parts])
-        num = a[:, [1, 2, 3, 4, 7, 10]].astype(float)
-        _store(path, dict(zip(("ts", "open", "high", "low", "close", "qvol", "tbuy"), (a[:, 0].astype(np.int64), *num.T))))
+        _store(path, _candles(parts), daily=True)
     return len(parts)
 
 
 def daily_spot(sym: str, newest: str) -> int:
     path = ROOT / "spot" / f"{sym}.npz"
-    parts = [_fetch_zip(f"data/spot/daily/klines/{sym}/1h/{sym}-1h-{d}.zip") for d in _open_days(path, newest)]
-    parts = [p for p in parts if p is not None and p.size]
+    parts = _fetch_all([f"data/spot/daily/klines/{sym}/1h/{sym}-1h-{d}.zip" for d in _open_days(path, newest)])
     if parts:
         a = np.concatenate([p[:, :8] for p in parts])
         ts = a[:, 0].astype(np.int64)
-        _store(path, {"ts": np.where(ts > 10 ** 14, ts // 1000, ts), "open": a[:, 1].astype(float), "close": a[:, 4].astype(float)})
+        _store(path, {"ts": np.where(ts > 10 ** 14, ts // 1000, ts), "open": a[:, 1].astype(float), "close": a[:, 4].astype(float)}, daily=True)
     return len(parts)
 
 
-def funding_from_premium(ts: np.ndarray, premium: np.ndarray, due: np.ndarray, hours: int) -> np.ndarray:
+INTEREST = 1e-4                                          # Grundzins je 8 Stunden
+
+
+def funding_from_premium(ts: np.ndarray, premium: np.ndarray, due: np.ndarray, hours: int, interest: float = INTEREST) -> np.ndarray:
     """Funding nach Binances Formel: Aufschlag des Perps, spätere Minuten zählen mehr, plus Zins von 0,01 % je 8 Stunden.
     Gegen 878 echte Zahlungen vom November 2026 geprüft: Übereinstimmung 0,9998, mittlerer Fehler 0,0009 Prozentpunkte."""
     out = np.full(len(due), np.nan)
@@ -259,27 +349,32 @@ def funding_from_premium(ts: np.ndarray, premium: np.ndarray, due: np.ndarray, h
         x = premium[(ts >= d - hours * HOUR) & (ts < d)]
         if len(x) >= 50 * hours:
             p = np.average(x, weights=np.arange(1, len(x) + 1))
-            out[i] = (p + np.clip(1e-4 - p, -5e-4, 5e-4)) * hours / 8
+            out[i] = (p + np.clip(interest - p, -5e-4, 5e-4)) * hours / 8
     return out
+
+
+def base_interest(rate: np.ndarray, hours: int) -> float:
+    """Der Grundzins ist die häufigste Zahlung überhaupt. Bei BNB ist er null, das zeigen nur die echten Zahlungen."""
+    zero, usual = np.isclose(rate, 0, atol=1e-9).sum(), np.isclose(rate, INTEREST * hours / 8, atol=1e-9).sum()
+    return 0.0 if zero > usual else INTEREST
 
 
 def daily_funding(sym: str, newest: str) -> int:
     """Echte Funding-Zahlungen stehen erst nach Monatsende im Archiv. Bis dahin werden sie ausgerechnet."""
     path = ROOT / "funding" / f"{sym}.npz"
-    days = _open_days(path, newest, lead=1)
-    parts = [_fetch_zip(f"{PERPS}/premiumIndexKlines/{sym}/1m/{sym}-1m-{d}.zip") for d in days]
-    parts = [p for p in parts if p is not None and p.size]
+    parts = _fetch_all([f"{PERPS}/premiumIndexKlines/{sym}/1m/{sym}-1m-{d}.zip" for d in _open_days(path, newest, lead=1)])
     if not parts:
         return 0
     a = np.concatenate([p[:, :5] for p in parts])
-    known = np.round(np.load(path)["ts"] / HOUR).astype(np.int64)
+    past = np.load(path)
+    known = np.round(past["ts"] / HOUR).astype(np.int64)
     hours = int(np.clip(known[-1] - known[-2], 1, 8)) if len(known) > 1 else 8
     stop = (np.datetime64(newest) + np.timedelta64(1, "D")).astype("datetime64[h]").astype(int)
     due = np.arange(known[-1] + hours, stop, hours) * HOUR
-    rate = funding_from_premium(a[:, 0].astype(np.int64), a[:, 4].astype(float), due, hours)
+    rate = funding_from_premium(a[:, 0].astype(np.int64), a[:, 4].astype(float), due, hours, base_interest(past["rate"][-300:], hours))
     ok = np.isfinite(rate)
     if ok.any():
-        _store(path, {"ts": due[ok], "rate": rate[ok]})
+        _store(path, {"ts": due[ok], "rate": rate[ok]}, daily=True)
     return len(parts)
 
 
@@ -293,7 +388,7 @@ def metric_days(newest: str | None = None) -> dict[str, list[str]]:
         last = (np.datetime64(m, "M") + np.timedelta64(1, "M")).astype("datetime64[D]")
         if newest:
             last = min(last, np.datetime64(newest) + np.timedelta64(1, "D"))
-        days = np.arange(max(first - 60, np.datetime64("2021-12-01")), last)
+        days = np.arange(max(first - np.timedelta64(60, "D"), np.datetime64("2021-12-01")), last)
         for s in members:
             need.setdefault(s, set()).update(days.astype(str))
     return {s: sorted(d) for s, d in need.items() if d}
@@ -322,7 +417,7 @@ def fetch_metrics(newest: str | None = None) -> None:
         got = [(d, _metrics_day(s, d)) for d in days]
         with lock:
             for d, x in got:                           # fehlende Tage als leer merken, nicht erneut fragen
-                if x is None and np.datetime64(d) > np.datetime64("now", "D") - np.timedelta64(5, "D"):
+                if x is None and np.datetime64(d) > today() - np.timedelta64(5, "D"):
                     continue                           # kommt vielleicht noch
                 store[s]["day"].append(d)
                 store[s]["x"].append(np.full((24, 5), np.nan, np.float32) if x is None else x)
@@ -333,7 +428,7 @@ def fetch_metrics(newest: str | None = None) -> None:
             np.savez(folder / f"{s}.npz", day=np.array(done["day"])[o], x=np.array(done["x"], np.float32)[o])
         return len(days)
 
-    _parallel("Positionierung", job, tasks, workers=24)
+    _parallel("Positionierung", job, tasks, workers=FILES_AT_ONCE)
 
 
 def fetch_cboe(name: str) -> int:
@@ -371,7 +466,8 @@ def main():
     _parallel("Cboe", fetch_cboe, list(CBOE_INDICES))
     syms = all_symbols()
     print(f"{len(syms)} USDT-Perps gefunden, auch delistete", flush=True)
-    _parallel("Tageskerzen", lambda s: fetch_klines(s, "1d"), syms)
+    _parallel("Tageskerzen", lambda s: fetch_klines(s, "1d"), syms, workers=FILES_AT_ONCE)
+    fill_ranking()
     top = ever_in_universe()
     print(f"{len(top)} Coins waren irgendwann im Universum", flush=True)
     _parallel("Stundenkerzen", lambda s: fetch_klines(s, "1h"), top)
@@ -385,6 +481,7 @@ def main():
     _parallel("Tage: Funding", lambda s: daily_funding(s, newest), now)
     _parallel("Tage: Kassamarkt", lambda s: daily_spot(s, newest), now)
     fetch_metrics(newest)
+    _close()
 
 
 if __name__ == "__main__":

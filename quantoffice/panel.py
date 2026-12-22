@@ -174,7 +174,7 @@ def build(until: str | None = None) -> None:
             filled = _ffill(a["close"][span, j][:, None])[:, 0]
             for f in ("open", "high", "low", "close"):
                 a[f][span, j] = np.where(gap, filled, a[f][span, j])
-    hours = np.datetime64("2020-01-01T00", "h") + np.arange(T)
+    hours = np.datetime64("2020-01-01T00", "h") + np.arange(T).astype("timedelta64[h]")
     member, large = np.zeros((T, N), dtype=bool), np.zeros((T, N), dtype=bool)
     months = hours.astype("datetime64[M]").astype(str)
     col = {s: j for j, s in enumerate(syms)}

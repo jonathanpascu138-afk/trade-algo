@@ -14,6 +14,7 @@ ROOT = Path("data/office")
 N_UNIVERSE = 40
 VOLUME_DAYS = 30
 MIN_HISTORY_DAYS = 60
+MAY_LACK = 3                 # so viele Tage vor dem Monatsersten dürfen noch fehlen. Die Liste ist dann vorläufig
 
 # Keine freien Krypto-Kurse: Stablecoins, Index-Kontrakte, tokenisiertes Gold
 NOT_A_COIN = set("USDC BUSD TUSD USDP FDUSD USDE USD1 BTCDOM DEFI FOOTBALL BLUEBIRD PAXG XAUT USTC".split())
@@ -62,16 +63,19 @@ def load_daily(until: str | None = None):
 
 
 def monthly_universe(n: int = N_UNIVERSE, until: str | None = None) -> dict[str, list[str]]:
-    """{'2022-05': ['BTCUSDT', ...]} – Rangliste nach Median-Umsatz der 30 Tage vor dem Monat."""
+    """{'2022-05': ['BTCUSDT', ...]} – Rangliste nach Median-Umsatz der 30 Tage vor dem Monat.
+
+    Auch für den Monat direkt nach den Daten: Seine Liste steht am Vorabend fest. Fehlen im Archiv noch bis zu drei
+    Tage, zählen die vorhandenen, und die Liste wird beim nächsten Lauf endgültig."""
     days, syms, _, qvol = load_daily(until)
     out = {}
-    # auch der Monat direkt nach den Daten: Seine Rangliste steht am Vorabend fest
-    for m in np.unique(np.append(days, days[-1] + np.timedelta64(1, "D")).astype("datetime64[M]")):
-        k = int(np.searchsorted(days, m.astype("datetime64[D]")))
+    ahead = days[-1] + np.arange(1, MAY_LACK + 2).astype("timedelta64[D]")
+    for m in np.unique(np.append(days, ahead).astype("datetime64[M]")):
+        k = int((m.astype("datetime64[D]") - days[0]).astype(int))
         if k < MIN_HISTORY_DAYS:
             continue
         window = qvol[k - VOLUME_DAYS:k]
-        listed = np.isfinite(qvol[k - MIN_HISTORY_DAYS]) & np.isfinite(qvol[k - 1])
+        listed = np.isfinite(qvol[k - MIN_HISTORY_DAYS]) & np.isfinite(window[-1])
         med = np.where(listed, np.nanmedian(np.where(np.isfinite(window), window, 0), axis=0), -1)
         order = np.argsort(-med, kind="stable")[:n]
         out[str(m)] = [syms[j] for j in order if med[j] > 0]
