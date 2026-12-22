@@ -16,6 +16,13 @@ def save(path, first, hours, value=1.0):
     data._store(path, {"ts": ms(first) + np.arange(hours) * HOUR, "x": np.full(hours, value)})
 
 
+@pytest.fixture(autouse=True)
+def eigener_ordner(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "ROOT", tmp_path)
+    yield
+    data._close()
+
+
 def test_angefangener_monat_zaehlt_nicht_als_geladen(tmp_path):
     f = tmp_path / "a.npz"
     save(f, "2026-11-01", 30 * 24)
@@ -160,6 +167,28 @@ def test_luecken_in_monatsdateien_werden_geschlossen(tmp_path, monkeypatch):
     assert data._have_until(tmp_path / "1d" / "A.npz") == "2022-03"
 
 
+def test_was_im_paket_steht_wird_nie_wieder_geladen(tmp_path, monkeypatch):
+    """Binance schreibt alte Dateien manchmal neu. Jeder Lauf beginnt auf einem frischen Rechner und hätte dann eine andere Vergangenheit."""
+    days = np.delete(np.arange(41), [30, 31])                               # 1. April bis 11. Mai 2022: Lücke im Archiv, danach eingestellt
+    fields = ("open", "high", "low", "close", "qvol", "tbuy")
+    f = tmp_path / "1d" / "A.npz"
+    data._store(f, {"ts": ms("2022-04-01") + days * DAY, **{k: np.ones(len(days)) for k in fields}})
+    asked = []
+
+    def answer(key):
+        asked.append(key.rsplit("-1d-")[1][:-4])
+        return np.array([[str(ms(asked[-1][:7]) + d * DAY), "1", "1", "1", "2", "5", "0", "7", "9", "1", "1", "0"] for d in range(31) if d != 5])
+    monkeypatch.setattr(data, "_fetch_zip", answer)
+    monkeypatch.setattr(data, "_listing", lambda *a, **k: [f"A-1d-{m}.zip" for m in ("2022-04", "2022-05", "2026-12")])
+    (tmp_path / "frozen.txt").write_text("2026-11")
+    data.fetch_klines("A", "1d")
+    assert sorted(asked) == ["2026-12", "2026-12-06"]                       # nur der neue Monat und dessen eigene Lücke
+    asked.clear()
+    f.unlink()                                                              # ein Coin, der nicht im Paket ist, wird ganz geladen
+    data.fetch_klines("A", "1d")
+    assert {"2022-04", "2022-05", "2022-05-06", "2026-12", "2026-12-06"} <= set(asked)
+
+
 def test_monatsdatei_ersetzt_auch_einen_voll_geladenen_monat(tmp_path):
     f = tmp_path / "a.npz"
     save(f, "2026-11-01", 30 * 24)
@@ -179,8 +208,11 @@ def test_letzter_tag_wartet_auf_jeden_coin(monkeypatch):
     assert data.newest_day({"2026-12": ["A", "B", "C", "D", "E"]}) == "2026-12-20"
 
 
-def test_taeglicher_lauf_stoppt_bei_falschen_daten():
+def test_taeglicher_lauf_stoppt_bei_falschen_daten(capsys):
     day = lambda total: {"meta": {"from": "2026-01-01", "hours": 336 * 24}, "team": {"equity": [total] + [0] * (336 * 24 - 1), "live": {"days": 2}}}
     hourly.check(day(hourly.KNOWN[1]))
+    assert not capsys.readouterr().out
+    hourly.check(day(hourly.KNOWN[1] + 24))
+    assert "HINWEIS" in capsys.readouterr().out                             # kleine Abweichung: Seite erneuern, aber nicht verschweigen
     with pytest.raises(SystemExit):
         hourly.check(day(100_000))

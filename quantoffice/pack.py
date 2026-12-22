@@ -3,19 +3,21 @@
   python -m quantoffice.pack           # Paket aus data/office bauen (nur nötig, wenn die Historie erneuert werden soll)
 
 `unpack()` schreibt daraus wieder dieselben Dateien wie quantoffice.data; was seither dazukam, lädt data.main() nach.
+Die Monate im Paket sind eingefroren (frozen.txt). So trifft jeder Lauf dieselbe Vergangenheit, auch wenn Binance sein Archiv ändert.
 Kurse und Funding bleiben exakt (ganze Zahlen mal Tickgröße). Umsätze und Positionierung sind auf 0,005 % gerundet.
 """
 from __future__ import annotations
 
 import json
 import lzma
+import shutil
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
-from .data import ROOT
+from .data import ROOT, metric_days
 
 STORE = Path("quantoffice/history")
 HOUR = 3_600_000
@@ -138,8 +140,18 @@ def _pack_part(args) -> int:
     return len(raw)
 
 
+def _missing(until: str) -> int:
+    """So viele alte Coin-Tage der Positionierung müsste jeder Lauf trotz Paket frisch laden."""
+    def known(s):
+        f = ROOT / "metrics" / f"{s}.npz"
+        return set(np.load(f)["day"].tolist()) if f.exists() else set()
+    return sum(len(set(days) - known(s)) for s, days in metric_days(str(np.datetime64(until, "D") - np.timedelta64(1, "D"))).items())
+
+
 def pack(until: str) -> None:
     """Alles bis vor den Tag `until` (ein Monatserster)."""
+    if n := _missing(until):
+        raise SystemExit(f"Es fehlen {n} Coin-Tage der Positionierung. Zuerst python -m quantoffice.data laufen lassen.")
     STORE.mkdir(exist_ok=True)
     for f in STORE.glob("*.xz"):
         f.unlink()
@@ -150,6 +162,7 @@ def pack(until: str) -> None:
     with ProcessPoolExecutor() as ex:
         for j, size in zip(jobs, ex.map(_pack_part, jobs)):
             print(f"{j[0]}-{j[1]}: {size / 1e6:.1f} MB", flush=True)
+    (STORE / "frozen.txt").write_text(str(np.datetime64(until, "M") - np.timedelta64(1, "M")), encoding="utf-8")
 
 
 def _unpack_part(f: Path) -> int:
@@ -172,6 +185,8 @@ def unpack() -> bool:
     """Nur auf einem frischen Rechner. Schon geladene Originaldaten werden nie überschrieben."""
     if (ROOT / "1h").exists() or not STORE.exists():
         return False
+    ROOT.mkdir(parents=True, exist_ok=True)
+    shutil.copy(STORE / "frozen.txt", ROOT)
     with ProcessPoolExecutor() as ex:
         n = sum(ex.map(_unpack_part, sorted(STORE.glob("*.xz"))))
     print(f"Historie entpackt: {n} Dateien", flush=True)

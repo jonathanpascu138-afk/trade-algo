@@ -1,8 +1,10 @@
 """Live-Stunden und gepackte Historie, ohne Netz."""
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from quantoffice import live, pack, panel
+from quantoffice import data, live, pack, panel, universe
 
 W = live.OVERLAP
 
@@ -136,3 +138,35 @@ def test_historie_packen_und_entpacken(tmp_path, monkeypatch):
     assert len(z["ts"]) == 24                                    # nur der volle Monat davor
     assert all(np.allclose(z[f], m[:24, i], rtol=1e-12) for i, f in enumerate(pack.OHLC))
     assert np.allclose(z["qvol"], 1e6, rtol=1e-4) and np.allclose(z["tbuy"], 5e5, rtol=1e-4)
+
+
+def test_paket_ist_vollstaendig_und_friert_die_vergangenheit_ein(tmp_path, monkeypatch):
+    """Fehlt im Paket ein alter Tag, holt ihn jeder Lauf neu, und die Vergangenheit ändert sich mit dem Archiv."""
+    raw, store, fresh = tmp_path / "raw", tmp_path / "store", tmp_path / "neu"
+    need = {"A": ["2026-11-29", "2026-11-30"], "B": ["2026-11-30"]}
+    monkeypatch.setattr(pack, "ROOT", raw)
+    monkeypatch.setattr(pack, "STORE", store)
+    monkeypatch.setattr(pack, "metric_days", lambda newest: need if newest == "2026-11-30" else {})
+    for k in pack.KINDS:
+        (raw / k).mkdir(parents=True)
+    save = lambda s, days: np.savez(raw / "metrics" / f"{s}.npz", day=np.array(days), x=np.full((len(days), 24, 5), 1.5, np.float32))
+    save("A", ["2026-11-29", "2026-11-30", "2026-12-01"])
+    with pytest.raises(SystemExit, match="fehlen 1 "):
+        pack.pack("2026-12-01")
+    assert not store.exists()                                    # das alte Paket bleibt, wie es war
+    save("B", ["2026-11-30"])
+    pack.pack("2026-12-01")
+    monkeypatch.setattr(pack, "ROOT", fresh)
+    assert pack.unpack() and (fresh / "frozen.txt").read_text() == "2026-11"
+    assert np.load(fresh / "metrics" / "A.npz")["day"].tolist() == need["A"]
+
+
+def test_frischer_rechner_braucht_keine_alten_dateien(tmp_path, monkeypatch):
+    """Das echte Paket muss für seine Monate alles enthalten, was der Lauf braucht."""
+    store = Path(pack.__file__).parent / "history"
+    for m in (pack, data, universe):
+        monkeypatch.setattr(m, "ROOT", tmp_path)
+    for f in (store / "1d-0.xz", *store.glob("metrics-*.xz")):
+        pack._unpack_part(f)
+    after = np.datetime64((store / "frozen.txt").read_text(), "M") + np.timedelta64(1, "M")
+    assert len(data.metric_days()) > 200 and pack._missing(f"{after}-01") == 0

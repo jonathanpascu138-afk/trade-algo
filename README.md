@@ -46,6 +46,10 @@ sank dadurch leicht, vorher standen hier +42,3 % pro Jahr und +17,8 %.
 gepackt in `quantoffice/history/`. An den Regeln ändert sich nichts, deshalb sind alle Tage ab dem 1. Dezember 2026
 ein sauberer Test. Die Seite zeigt ihn unter „Team“, „Ergebnis“.
 
+Das Paket ist eingefroren, damit jeder Lauf dieselbe Vergangenheit trifft. Binance schreibt sein Archiv nämlich nachträglich
+um, im Dezember 2026 zum Beispiel die Daten zur Positionierung. An den Tagen nach dem Paket kann so eine Korrektur den
+Kontostand noch verschieben, bei einer Probe um höchstens 0,2 %.
+
 Die neuesten Stunden (höchstens anderthalb Tage) sind vorläufig. Binance legt die Kurse der Perps erst am nächsten Vormittag ins
 Archiv, bis dahin schreibt `live.py` sie mit Live-Kursen vom Kassamarkt fort. Für zwölf der 40 Coins gibt es dort im Dezember
 2026 keinen passenden Kurs, der letzte bleibt dann stehen. Probe über 37 Stunden: Brücke +410 $, mit den echten Kursen

@@ -28,6 +28,8 @@ def check(d: dict) -> None:
     then = sum(d["team"]["equity"][:hours])
     if abs(then / KNOWN[1] - 1) > 0.005:
         raise SystemExit(f"FEHLER: Kontostand am {KNOWN[0]} ist {then} $ statt {KNOWN[1]} $. Die Seite wird nicht erneuert.")
+    if then != KNOWN[1]:
+        print(f"HINWEIS: Kontostand am {KNOWN[0]} ist {then} $ statt {KNOWN[1]} $. Die Vergangenheit hat sich verändert.", flush=True)
     if len(d["team"]["equity"]) != d["meta"]["hours"] or not d["team"]["live"]:
         raise SystemExit("FEHLER: Es fehlen Tage. Die Seite wird nicht erneuert.")
 

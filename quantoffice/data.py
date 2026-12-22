@@ -148,8 +148,15 @@ def _store(path: Path, new: dict[str, np.ndarray], daily: bool = False):
     tmp.replace(path)
 
 
+def _frozen() -> str:
+    """Letzter Monat aus dem Paket (pack.py), z. B. '2026-11'. Bis dahin wird nichts mehr geladen: Binance schreibt alte Dateien
+    manchmal neu (im Dezember 2026 die Positionierung), und dann hätte jeder Lauf eine etwas andere Vergangenheit."""
+    f = ROOT / "frozen.txt"
+    return f.read_text(encoding="utf-8").strip() if f.exists() else ""
+
+
 def _have_until(path: Path) -> str:
-    """Letzter Monat aus einer Monatsdatei, z. B. '2026-10'. Einzeln geladene Tage zählen nicht:
+    """Letzter Monat, der fertig ist, z. B. '2026-10'. Einzeln geladene Tage zählen nicht:
     Sobald ihre Monatsdatei da ist, ersetzt sie die Tage."""
     if not path.exists():
         return ""
@@ -157,7 +164,14 @@ def _have_until(path: Path) -> str:
     if "full" in z.files:
         return str(z["full"])
     ts = z["ts"]
-    return str((np.datetime64(int(ts[-1]), "ms") + np.timedelta64(1, "D")).astype("datetime64[M]") - np.timedelta64(1, "M")) if len(ts) else ""
+    if not len(ts):
+        return ""
+    return max(_frozen(), str((np.datetime64(int(ts[-1]), "ms") + np.timedelta64(1, "D")).astype("datetime64[M]") - np.timedelta64(1, "M")))
+
+
+def _next_month(month: str) -> np.datetime64:
+    """Erster Tag des Folgemonats."""
+    return (np.datetime64(month, "M") + np.timedelta64(1, "M")).astype("datetime64[D]")
 
 
 def _candles(parts: list) -> dict[str, np.ndarray]:
@@ -171,17 +185,20 @@ def fetch_klines(sym: str, interval: str) -> int:
     have = _have_until(path)
     parts = _fetch_all([k for k in _listing(f"data/futures/um/monthly/klines/{sym}/{interval}/", folders=False)
                         if _month_of(k) >= FIRST_MONTH and _month_of(k) > have])
-    if parts:
-        _store(path, _candles(parts))
-    return len(parts) + (fill_gaps(sym, interval) if path.exists() else 0)
+    if not parts:
+        return 0
+    _store(path, _candles(parts))
+    return len(parts) + fill_gaps(sym, interval, have)
 
 
-def fill_gaps(sym: str, interval: str) -> int:
+def fill_gaps(sym: str, interval: str, have: str = "") -> int:
     """In manchen Monatsdateien fehlen ganze Tage: Ende Februar und Anfang April 2022 bei rund 50 Coins, darunter Solana
-    und XRP. In den Tagesdateien stehen sie. Lücken über zehn Tage sind echt, dort war der Coin nicht handelbar."""
+    und XRP. In den Tagesdateien stehen sie. Lücken über zehn Tage sind echt, dort war der Coin nicht handelbar.
+    Gesucht wird nur in neuen Monaten, also nach dem Monat `have`."""
     path = ROOT / interval / f"{sym}.npz"
     days = np.unique(np.load(path)["ts"] // (24 * HOUR))
-    gaps = [d for a, b in zip(days[:-1], days[1:]) if 1 < b - a <= 11 for d in range(a + 1, b)]
+    first = _next_month(have).astype(int) if have else 0
+    gaps = [d for a, b in zip(days[:-1], days[1:]) if 1 < b - a <= 11 for d in range(a + 1, b) if d >= first]
     parts = _fetch_all([f"{PERPS}/klines/{sym}/{interval}/{sym}-{interval}-{np.datetime64(d, 'D')}.zip" for d in gaps])
     if parts:
         _store(path, _candles(parts), daily=True)
@@ -314,7 +331,7 @@ def _open_days(path: Path, newest: str, lead: int = 0) -> list[str]:
     have = _have_until(path)
     if not have or np.datetime64(newest, "M") - np.datetime64(have, "M") > np.timedelta64(3, "M"):
         return []                                      # diesen Markt gibt es nicht oder nicht mehr
-    first = (np.datetime64(have, "M") + np.timedelta64(1, "M")).astype("datetime64[D]")
+    first = _next_month(have)
     known = set((np.load(path)["ts"] // (24 * HOUR)).tolist())
     todo = [d for d in np.arange(first, np.datetime64(newest) + np.timedelta64(1, "D")) if int(d.astype(int)) not in known]
     return [str(d) for d in (np.arange(todo[0] - np.timedelta64(lead, "D"), np.datetime64(newest) + np.timedelta64(1, "D")) if todo and lead else todo)]
