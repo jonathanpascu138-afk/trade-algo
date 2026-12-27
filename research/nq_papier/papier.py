@@ -3,7 +3,7 @@
 import os,sys,json,time,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np,pandas as pd,requests
-HIER=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HIER,"..","nq_breakeven")); import altr
+HIER=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HIER,"..","nq_breakeven")); import altr,bild
 START=os.environ.get("PAPIER_START","2026-12-28"); KOSTEN=2.; altr.BE=1.5; altr.RR=4.; altr.RRZ=True; altr.SF=1.
 RISIKO=(500,350,1300,800)   # 50K Combine, 50K Express, 150K Combine, 150K Express
 KONTO=(dict(ziel=3000,mll=2000,dll=1000,geb=85,cap=4000,ab=2000),dict(ziel=9000,mll=4500,dll=3000,geb=199,cap=10000,ab=4500))
@@ -79,5 +79,6 @@ if __name__=="__main__":
         kasse={a:(round(b,2) if isinstance(b,float) else b) for a,b in k.items()},netto=round(k["payouts"]-k["gebuehren"],2),
         konten=[dict(nr=j+1,art=k["groesse"]+(" Express" if a["ph"] else " Combine"),stand=round(a["k"]),grenze=0 if a["fest"] else round(min(a["hoch"]-KONTO[k["groesse"]=="150K"]["mll"],0))) for j,a in enumerate(S) if a["da"]],
         ereignisse=[[tg(n0+t),x] for t,x in log][-15:],liste=[[tg(z[0]),uhr(z[2]),z[1],z[4],round(z[5],2),z[7]] for z in sorted(L,key=lambda z:(z[0],z[2]))][-40:],verlauf=[round(float(x),2) for x in c[1:]])
+    o["bilder"]=bild.bilder(T,A,sorted(L,key=lambda z:z[0])[-90:],KOSTEN)
     if len(sys.argv)>1: json.dump(o,open(sys.argv[1],"w"),ensure_ascii=False)
-    print({a:b for a,b in o.items() if a not in("liste","verlauf")}); [print(*x) for x in o["liste"][-6:]]
+    print({a:b for a,b in o.items() if a not in("liste","verlauf","bilder")}); [print(*x) for x in o["liste"][-6:]]
