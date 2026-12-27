@@ -1,0 +1,10 @@
+# Papier-Handel ab 28.12.2026
+
+papier.py liest US100-Minutenkurse aus dem Capital.com-Demo-Konto (nur Lesen, keine Orders) und rechnet alles seit dem Start neu.
+Plan fest: Rauschzone + Volatilität, RR 4, Break-even ab 1,5 R, spätestens 16 Uhr New York raus, 2 Punkte Kosten.
+50K: 500/250 $ Risiko, 150K: 1.500/1.000 $. Kontoleiter wie in ../nq_leiter. Regeln während des Tests nicht ändern.
+
+    python3 papier.py papier.json
+
+Braucht numpy, pandas, requests und CAPITAL_EMAIL, CAPITAL_PASSWORT in der Umgebung. Halbe Handelstage zählen nicht, wie im Test.
+Geprüft: Dezember 2026 ergibt dieselben 22 Trades und +2,02 R wie die Forschung. test_papier.py: 300 Verläufe gegen leiter.c, 0 Abweichungen.
