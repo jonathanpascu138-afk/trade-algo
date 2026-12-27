@@ -1,0 +1,6 @@
+#v-trades{padding-top:12px}
+.tbild{position:relative}.tbild svg{display:block;width:100%;touch-action:pan-y}.tbild text{font:400 12px var(--mono);fill:var(--leise)}
+.tkopf{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}.tkopf h1 span{font-family:var(--mono)}.tkopf div{display:flex;gap:6px}
+.streifen{overflow-x:auto;margin-top:14px}.streifen svg{display:block}.streifen rect.fang{cursor:pointer}
+.schritte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 24px;margin-top:16px}.schritte li{border-top:3px solid var(--c,var(--linie));padding-top:8px}.schritte b{display:block;font-weight:600}.schritte p{color:var(--leise)}
+.tleg{margin-top:10px}

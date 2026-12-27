@@ -8,3 +8,6 @@ Plan fest: Rauschzone (nur in Richtung des 20-Tage-Durchschnitts, siehe ../nq_ed
 
 Braucht numpy, pandas, requests und CAPITAL_EMAIL, CAPITAL_PASSWORT in der Umgebung. Halbe Handelstage zählen nicht, wie im Test.
 Geprüft: 2024-26 ergibt mit Filter dieselben 654 Trades und +140 R wie ../nq_edge/haerte.py. test_papier.py: 300 Verläufe gegen leiter.c, 0 Abweichungen.
+
+marken.py: Marken für den nächsten Handelstag (Terminal). Probe gegen alle Test-Trades 2024-26: 1.375 Prüfungen, 0 Fehler.
+bild.py: Chart-Daten je Trade. seite/: Skripte der Reiter "Terminal" und "Trades" auf der Seite "NQ-Quants und Hedgefonds".
