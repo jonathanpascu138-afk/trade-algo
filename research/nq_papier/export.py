@@ -1,6 +1,6 @@
 # Einmaliger Export aller Test-Trades eines Jahres für die Chart-Ansicht. Aufruf: python3 export.py tage.pkl AUSGABE.json 2026
 import sys,json,pickle,numpy as np,papier as p,bild
-T,A=pickle.load(open(sys.argv[1],"rb"))["neu"]; Z,_,_=p.rechne(T,A); ab=int((T<sys.argv[3]).sum()); B=bild.bilder(T,A,[z for z in Z if z[0]>=ab],p.KOSTEN)
+T,A=pickle.load(open(sys.argv[1],"rb"))["neu"]; Z,_,_=p.rechne(T,A,False); ab=int((T<sys.argv[3]).sum()); B=bild.bilder(T,A,[z for z in Z if z[0]>=ab],p.KOSTEN)
 # Probe: Einstieg und Ausstieg müssen in der Kerze ihrer Minute liegen, R muss zum Preis passen
 ix={str(t.date()):i for i,t in enumerate(T)}; n=f=0
 for tag,b in B.items():

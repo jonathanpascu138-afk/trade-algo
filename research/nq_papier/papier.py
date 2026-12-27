@@ -25,12 +25,16 @@ def kurse(von,bis):
 _roh=altr.raus; _weg={}
 def _raus(A,i,m,d,px,st,zi,e,k): r=_roh(A,i,m,d,px,st,zi,e,k); _weg[(i,m,d)]=(px,int(min(r[2],389))); return r
 altr.raus=_raus
-def rechne(T,A):
-    ix={t:i for i,t in enumerate(T)}; Z=[]
+def trend(A):   # +1/-1: Eröffnung über/unter dem Durchschnitt der letzten 20 Schlusskurse
+    return np.sign(A[:,0,0]-pd.Series(A[:,3,-1]).rolling(20).mean().shift(1).to_numpy())
+def rechne(T,A,filter_=True):
+    ix={t:i for i,t in enumerate(T)}; Z=[]; tr=trend(A)
     for s in ("Rauschzone","Volatilität"):
         _weg.clear()
         for x in altr.ALT[s](T,A,KOSTEN):
-            i=ix[x[0]]; px,e=_weg.get((i,x[1]+(s!="Rauschzone"),x[2]),(None,x[1])); r,st,a=x[3],x[4],x[1]; e=max(e,a)
+            i=ix[x[0]]
+            if filter_ and s=="Rauschzone" and x[2]!=tr[i]: continue   # Rauschzone nur mit dem Trend
+            px,e=_weg.get((i,x[1]+(s!="Rauschzone"),x[2]),(None,x[1])); r,st,a=x[3],x[4],x[1]; e=max(e,a)
             adv=np.clip(((A[i,2,a:e+1]-px) if x[2]>0 else (px-A[i,1,a:e+1]))/st-KOSTEN/st,min(r,-1-KOSTEN/st),0) if px is not None else np.array([r]); Z.append((i,s,a,e,x[2],float(r),float(st),x[5],adv))
     E=np.zeros((4,len(T)));W=E.copy()
     for q,R in enumerate(RISIKO):
@@ -70,12 +74,12 @@ def leiter(E,W):
 if __name__=="__main__":
     jetzt=pd.Timestamp.now(tz="America/New_York").tz_localize(None); heute=jetzt.normalize(); ende=heute if jetzt>=heute+pd.Timedelta(hours=16,minutes=5) else heute-pd.Timedelta(days=1)
     s0=pd.Timestamp(START); d=kurse(s0-pd.Timedelta(days=50),ende); T,A=altr.tage(d,570,390,330); n0=int((T<s0).sum())
-    if n0<16: raise SystemExit("Zu wenig Vorlauf, nichts geschrieben")
+    if n0<21: raise SystemExit("Zu wenig Vorlauf, nichts geschrieben")
     Z,E,W=rechne(T,A); L=[z for z in Z if z[0]>=n0]; k,S,log=leiter(E[:,n0:],W[:,n0:]); r=np.array([z[5] for z in L]); c=np.r_[0.,np.cumsum([sum(z[5] for z in L if z[0]==i) for i in range(n0,len(T))])]
     uhr=lambda m:f"{(570+m)//60:02d}:{(570+m)%60:02d}"; tg=lambda i:str(T[i].date())
     fehlt=[str(x.date()) for x in pd.bdate_range(s0,ende) if x not in T] if ende>=s0 else []
     o=dict(stand=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),start=START,tage=len(T)-n0,letzter=tg(len(T)-1) if len(T)>n0 else None,fehlt=fehlt,
-        summe=round(float(r.sum()),2),trades=len(L),treffer=round(float((r>0).mean()),3) if len(L) else None,je=round(float(r.mean()),3) if len(L) else None,test_je=.137,abstand=round(float((np.maximum.accumulate(c)-c)[-1]),2),
+        summe=round(float(r.sum()),2),trades=len(L),treffer=round(float((r>0).mean()),3) if len(L) else None,je=round(float(r.mean()),3) if len(L) else None,test_je=.214,abstand=round(float((np.maximum.accumulate(c)-c)[-1]),2),
         kasse={a:(round(b,2) if isinstance(b,float) else b) for a,b in k.items()},netto=round(k["payouts"]-k["gebuehren"],2),
         konten=[dict(nr=j+1,art=k["groesse"]+(" Express" if a["ph"] else " Combine"),stand=round(a["k"]),grenze=0 if a["fest"] else round(min(a["hoch"]-KONTO[k["groesse"]=="150K"]["mll"],0))) for j,a in enumerate(S) if a["da"]],
         ereignisse=[[tg(n0+t),x] for t,x in log][-15:],liste=[[tg(z[0]),uhr(z[2]),z[1],z[4],round(z[5],2),z[7]] for z in sorted(L,key=lambda z:(z[0],z[2]))][-40:],verlauf=[round(float(x),2) for x in c[1:]])
