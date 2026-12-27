@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np,pandas as pd,requests
 HIER=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HIER,"..","nq_breakeven")); import altr
 START=os.environ.get("PAPIER_START","2026-12-28"); KOSTEN=2.; altr.BE=1.5; altr.RR=4.; altr.RRZ=True; altr.SF=1.
-RISIKO=(500,250,1500,1000)   # 50K Combine, 50K Express, 150K Combine, 150K Express
-KONTO=(dict(ziel=3000,mll=2000,dll=1000,geb=85,cap=4000,ab=3000),dict(ziel=9000,mll=4500,dll=3000,geb=199,cap=10000,ab=6750))
+RISIKO=(500,350,1300,800)   # 50K Combine, 50K Express, 150K Combine, 150K Express
+KONTO=(dict(ziel=3000,mll=2000,dll=1000,geb=85,cap=4000,ab=2000),dict(ziel=9000,mll=4500,dll=3000,geb=199,cap=10000,ab=4500))
 B="https://demo-api-capital.backend-capital.com/api/v1"
 def kurse(von,bis):
     s=requests.Session(); r=s.post(B+"/session",json={"identifier":os.environ["CAPITAL_EMAIL"].strip(),"password":os.environ["CAPITAL_PASSWORT"].strip(),"encryptedPassword":False},timeout=30); r.raise_for_status()

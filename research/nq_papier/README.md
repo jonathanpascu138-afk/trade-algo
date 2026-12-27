@@ -2,7 +2,7 @@
 
 papier.py liest US100-Minutenkurse aus dem Capital.com-Demo-Konto (nur Lesen, keine Orders) und rechnet alles seit dem Start neu.
 Plan fest: Rauschzone + Volatilität, RR 4, Break-even ab 1,5 R, spätestens 16 Uhr New York raus, 2 Punkte Kosten.
-50K: 500/250 $ Risiko, 150K: 1.500/1.000 $. Kontoleiter wie in ../nq_leiter. Regeln während des Tests nicht ändern.
+50K: 500/350 $ Risiko, Payout ab 2.000 $. 150K: 1.300/800 $, Payout ab 4.500 $ (aus ../nq_payout_max, umgestellt am 27.12.2026 vor dem ersten Handelstag). Kontoleiter wie in ../nq_leiter. Regeln während des Tests nicht ändern.
 
     python3 papier.py papier.json
 
