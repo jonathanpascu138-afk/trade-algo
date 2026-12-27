@@ -12,3 +12,6 @@ Nasdaq-Minutenkurse, höchstens bis 15:55 gehalten. Auswahl 2018-2023 (1 Punkt K
 
 Trend = Eröffnung über/unter dem Durchschnitt der letzten 20 Schlusskurse (nur Vortage).
 Die Skripte erwarten be/ (= ../nq_breakeven, mit tage.pkl) und opt/ (= ../nq_payout_max) als Nachbarordner.
+
+runden.py: Kontrakte runden. Combine auf die nächste ganze Zahl: 2026 im Schnitt 500 statt 419 $ Risiko, größtes 649 $.
+Ergebnis fast gleich (Leiter 2024-26, Mitte 41.240 -> 41.701 $). Express bleibt abgerundet.

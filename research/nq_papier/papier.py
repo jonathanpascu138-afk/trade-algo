@@ -27,6 +27,7 @@ def _raus(A,i,m,d,px,st,zi,e,k): r=_roh(A,i,m,d,px,st,zi,e,k); _weg[(i,m,d)]=(px
 altr.raus=_raus
 def trend(A):   # +1/-1: Eröffnung über/unter dem Durchschnitt der letzten 20 Schlusskurse
     return np.sign(A[:,0,0]-pd.Series(A[:,3,-1]).rolling(20).mean().shift(1).to_numpy())
+def stueck(q,R,st): return min(max(1,int(R/(2*st)+.5) if q%2==0 else int(R//(2*st))),150)   # Combine: nächste ganze Zahl, Express: abrunden
 def rechne(T,A,filter_=True):
     ix={t:i for i,t in enumerate(T)}; Z=[]; tr=trend(A)
     for s in ("Rauschzone","Volatilität"):
@@ -40,7 +41,7 @@ def rechne(T,A,filter_=True):
     for q,R in enumerate(RISIKO):
         for i in range(len(T)):
             g=np.zeros(391);w=np.zeros(390)
-            for _,s,a,e,d,r,st,gr,adv in (z for z in Z if z[0]==i): n=min(max(1,int(R//(2*st))),150)*2*st; g[e+1:]+=r*n; w[a:e+1]+=adv*n
+            for _,s,a,e,d,r,st,gr,adv in (z for z in Z if z[0]==i): n=stueck(q,R,st)*2*st; g[e+1:]+=r*n; w[a:e+1]+=adv*n
             E[q,i]=g[-1]; W[q,i]=min(0,(g[:390]+w).min(),g.min())
     return Z,E,W
 def leiter(E,W):

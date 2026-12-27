@@ -35,8 +35,8 @@
       el('p', { style: 'margin:10px 0 4px' }, `Rauschzone: ${lang ? 'Long, wenn der Kurs über der Marke und über dem VWAP liegt' : 'Short, wenn der Kurs unter der Marke und unter dem VWAP liegt'}`),
       tab(['Zeit NY', { z: 'Marke' }, { z: 'Zeit NY' }, { z: 'Marke' }], rest.slice(0, h).map((r, i) => [r[0], r[1], { z: rest[i + h][0] }, rest[i + h][1]])));
   }
-  const stueck = (risk, st) => Math.min(150, Math.max(1, Math.floor(risk / (2 * st))));
-  function kontrakte() { if (!M) return; $('tkontr').replaceChildren(tab(['Konto', { z: 'Risiko' }, { z: 'Rausch.' }, { z: 'Vola.' }], RISK.map(([n, r]) => [n, { z: geld(r) }, { z: stueck(r, M.stopR) }, { z: M.ruhig ? stueck(r, M.stopV) : '–' }])), el('p', { class: 'leise', style: 'margin-top:10px' }, `Stop ${pkt(M.stopR)} Punkte bei Rauschzone, ${pkt(M.stopV)} bei Volatilität. 1 MNQ sind 2 $ je Punkt. Mindestens 1 Kontrakt.`), el('p', { class: 'leise', style: 'margin-top:6px' }, 'Tageslimit 50K: 1.000 $, das sind zwei volle Stops in der Combine.')); }
+  const stueck = (risk, st, express) => Math.min(150, Math.max(1, Math.floor(risk / (2 * st) + (express ? 0 : .5)))); // Combine: nächste ganze Zahl, Express: abrunden
+  function kontrakte() { if (!M) return; $('tkontr').replaceChildren(tab(['Konto', { z: 'Ziel' }, { z: 'Rausch.' }, { z: 'Vola.' }], RISK.map(([n, r]) => { const x = (st) => { const k = stueck(r, st, n.includes('Express')); return `${k} = ${geld(k * 2 * st)}`; }; return [n, { z: geld(r) }, { z: x(M.stopR) }, { z: M.ruhig ? x(M.stopV) : '–' }]; })), el('p', { class: 'leise', style: 'margin-top:10px' }, `Stop ${pkt(M.stopR)} Punkte bei Rauschzone, ${pkt(M.stopV)} bei Volatilität. 1 MNQ sind 2 $ je Punkt. Combine: auf die nächste ganze Zahl gerundet, Express: abgerundet.`), el('p', { class: 'leise', style: 'margin-top:6px' }, 'Tageslimit 50K: 1.000 $, das sind etwa zwei volle Stops in der Combine.')); }
 
   /* Trades */
   function zeige(z) {
