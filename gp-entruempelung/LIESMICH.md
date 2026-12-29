@@ -2,6 +2,12 @@
 
 Die fertige Website liegt im Ordner `website`. Zum Ansehen `website/index.html` im Browser öffnen.
 
+## Vorschau
+
+Die Vorschau steht unter https://claude.ai/artifact/ViRxMvxD7EgodQMcMwMzjk, öffnen kann sie nur der Inhaber.
+
+Vor jeder Änderung vergleichen, ob sie neuer ist als der Ordner `website`. Am 22. Dezember 2026 wurde sie an anderer Stelle geändert, und die Dateien hier waren eine Woche lang veraltet. Unterscheiden dürfen sich nur zwei Zeilen in `index.html`: In der Vorschau lautet der Titel „GP/Entrümpelung Soest“, und darunter steht `claude:search`.
+
 ## Was noch fehlt
 
 Die Seite kann erst online gehen, wenn diese Angaben drin sind. Bis dahin stehen Platzhalter da: `02921/00 00 00` als Telefonnummer, alles andere gelb hinterlegt in eckigen Klammern.
@@ -22,7 +28,7 @@ Feste Telefonzeiten sind freiwillig. Wenn es sie gibt, gehören sie unter die gr
 
 ## Online stellen
 
-1. Internetadresse und Webspace bestellen. Ein einfaches Paket reicht, die Seite braucht weder Datenbank noch Programmcode. Bei einem Anbieter in Deutschland bleibt der Datenschutztext so kurz, wie er ist.
+1. Internetadresse und Webspace bestellen. Ein einfaches Paket reicht, die Seite braucht weder Datenbank noch Programme auf dem Server. Bei einem Anbieter in Deutschland bleibt der Datenschutztext so kurz, wie er ist.
 2. Beim Anbieter den Vertrag zur Auftragsverarbeitung abschließen. Er liegt meist fertig im Kundenbereich.
 3. Die fehlenden Angaben eintragen.
 4. Prüfen: `node pruefen/pruefen.cjs --online`. Solange ein Platzhalter übrig ist, meldet das Skript einen Fehler.

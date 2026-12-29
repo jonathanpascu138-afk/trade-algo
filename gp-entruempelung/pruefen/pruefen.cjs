@@ -44,6 +44,14 @@ const melde = (gut, was, mehr = '') => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const basis = `http://127.0.0.1:${server.address().port}/`;
 
+  // Erst messen, wenn sich auf der Seite nichts mehr bewegt.
+  const ruhe = async s => {
+    for (let i = 0; i < 60; i++) {
+      await s.waitForTimeout(100);
+      if (!await s.evaluate(() => document.getAnimations().some(a => a.playState !== 'finished'))) return;
+    }
+  };
+
   const browser = await chromium.launch();
   const seite = await browser.newPage();
   const fremd = new Set(), kaputt = new Set();
@@ -84,7 +92,8 @@ const melde = (gut, was, mehr = '') => {
       stufen: [...document.querySelectorAll('h1,h2,h3,h4')].map(e => +e.tagName[1]),
       text: document.body.innerText,
       bilder: [...document.images].filter(b => !b.hasAttribute('alt') || !b.getAttribute('width') || !b.getAttribute('height')).map(b => b.src),
-      bedienung: [...document.querySelectorAll('script:not([type="application/ld+json"]),form,button,input,select,textarea,details,iframe')].map(e => e.tagName.toLowerCase()),
+      bedienung: [...document.querySelectorAll('form,button,input,select,textarea,details,iframe')].map(e => e.tagName.toLowerCase()),
+      skripte: [...document.querySelectorAll('script:not([type="application/ld+json"])')].map(e => e.getAttribute('src') || 'eingebaut'),
       links: [...document.querySelectorAll('a')].map(a => a.getAttribute('href')),
       kleinsteSchrift: Math.min(...[...document.querySelectorAll('body *')]
         .filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.offsetParent)
@@ -95,6 +104,7 @@ const melde = (gut, was, mehr = '') => {
     melde(d.stufen.every((s, i) => !i || s - d.stufen[i - 1] <= 1), 'Überschriften überspringen keine Stufe');
     melde(!d.bilder.length, 'Bilder haben Alternativtext und Maße', d.bilder.join(', '));
     melde(!d.bedienung.length, 'nichts zum Antippen oder Ziehen außer Links', d.bedienung.join(', '));
+    melde(d.skripte.join() === (name === 'index.html' ? 'eingebaut' : ''), 'kein Skript außer dem Einblenden auf der Startseite', d.skripte.join(', '));
     melde(d.kleinsteSchrift >= 16, 'keine Schrift unter 16 px', `${d.kleinsteSchrift} px`);
 
     const quelle = fs.readFileSync(path.join(WURZEL, name), 'utf8');
@@ -123,11 +133,32 @@ const melde = (gut, was, mehr = '') => {
     for (const [width, height] of ERSTER_BILDSCHIRM) {
       await seite.setViewportSize({ width, height });
       await seite.evaluate(() => scrollTo(0, 0));
+      await ruhe(seite);
       const da = await seite.evaluate(() => [...document.querySelectorAll('main a[href^="tel:"]')].some(a => {
         const k = a.getBoundingClientRect(); return k.height >= 44 && k.top >= 0 && k.bottom <= innerHeight; }));
       if (!da) daneben.push(`${width} × ${height}`);
     }
     melde(!daneben.length, 'Anrufen steht im ersten Bildschirm', daneben.join(', '));
+
+    // Die Abschnitte blenden sich beim Scrollen ein. Danach muss jeder Text zu sehen sein, ohne Skript sofort.
+    const verdeckt = [];
+    for (const [wie, einstellung] of [['nach dem Scrollen', {}], ['ohne Skript', { javaScriptEnabled: false }], ['ohne Bewegung', { reducedMotion: 'reduce' }]]) {
+      const probe = await browser.newPage({ viewport: { width: 390, height: 844 }, ...einstellung });
+      await probe.goto(basis + name);
+      const hoehe = await probe.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; wie === 'nach dem Scrollen' && y < hoehe; y += 500) {
+        await probe.evaluate(oben => scrollTo({ top: oben, behavior: 'instant' }), y);
+        await probe.waitForTimeout(60);
+      }
+      await ruhe(probe);
+      const weg = await probe.evaluate(() => [...document.querySelectorAll('body *')]
+        .filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.offsetParent && !e.closest('.sprung, .strich'))
+        .filter(e => { for (let k = e; k; k = k.parentElement) { const s = getComputedStyle(k); if (+s.opacity < 1 || s.clipPath !== 'none') return true; } return false; })
+        .map(e => e.textContent.trim().slice(0, 30)));
+      if (weg.length) verdeckt.push(`${wie}: ${weg.join(' | ')}`);
+      await probe.close();
+    }
+    melde(!verdeckt.length, 'kein Text bleibt unsichtbar', verdeckt.join('; '));
   }
 
   console.log('\nLaden');

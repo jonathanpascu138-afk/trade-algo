@@ -102,21 +102,7 @@
 
 <section class="umland" id="umland">
   <h2>Soest und Umland</h2>
-  <p>Wir räumen in Soest und im Umkreis von etwa 50&nbsp;Kilometern.</p>
-  <dl>
-    <div>
-      <dt>bis 15 km</dt>
-      <dd>Bad Sassendorf, Möhnesee, Lippetal, Welver, Ense, Werl</dd>
-    </div>
-    <div>
-      <dt>bis 30 km</dt>
-      <dd>Anröchte, Erwitte, Wickede, Lippstadt, Beckum, Arnsberg, Warstein, Hamm, Rüthen, Ahlen, Menden, Meschede, Oelde, Sundern, Geseke, Unna</dd>
-    </div>
-    <div>
-      <dt>bis 50 km</dt>
-      <dd>Kamen, Hemer, Büren, Bergkamen, <span class="ganz">Rheda-Wiedenbrück</span>, Werne, Iserlohn, Salzkotten, Delbrück, Brilon, Lünen, Schwerte, Gütersloh, Warendorf, Dortmund, Paderborn</dd>
-    </div>
-  </dl>
+  <p>Wir räumen bis 50&nbsp;km rund um Soest.</p>
 </section>
 
 <section class="kontakt" id="kontakt">
@@ -145,5 +131,31 @@
     <li><a href="datenschutz.html">Datenschutz</a></li>
   </ul>
 </footer>
+
+<script>
+/* Abschnitte erscheinen beim Scrollen einmal. Was schon zu sehen ist, bleibt stehen. */
+(function () {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* unten: so weit muss ein Teil über den unteren Rand gekommen sein. Übersprungenes ist sofort da. */
+  function beobachte(auswahl, klasse, unten) {
+    var waechter = new IntersectionObserver(function (eintraege) {
+      var n = 0;
+      eintraege.filter(function (e) { return e.isIntersecting; }).forEach(function (e) {
+        if (e.boundingClientRect.bottom > 0) e.target.style.setProperty('--warte', Math.min(n++, 7) * 0.09 + 's');
+        e.target.classList.add('da');
+        waechter.unobserve(e.target);
+      });
+    }, { root: document, rootMargin: '99999px 0px -' + unten + ' 0px' });
+    document.querySelectorAll(auswahl).forEach(function (t) {
+      if (t.getBoundingClientRect().top < innerHeight) return;
+      t.classList.add(klasse);
+      waechter.observe(t);
+    });
+  }
+  beobachte('.leistungen h2, .leistungen li > *, .abbau span, .ablauf h2, .ablauf li, .umland > *, .kontakt > h2, .kontakt .nummer, .kontakt .rest > p, .kontakt h3, .kontakt li', 'still', '8%');
+  beobachte('.leistungen li, .abbau', 'fuge', '8%');
+  beobachte('.abends', 'tag', '35%');
+})();
+</script>
 </body>
 </html>

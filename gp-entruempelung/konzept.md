@@ -2,6 +2,8 @@
 
 Stand: 22. Dezember 2026. Vom Inhaber im Gespräch freigegeben („Noch schlichter“).
 
+Nachtrag vom 29. Dezember 2026: Statt der Ortsliste steht im Abschnitt „Soest und Umland“ ein Satz, und die Abschnitte blenden sich beim Scrollen ein. Beides stand seit dem 22. Dezember in der Vorschau und ist jetzt auch hier.
+
 ## Worum es geht
 
 GP/Entrümpelung sitzt in Soest (NRW) und arbeitet bereits. Bisher gibt es kein Logo, keine Farben, keine Fotos und keine Internetadresse. Die Website soll dafür sorgen, dass Leute **anrufen**. Zuerst angesprochen werden **Firmen**, Privatleute kommen danach.
@@ -35,8 +37,8 @@ Diese Dinge sind nicht bestätigt und wären erfunden: fester Preis, Versicherun
 1. **Anfang:** Schriftzug, Telefonnummer, „Wir räumen Büros, Lager, Läden und Wohnungen.“, Knopf zum Anrufen, Raumbild
 2. **Was wir räumen:** vier Zeilen, Firmen zuerst, dazu der Abbau
 3. **Abends und am Wochenende**
-4. **So läuft es ab:** vier Schritte
-5. **Soest und Umland:** Orte nach Entfernung
+4. **Vom Anruf bis zur Räumung:** vier Schritte
+5. **Soest und Umland:** ein Satz zum Umkreis
 6. **Kontakt:** große Telefonnummer und was man beim Anruf wissen sollte
 7. **Eigene Seiten:** Impressum und Datenschutz
 
@@ -50,7 +52,7 @@ Diese Dinge sind nicht bestätigt und wären erfunden: fester Preis, Versicherun
 
 ## Technik
 
-Reines HTML und CSS ohne Programmcode. Schriften und Bild liegen bei der Seite, es wird nichts von fremden Servern geladen. Darum gibt es keine Cookies und kein Cookie-Banner. Läuft bei jedem Anbieter.
+HTML und CSS. Ein kurzes Skript am Ende der Startseite blendet die Abschnitte beim Scrollen einmal ein. Fällt es aus oder ist Bewegung am Gerät abgeschaltet, ist alles sofort da. Schrift und Bild liegen bei der Seite, es wird nichts von fremden Servern geladen. Darum gibt es keine Cookies und kein Cookie-Banner. Läuft bei jedem Anbieter.
 
 ## Fehlt noch vom Inhaber
 

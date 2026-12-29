@@ -12,7 +12,7 @@
 
 - Name immer „GP/Entrümpelung“, Anrede „Sie“, Sprache Deutsch.
 - Nur bestätigte Aussagen aus dem Konzept. Fehlende Angaben stehen als Platzhalter da: Telefon `02921/00 00 00`, sonst eckige Klammern.
-- Kein Skript, kein Formular, keine Schaltfläche außer Links. Nichts wird von fremden Servern geladen.
+- Kein Formular, keine Schaltfläche außer Links. Das einzige Skript blendet die Abschnitte der Startseite beim Scrollen ein. Nichts wird von fremden Servern geladen.
 - Farben: Wand, Stein, Nachtgrün, Tinte, Besenrot. Rot nur für den Weg zum Anruf.
 - Text mindestens 16 px, Kontrast mindestens 4,5 : 1.
 - Kein seitliches Scrollen ab 320 px Breite.
@@ -39,7 +39,8 @@
   - verbotene Aussagen aus dem Konzept kommen nirgends vor
   - jeder interne Link hat ein Ziel
   - genau eine Hauptüberschrift, `lang="de"`, Bilder mit Alternativtext und Maßen
-  - keine Skripte, Formulare oder Schaltflächen
+  - keine Formulare oder Schaltflächen, kein Skript außer dem Einblenden auf der Startseite
+  - kein Text bleibt unsichtbar: nach dem Scrollen, ohne Skript und bei abgeschalteter Bewegung
   - mit `--online`: keine Platzhalter mehr
 - [x] Laufen lassen: muss fehlschlagen, weil es noch keine Seite gibt
 
