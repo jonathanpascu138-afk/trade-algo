@@ -140,6 +140,34 @@ const melde = (gut, was, mehr = '') => {
     }
     melde(!daneben.length, 'Anrufen steht im ersten Bildschirm', daneben.join(', '));
 
+    // Am Handy muss beim Lesen immer eine Nummer zum Antippen da sein. Oben reicht der Knopf, und der Fuß bleibt frei.
+    const nummer = [];
+    for (const [width, height] of [[360, 560], [390, 664], [430, 740], [639, 900]]) {
+      const probe = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+      await probe.goto(basis + name);
+      const [luecke, oben, fuss] = await probe.evaluate(() => {
+        const frei = a => {
+          const k = a.getBoundingClientRect();
+          return a.contains(document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2));
+        };
+        const anrufe = [...document.querySelectorAll('a[href^="tel:"]')], ende = document.documentElement.scrollHeight - innerHeight;
+        const oben = anrufe.filter(frei).length;
+        let luecke = 0;
+        for (let y = 0, folge = 0; y <= ende; y += 20) {
+          scrollTo({ top: y, behavior: 'instant' });
+          folge = anrufe.some(frei) ? 0 : folge + 20;
+          luecke = Math.max(luecke, folge);
+        }
+        scrollTo({ top: ende, behavior: 'instant' });
+        return [luecke, oben, [...document.querySelectorAll('footer a')].every(frei)];
+      });
+      if (luecke > 200) nummer.push(`${width} × ${height}: ${luecke} px ohne Nummer`);
+      if (oben !== 1) nummer.push(`${width} × ${height}: oben ${oben} Nummern statt einer`);
+      if (!fuss) nummer.push(`${width} × ${height}: Impressum oder Datenschutz verdeckt`);
+      await probe.close();
+    }
+    melde(!nummer.length, 'am Handy ist beim Scrollen immer eine Nummer da', nummer.join(', '));
+
     // Die Abschnitte blenden sich beim Scrollen ein. Danach muss jeder Text zu sehen sein, ohne Skript sofort.
     const verdeckt = [];
     for (const [wie, einstellung] of [['nach dem Scrollen', {}], ['ohne Skript', { javaScriptEnabled: false }], ['ohne Bewegung', { reducedMotion: 'reduce' }]]) {

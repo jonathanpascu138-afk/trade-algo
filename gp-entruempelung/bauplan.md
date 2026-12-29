@@ -36,6 +36,7 @@
   - kein seitliches Scrollen bei 320, 360, 390, 720, 1024, 1440 und 1920 px, auf allen drei Seiten
   - die Überschrift nennt Büros, Lager, Läden und Wohnungen, aber nicht Abend oder Wochenende
   - der erste Anruf-Link liegt bei 360 × 640, 390 × 844 und 1440 × 900 im ersten Bildschirm
+  - am Handy ist beim Scrollen immer eine Nummer zum Antippen da, Impressum und Datenschutz bleiben frei
   - verbotene Aussagen aus dem Konzept kommen nirgends vor
   - jeder interne Link hat ein Ziel
   - genau eine Hauptüberschrift, `lang="de"`, Bilder mit Alternativtext und Maßen

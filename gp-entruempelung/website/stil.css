@@ -132,6 +132,22 @@ footer li a { display: inline-block; padding: .5rem 0; }
 .recht main ul { list-style: disc; padding-left: 1.2em; }
 .offen { display: inline-block; background: #f3e3a0; padding: 0 .18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
+/* ---------- Anruf-Leiste, nur am Handy ----------
+   Sie klebt unten am Bildschirm. Raumbild und Kontakt liegen darüber und verdecken sie,
+   solange dort schon eine Nummer zu sehen ist. */
+.leiste { display: none; }
+@media screen and (max-width: 39.99em) and (min-height: 30em) {
+  .leiste {
+    position: sticky; bottom: 0; height: 3.5rem; margin-top: -3.5rem;
+    display: flex; align-items: center; justify-content: center;
+    background: #eef0ea; border-top: 1px solid var(--linie);      /* wie die Sockelleiste über dem Fuß */
+    color: var(--rot); font-weight: 700; text-decoration: none;
+  }
+  .leiste:hover { color: var(--rot-tief); }
+  .anfang, .kontakt { z-index: 1; background: var(--wand); }
+  .kontakt { position: relative; }
+}
+
 /* ---------- stark vergrößerte Schrift am Handy ---------- */
 @media (max-width: 17em) {
   :root { --rand: 5vw; }

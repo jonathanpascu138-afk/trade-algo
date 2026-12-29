@@ -14,7 +14,7 @@ Die Seite kann erst online gehen, wenn diese Angaben drin sind. Bis dahin stehen
 
 | Angabe | Steht in |
 |---|---|
-| Telefonnummer | allen drei Seiten, je einmal zum Lesen und einmal im Link (`tel:+49…`) |
+| Telefonnummer | allen drei Seiten: Startseite viermal, Impressum und Datenschutz je zweimal. Jedes Mal zum Lesen und im Link (`tel:+49…`) ändern |
 | E-Mail-Adresse | allen drei Seiten |
 | Vor- und Nachname, Rechtsform, Anschrift | `impressum.html`, `datenschutz.html` |
 | Bei GmbH, UG, OHG oder KG zusätzlich: wer die Firma vertritt, Registergericht und Registernummer | `impressum.html` |

@@ -2,7 +2,7 @@
 
 Stand: 22. Dezember 2026. Vom Inhaber im Gespräch freigegeben („Noch schlichter“).
 
-Nachtrag vom 29. Dezember 2026: Statt der Ortsliste steht im Abschnitt „Soest und Umland“ ein Satz, und die Abschnitte blenden sich beim Scrollen ein. Beides stand seit dem 22. Dezember in der Vorschau und ist jetzt auch hier. Außerdem wurden drei Textstellen der Startseite geändert: die Überschrift „Räumung und Abbau“, der Satz zum Feierabend und der Schritt „Angebot“.
+Nachtrag vom 29. Dezember 2026: Statt der Ortsliste steht im Abschnitt „Soest und Umland“ ein Satz, und die Abschnitte blenden sich beim Scrollen ein. Beides stand seit dem 22. Dezember in der Vorschau und ist jetzt auch hier. Außerdem wurden drei Textstellen der Startseite geändert: die Überschrift „Räumung und Abbau“, der Satz zum Feierabend und der Schritt „Angebot“. Am Handy bleibt beim Scrollen jetzt eine helle Leiste mit der Telefonnummer unten stehen. Vorher war zwischen dem Knopf am Anfang und der großen Nummer im Kontakt gut drei Bildschirme lang keine Nummer zu sehen.
 
 ## Worum es geht
 
