@@ -6,7 +6,7 @@ Die fertige Website liegt im Ordner `website`. Zum Ansehen `website/index.html` 
 
 Die Vorschau steht unter https://claude.ai/artifact/ViRxMvxD7EgodQMcMwMzjk, öffnen kann sie nur der Inhaber.
 
-Vor jeder Änderung vergleichen, ob sie neuer ist als der Ordner `website`. Am 22. Dezember 2026 wurde sie an anderer Stelle geändert, und die Dateien hier waren eine Woche lang veraltet. Unterscheiden dürfen sich nur zwei Zeilen in `index.html`: In der Vorschau lautet der Titel „GP/Entrümpelung Soest“, und darunter steht `claude:search`.
+Vor jeder Änderung vergleichen, ob sie neuer ist als der Ordner `website`. Sie lässt sich auch direkt auf ihrer Seite ändern. Das ist am 22. Dezember 2026 passiert, und die Dateien hier waren danach eine Woche lang veraltet. Unterscheiden dürfen sich nur zwei Zeilen in `index.html`: In der Vorschau lautet der Titel „GP/Entrümpelung Soest“, und darunter steht `claude:search`.
 
 ## Was noch fehlt
 
