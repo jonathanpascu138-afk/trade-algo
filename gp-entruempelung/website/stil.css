@@ -88,7 +88,7 @@ section, footer { padding: var(--luft) var(--rand); }
 }
 .anrufen:hover { background: var(--rot-tief); }
 
-/* ---------- Was wir räumen: Platten mit Fugen ---------- */
+/* ---------- Räumung und Abbau: Platten mit Fugen ---------- */
 .leistungen { background: var(--stein); padding-inline: 0; padding-bottom: 0; }
 .leistungen h2, .leistungen li, .leistungen .abbau { padding-inline: var(--rand); }
 .leistungen ul { margin-top: clamp(2.2rem, 4vw, 4rem); }

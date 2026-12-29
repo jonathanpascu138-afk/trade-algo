@@ -54,4 +54,4 @@ Auf die Seite kommt nur, was stimmt. Diese Zusagen hat der Inhaber noch nicht be
 | `bild/raum.py` | Rechnet das Raumbild (Blender) |
 | `pruefen/pruefen.cjs` | Prüft die Seite gegen die Regeln |
 
-Die Schrift ist Ysabeau. Sie ist frei nutzbar, die Lizenz liegt daneben (`website/schrift/OFL.txt`). Das Raumbild ist am Computer entstanden. Sobald es echte Fotos von Aufträgen gibt, passen sie in einen eigenen Abschnitt nach „Was wir räumen“.
+Die Schrift ist Ysabeau. Sie ist frei nutzbar, die Lizenz liegt daneben (`website/schrift/OFL.txt`). Das Raumbild ist am Computer entstanden. Sobald es echte Fotos von Aufträgen gibt, passen sie in einen eigenen Abschnitt nach „Räumung und Abbau“.

@@ -2,7 +2,7 @@
 
 Stand: 22. Dezember 2026. Vom Inhaber im Gespräch freigegeben („Noch schlichter“).
 
-Nachtrag vom 29. Dezember 2026: Statt der Ortsliste steht im Abschnitt „Soest und Umland“ ein Satz, und die Abschnitte blenden sich beim Scrollen ein. Beides stand seit dem 22. Dezember in der Vorschau und ist jetzt auch hier.
+Nachtrag vom 29. Dezember 2026: Statt der Ortsliste steht im Abschnitt „Soest und Umland“ ein Satz, und die Abschnitte blenden sich beim Scrollen ein. Beides stand seit dem 22. Dezember in der Vorschau und ist jetzt auch hier. Außerdem wurden drei Textstellen der Startseite geändert: die Überschrift „Räumung und Abbau“, der Satz zum Feierabend und der Schritt „Angebot“.
 
 ## Worum es geht
 
@@ -35,7 +35,7 @@ Diese Dinge sind nicht bestätigt und wären erfunden: fester Preis, Versicherun
 ## Aufbau
 
 1. **Anfang:** Schriftzug, Telefonnummer, „Wir räumen Büros, Lager, Läden und Wohnungen.“, Knopf zum Anrufen, Raumbild
-2. **Was wir räumen:** vier Zeilen, Firmen zuerst, dazu der Abbau
+2. **Räumung und Abbau:** vier Zeilen, Firmen zuerst, dazu der Abbau
 3. **Abends und am Wochenende**
 4. **Vom Anruf bis zur Räumung:** vier Schritte
 5. **Soest und Umland:** ein Satz zum Umkreis
