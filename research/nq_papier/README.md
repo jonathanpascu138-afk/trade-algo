@@ -11,3 +11,7 @@ Geprüft: 2024-26 ergibt mit Filter dieselben 654 Trades und +140 R wie ../nq_ed
 
 marken.py: Marken für den nächsten Handelstag (Terminal). Probe gegen alle Test-Trades 2024-26: 1.375 Prüfungen, 0 Fehler.
 bild.py: Chart-Daten je Trade. seite/: Skripte der Reiter "Terminal" und "Trades" auf der Seite "NQ-Quants und Hedgefonds".
+
+blind.py: Trades entstehen Minute für Minute, der Händler besitzt keine späteren Kurse. Ist in einer Minute unklar, was zuerst kam, zählt der schlechtere Fall.
+test_blind.py (Kurse 2024-26): 4.000 Proben mit verfälschter Zukunft, 0 Abweichungen. Dieselben 647 Trades wie vorher, 5 davon schlechter: 122,7 statt 139,7 R, also +0,19 statt +0,22 R je Trade.
+Payout-Rechnungen in den anderen Ordnern sind noch mit der alten, etwas besseren Annahme gerechnet.

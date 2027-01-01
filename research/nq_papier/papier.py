@@ -3,7 +3,7 @@
 import os,sys,json,time,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np,pandas as pd,requests
-HIER=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HIER,"..","nq_breakeven")); import altr,bild,marken
+HIER=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HIER,"..","nq_breakeven")); import altr,bild,marken,blind
 START=os.environ.get("PAPIER_START","2026-12-28"); KOSTEN=2.; altr.BE=1.5; altr.RR=4.; altr.RRZ=True; altr.SF=1.
 RISIKO=(500,350,1300,800)   # 50K Combine, 50K Express, 150K Combine, 150K Express
 KONTO=(dict(ziel=3000,mll=2000,dll=1000,geb=85,cap=4000,ab=2000),dict(ziel=9000,mll=4500,dll=3000,geb=199,cap=10000,ab=4500))
@@ -28,7 +28,7 @@ altr.raus=_raus
 def trend(A):   # +1/-1: Eröffnung über/unter dem Durchschnitt der letzten 20 Schlusskurse
     return np.sign(A[:,0,0]-pd.Series(A[:,3,-1]).rolling(20).mean().shift(1).to_numpy())
 def stueck(q,R,st): return min(max(1,int(R/(2*st)+.5) if q%2==0 else int(R//(2*st))),150)   # Combine: nächste ganze Zahl, Express: abrunden
-def rechne(T,A,filter_=True):
+def rechne_alt(T,A,filter_=True):   # bisherige Rechnung auf dem ganzen Tag, nur noch zum Vergleich in test_blind.py
     ix={t:i for i,t in enumerate(T)}; Z=[]; tr=trend(A)
     for s in ("Rauschzone","Volatilität"):
         _weg.clear()
@@ -37,6 +37,11 @@ def rechne(T,A,filter_=True):
             if filter_ and s=="Rauschzone" and x[2]!=tr[i]: continue   # Rauschzone nur mit dem Trend
             px,e=_weg.get((i,x[1]+(s!="Rauschzone"),x[2]),(None,x[1])); r,st,a=x[3],x[4],x[1]; e=max(e,a)
             adv=np.clip(((A[i,2,a:e+1]-px) if x[2]>0 else (px-A[i,1,a:e+1]))/st-KOSTEN/st,min(r,-1-KOSTEN/st),0) if px is not None else np.array([r]); Z.append((i,s,a,e,x[2],float(r),float(st),x[5],adv))
+    return Z
+def rechne(T,A,filter_=True):   # Trades kommen vom blinden Händler (blind.py), der spätere Kurse nicht kennt
+    Z=[]
+    for i,s,a,e,d,r,st,gr,px in blind.handel(A,KOSTEN,filter_):
+        adv=np.clip(((A[i,2,a:e+1]-px) if d>0 else (px-A[i,1,a:e+1]))/st-KOSTEN/st,min(r,-1-KOSTEN/st),0); Z.append((i,s,a,min(e,389),d,r,st,gr,adv))
     E=np.zeros((4,len(T)));W=E.copy()
     for q,R in enumerate(RISIKO):
         for i in range(len(T)):
@@ -80,7 +85,7 @@ if __name__=="__main__":
     uhr=lambda m:f"{(570+m)//60:02d}:{(570+m)%60:02d}"; tg=lambda i:str(T[i].date())
     fehlt=[str(x.date()) for x in pd.bdate_range(s0,ende) if x not in T] if ende>=s0 else []
     o=dict(stand=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),start=START,tage=len(T)-n0,letzter=tg(len(T)-1) if len(T)>n0 else None,fehlt=fehlt,
-        summe=round(float(r.sum()),2),trades=len(L),treffer=round(float((r>0).mean()),3) if len(L) else None,je=round(float(r.mean()),3) if len(L) else None,test_je=.214,abstand=round(float((np.maximum.accumulate(c)-c)[-1]),2),
+        summe=round(float(r.sum()),2),trades=len(L),treffer=round(float((r>0).mean()),3) if len(L) else None,je=round(float(r.mean()),3) if len(L) else None,test_je=.19,abstand=round(float((np.maximum.accumulate(c)-c)[-1]),2),
         kasse={a:(round(b,2) if isinstance(b,float) else b) for a,b in k.items()},netto=round(k["payouts"]-k["gebuehren"],2),
         konten=[dict(nr=j+1,art=k["groesse"]+(" Express" if a["ph"] else " Combine"),stand=round(a["k"]),grenze=0 if a["fest"] else round(min(a["hoch"]-KONTO[k["groesse"]=="150K"]["mll"],0))) for j,a in enumerate(S) if a["da"]],
         ereignisse=[[tg(n0+t),x] for t,x in log][-15:],liste=[[tg(z[0]),uhr(z[2]),z[1],z[4],round(z[5],2),z[7]] for z in sorted(L,key=lambda z:(z[0],z[2]))][-40:],verlauf=[round(float(x),2) for x in c[1:]])
