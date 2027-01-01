@@ -15,3 +15,7 @@ bild.py: Chart-Daten je Trade. seite/: Skripte der Reiter "Terminal" und "Trades
 blind.py: Trades entstehen Minute für Minute, der Händler besitzt keine späteren Kurse. Ist in einer Minute unklar, was zuerst kam, zählt der schlechtere Fall.
 test_blind.py (Kurse 2024-26): 4.000 Proben mit verfälschter Zukunft, 0 Abweichungen. Dieselben 647 Trades wie vorher, 5 davon schlechter: 122,7 statt 139,7 R, also +0,19 statt +0,22 R je Trade.
 Payout-Rechnungen in den anderen Ordnern sind noch mit der alten, etwas besseren Annahme gerechnet.
+
+payout_blind.py (braucht runden.py aus ../nq_edge und die Kursdaten): Payout-Chancen mit dem blinden Händler, 1 Konto 1 Jahr / Leiter 2 Jahre Mitte.
+2018-23: 93 %, 4,0, +7.334 $ / +54.780 $. 2024-26: 91 %, 3,4, +5.039 $ / +31.585 $. Seit 2025: 78 %, 2,2, +2.321 $ / +8.884 $.
+Halber Vorteil: 77 %, 2,0, +1.974 $ / +6.333 $. Kein Vorteil: 56 %, 1,1, +133 $ / -2.843 $. Größter Rückgang 2024-26: 23,5 R (vorher 17).
